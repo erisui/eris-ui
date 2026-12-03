@@ -14,8 +14,8 @@ import SelectItem from "@/components/ui/select/SelectItem.astro";
       <SelectItem value="a">Option A</SelectItem>
     </SelectContent>
   </Select>
-  <Select invalid>
-    <SelectLabel>Invalid</SelectLabel>
+  <Select description="Used for invoices." error="Choose a billing country.">
+    <SelectLabel>Billing country</SelectLabel>
     <SelectTrigger />
     <SelectContent>
       <SelectItem value="a">Option A</SelectItem>

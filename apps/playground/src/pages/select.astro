@@ -155,7 +155,7 @@ const countries = [
       <DialogTrigger>Open dialog</DialogTrigger>
       <DialogContent>
         <DialogTitle>Invite</DialogTitle>
-        <Select id="role">
+        <Select id="role" description="Editors can change settings.">
           <SelectLabel>Role</SelectLabel>
           <SelectTrigger placeholder="Pick a role" />
           <SelectContent>
@@ -166,6 +166,17 @@ const countries = [
         <DialogClose>Close dialog</DialogClose>
       </DialogContent>
     </Dialog>
+  </section>
+  <section class="flex max-w-xs flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Hints and errors</h2>
+    <Select id="with-error" description="Used for invoices." error="Choose a billing country.">
+      <SelectLabel>Billing country</SelectLabel>
+      <SelectTrigger placeholder="Choose" />
+      <SelectContent>
+        <SelectItem value="lk">Sri Lanka</SelectItem>
+        <SelectItem value="nz">New Zealand</SelectItem>
+      </SelectContent>
+    </Select>
   </section>
 </Base>
 

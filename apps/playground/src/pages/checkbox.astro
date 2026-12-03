@@ -40,6 +40,20 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
   </section>
 
   <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Hints and errors</h2>
+    <Checkbox id="described" description="We email once a month.">
+      Email me updates
+    </Checkbox>
+    <Checkbox
+      id="with-error"
+      description="Required to create an account."
+      error="Accept the terms to continue."
+    >
+      I accept the terms
+    </Checkbox>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
     <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Select all</h2>
     <Checkbox id="all">All toppings</Checkbox>
     <div id="toppings" class="flex flex-col items-start gap-3 pl-8">
@@ -75,7 +89,9 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
       <DialogTrigger>Open dialog</DialogTrigger>
       <DialogContent>
         <DialogTitle>Delete project</DialogTitle>
-        <Checkbox id="in-dialog">Also delete backups</Checkbox>
+        <Checkbox id="in-dialog" description="Backups older than 30 days are already gone.">
+          Also delete backups
+        </Checkbox>
         <DialogClose>Close</DialogClose>
       </DialogContent>
     </Dialog>

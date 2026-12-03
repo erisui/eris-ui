@@ -37,6 +37,8 @@ The checkbox is a real `<input type="checkbox">` inside a `<label>`, drawn with 
 
 A `readOnly` checkbox keeps focus and is still sent with the form, but does not change. A `disabled` checkbox is skipped by <kbd>Tab</kbd> and left out of the form.
 
+`description` adds a hint under the checkbox and `error` adds an error, which also marks it invalid. Both are read out after its name. They sit outside the `<label>`, so they don't become part of the name and clicking them doesn't toggle the checkbox.
+
 ## In a form
 
 Give the checkbox a `name`. While it is checked, the form sends that name with `value`, which defaults to `on`. While it is unchecked, the form sends nothing for it. A form reset returns it to how it loaded.
@@ -84,6 +86,8 @@ When a checkbox has no text next to it, as in a table row, name it with `label` 
 | `readOnly`      | `false` | Can be focused and is submitted, but cannot be changed |
 | `required`      | `false` | The form will not submit while the box is unchecked    |
 | `invalid`       | `false` | Marks the checkbox as failing validation               |
+| `description`   | none    | Hint under the checkbox, read after its name           |
+| `error`         | none    | Error under the checkbox. Marks it invalid             |
 | `form`          | none    | Id of a form elsewhere on the page                     |
 | `label`         | none    | Accessible name when there is no visible text          |
 | `id`            | random  | Id for the instance, used to build the part ids        |

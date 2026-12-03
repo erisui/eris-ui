@@ -21,6 +21,10 @@ interface Props {
   gutter?: number;
   /** Arrow keys wrap from the last option to the first. */
   loopFocus?: boolean;
+  /** Hint shown under the select, read out after its name. */
+  description?: string;
+  /** Error shown under the select. Setting it marks the select invalid. */
+  error?: string;
   class?: string;
 }
 
@@ -36,6 +40,8 @@ const {
   placement = "bottom-start",
   gutter = 6,
   loopFocus = false,
+  description,
+  error,
   class: className,
 } = Astro.props;
 ---
@@ -47,7 +53,7 @@ const {
   data-placement={placement}
   data-gutter={gutter}
   data-read-only={String(readOnly)}
-  data-invalid-field={String(invalid)}
+  data-invalid-field={String(invalid || Boolean(error))}
   data-loop-focus={String(loopFocus)}
   class={cn("group/select flex flex-col gap-2", className)}
 >
@@ -63,6 +69,17 @@ const {
     class="sr-only"
   ></select>
   <slot />
+  {/* The script points the trigger at these, since SelectTrigger is rendered on its own. */}
+  {description && (
+    <p id={`${id}-description`} data-part="description" class="text-sm text-muted">
+      {description}
+    </p>
+  )}
+  {error && (
+    <p id={`${id}-error`} data-part="error" class="text-sm text-danger">
+      {error}
+    </p>
+  )}
 </div>
 
 <script>

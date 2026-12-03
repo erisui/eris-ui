@@ -115,6 +115,24 @@ test.describe("Switch", () => {
     await expect(erisRoot(page, "basic")).toHaveAttribute("data-state", "checked");
   });
 
+  test("a description is read after the name, and clicking it does not toggle", async ({ page }) => {
+    const saver = toggle(page, "Battery saver");
+    await expect(saver).toHaveAccessibleDescription("Turns on after the next restart.");
+    await page.getByText("Turns on after the next restart.").click();
+    await expect(saver).not.toBeChecked();
+  });
+
+  test("an error marks it invalid, and Zag keeps the description through toggling", async ({ page }) => {
+    const find = toggle(page, "Find my device");
+    const description = "Needs location access. Allow location access in Settings first.";
+    await expect(find).toHaveAccessibleDescription(description);
+    await expect(find).toHaveAttribute("aria-invalid", "true");
+    await expect(erisRoot(page, "with-error")).toHaveAttribute("data-invalid", "");
+    await erisRoot(page, "with-error").click();
+    await expect(find).toBeChecked();
+    await expect(find).toHaveAccessibleDescription(description);
+  });
+
   test("has no serious accessibility violations", async ({ page }) => {
     await expectNoSeriousViolations(page);
   });

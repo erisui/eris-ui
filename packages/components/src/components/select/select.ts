@@ -78,6 +78,15 @@ export function createSelect(root: HTMLElement): Cleanup {
 
   // An aria-label on the trigger names a select that has no SelectLabel.
   const ariaLabel = trigger?.getAttribute("aria-label");
+  // Zag never sets aria-describedby on the trigger, so linking the hint and error once is enough.
+  // The Set keeps a second mount of the same root from adding the ids twice.
+  const ids = [
+    trigger?.getAttribute("aria-describedby"),
+    part(root, "description")?.id,
+    part(root, "error")?.id,
+  ];
+  const describedBy = [...new Set(ids.join(" ").split(" ").filter(Boolean))].join(" ");
+  if (trigger && describedBy) trigger.setAttribute("aria-describedby", describedBy);
 
   const render = () => {
     const api = select.connect(machine.service, normalizeProps);

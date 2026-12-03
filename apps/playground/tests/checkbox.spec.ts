@@ -130,6 +130,35 @@ test.describe("Checkbox", () => {
     await expect(dialog).toBeHidden();
   });
 
+  test("a description is read after the name, and clicking it does not toggle", async ({ page }) => {
+    const updates = box(page, "Email me updates");
+    await expect(updates).toHaveAccessibleDescription("We email once a month.");
+    await page.getByText("We email once a month.").click();
+    await expect(updates).not.toBeChecked();
+  });
+
+  test("an error marks it invalid, and Zag keeps the description through toggling", async ({ page }) => {
+    const terms = box(page, "I accept the terms");
+    const description = "Required to create an account. Accept the terms to continue.";
+    await expect(terms).toHaveAccessibleDescription(description);
+    await expect(terms).toHaveAttribute("aria-invalid", "true");
+    await expect(erisRoot(page, "with-error")).toHaveAttribute("data-invalid", "");
+    await erisRoot(page, "with-error").click();
+    await expect(terms).toBeChecked();
+    await erisRoot(page, "with-error").click();
+    await expect(terms).toHaveAccessibleDescription(description);
+  });
+
+  test("a Dialog around it leaves its description alone", async ({ page }) => {
+    await page.getByRole("button", { name: "Open dialog" }).click();
+    const dialog = page.getByRole("dialog", { name: "Delete project" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).not.toHaveAccessibleDescription(/Backups older/);
+    await expect(dialog.getByRole("checkbox", { name: "Also delete backups" })).toHaveAccessibleDescription(
+      "Backups older than 30 days are already gone.",
+    );
+  });
+
   test("still works after a view transition", async ({ page }) => {
     await leaveAndReturn(page, "Checkbox", "/checkbox");
     await expect(erisRoot(page, "basic")).toHaveAttribute("data-ready", "");
