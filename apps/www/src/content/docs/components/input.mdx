@@ -1,0 +1,68 @@
+---
+title: Input
+description: A text field with its label, hint and error wired up for screen readers.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/input/Basic.astro";
+import basicSrc from "../../../demos/input/Basic.astro?raw";
+import States from "../../../demos/input/States.astro";
+import statesSrc from "../../../demos/input/States.astro?raw";
+import Form from "../../../demos/input/Form.astro";
+import formSrc from "../../../demos/input/Form.astro?raw";
+
+<Demo id="input-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="input" />
+
+## How it works
+
+Input renders a `<label>`, a real `<input>` and, when you pass them, a description and an error underneath. It has no script. The label names the field, and the description and error are linked with `aria-describedby`, so a screen reader reads the label, then the hint, then the error. All of it works with JavaScript turned off.
+
+Every attribute you pass that Input doesn't use itself, such as `type`, `name`, `value`, `placeholder`, `autocomplete` or `required`, goes on the `<input>`.
+
+## Hints and errors
+
+<Demo id="input-states" source={statesSrc}>
+  <States />
+</Demo>
+
+`description` is a hint that stays under the field. `error` shows a message, sets `aria-invalid` and turns the border red. Use `invalid` to mark a field without a message, for example when one message covers two fields.
+
+The error is linked with `aria-describedby` rather than `aria-errormessage`, because Chromium and WebKit leave `aria-errormessage` out of the field's accessible description, which is what screen readers read when the field gets focus.
+
+## In a form
+
+The browser checks `required`, `type="email"`, `pattern` and the rest when the form is sent. A field that fails turns red only after someone has changed it or tried to send the form, not on page load.
+
+<Demo id="input-form" source={formSrc}>
+  <Form />
+</Demo>
+
+For errors from the server, such as an Astro Action that rejects a value, pass the message to `error` when you render the page again.
+
+## Keyboard
+
+| Key            | Does                     |
+| -------------- | ------------------------ |
+| <kbd>Tab</kbd> | Moves focus to the field |
+
+## Props
+
+| Prop          | Default | Does                                                          |
+| ------------- | ------- | ------------------------------------------------------------- |
+| `label`       | none    | Visible label and accessible name. Required                   |
+| `description` | none    | Hint under the field, read after its name                     |
+| `error`       | none    | Error under the field. Marks it invalid                       |
+| `invalid`     | `false` | Marks the field invalid without a message                     |
+| `readOnly`    | `false` | Can be focused and is submitted, but cannot be changed        |
+| `id`          | random  | Id of the `<input>`. The hint and error ids are built from it |
+| `class`       | none    | Classes for the wrapper around the label, field and text      |
+
+Any other attribute goes on the `<input>`. An `aria-describedby` you pass is kept, ahead of the description and error.
