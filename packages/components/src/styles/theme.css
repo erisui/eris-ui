@@ -20,7 +20,7 @@
   --eris-disabled: #5a5a5a; /* disabled text */
 
   /* Status */
-  --eris-danger: #e07a90; /* destructive text, errors */
+  --eris-danger: #f87171; /* destructive text, errors */
 
   /* Code: the runner (npx, pnpm) and the arguments in a snippet */
   --eris-code-runner: #e9a25c; /* the runner in a snippet: npx, pnpm */
