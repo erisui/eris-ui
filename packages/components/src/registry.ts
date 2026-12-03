@@ -13,6 +13,7 @@ import menu from "./components/menu/meta";
 import select from "./components/select/meta";
 import heatmap from "./components/heatmap/meta";
 import input from "./components/input/meta";
+import textarea from "./components/textarea/meta";
 
 /** Every free registry item. Input to packages/registry-build. */
 export const core: RegistryMeta = {
@@ -47,4 +48,5 @@ export const registry: RegistryMeta[] = [
   select,
   heatmap,
   input,
+  textarea,
 ];
