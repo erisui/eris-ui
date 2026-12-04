@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { installItems } from "../src/add.ts";
 import { defaultConfig } from "../src/config.ts";
 import { addThemeImport, rewrite, targetPath } from "../src/files.ts";
 import { resolveItems } from "../src/registry.ts";
@@ -75,4 +78,49 @@ test("drops the yarn dlx Plug'n'Play loader from NODE_OPTIONS for child commands
   assert.equal(childEnv({ NODE_OPTIONS: `-r=${dlx} --require ./setup.cjs` }).NODE_OPTIONS, "--require ./setup.cjs");
   const plain = { NODE_OPTIONS: "--max-old-space-size=4096", PATH: "/bin" };
   assert.equal(childEnv(plain), plain);
+});
+
+// A project set up during the beta keeps its lib files: `add` skips files that differ.
+test("every component added to a beta project imports only what its lib files export", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "eris-beta-"));
+  try {
+    await cp(new URL("./fixtures/beta-lib", import.meta.url), join(cwd, config.paths.lib), {
+      recursive: true,
+    });
+    const index = JSON.parse(await readFile(join(REGISTRY, "registry.json"), "utf8")) as {
+      items: { name: string }[];
+    };
+    await installItems(
+      cwd,
+      { ...config, registry: REGISTRY },
+      index.items.map((i) => i.name),
+      { skipInstall: true },
+    );
+
+    const missing: string[] = [];
+    for (const file of await readdir(join(cwd, "src"), { recursive: true })) {
+      if (!/\.(astro|ts)$/.test(file)) continue;
+      const src = await readFile(join(cwd, "src", file), "utf8");
+      for (const [, names, lib] of src.matchAll(
+        /import\s*(?:type\s*)?\{([^}]+)\}\s*from\s*["']@\/lib\/eris\/([\w-]+)["']/g,
+      )) {
+        const libSrc = await readFile(join(cwd, config.paths.lib, `${lib}.ts`), "utf8").catch(() => "");
+        for (const name of names
+          .split(",")
+          .map((n) => n.replace(/^\s*type\s+/, "").trim())
+          .filter(Boolean)) {
+          if (
+            !new RegExp(
+              `export\\s+(?:async\\s+)?(?:function|const|let|type|interface|class)\\s+${name}\\b`,
+            ).test(libSrc)
+          ) {
+            missing.push(`${file}: ${name} from ${lib}`);
+          }
+        }
+      }
+    }
+    assert.deepEqual(missing, []);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
 });

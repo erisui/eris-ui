@@ -1,6 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { cn, fieldMessages, uid } from "@/lib/eris/utils";
+import { fieldMessages } from "@/lib/eris/field";
+import { cn, uid } from "@/lib/eris/utils";
 
 type Props = Omit<HTMLAttributes<"input">, "id" | "class" | "readonly"> & {
   /** Id of the <input>. The description and error ids are built from it. */

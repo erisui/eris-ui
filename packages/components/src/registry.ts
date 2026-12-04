@@ -19,9 +19,15 @@ export const core: RegistryMeta = {
   name: "eris-core",
   type: "registry:lib",
   title: "Eris core",
-  description: "Mount lifecycle, part helpers, cn() and the theme.",
+  description: "Mount lifecycle, part helpers, cn(), field ids and the theme.",
   dependencies: ["clsx", "tailwind-merge"],
-  files: ["lib/eris/mount.ts", "lib/eris/utils.ts", "lib/eris/positioning.ts", "styles/theme.css"],
+  files: [
+    "lib/eris/mount.ts",
+    "lib/eris/utils.ts",
+    "lib/eris/positioning.ts",
+    "lib/eris/field.ts",
+    "styles/theme.css",
+  ],
   status: "beta",
 };
 
