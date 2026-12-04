@@ -1,4 +1,5 @@
 ---
+import { fieldMessages } from "@/lib/eris/field";
 import { cn, uid } from "@/lib/eris/utils";
 
 interface Props {
@@ -43,10 +44,7 @@ const {
   error,
   class: className,
 } = Astro.props;
-const isInvalid = invalid || Boolean(error);
-const descriptionId = `${id}-description`;
-const errorId = `${id}-error`;
-const describedBy = [description && descriptionId, error && errorId].filter(Boolean).join(" ") || undefined;
+const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, { description, error, invalid });
 // The hint sits after the <label>, not in it: inside, it would join the name and toggle the box on click.
 const Wrapper = description || error ? "div" : Fragment;
 const hasText = Astro.slots.has("default");

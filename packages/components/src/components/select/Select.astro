@@ -1,4 +1,5 @@
 ---
+import { fieldMessages } from "@/lib/eris/field";
 import { cn, uid } from "@/lib/eris/utils";
 import type { Placement } from "@/lib/eris/positioning";
 
@@ -44,6 +45,7 @@ const {
   error,
   class: className,
 } = Astro.props;
+const { isInvalid, descriptionId, errorId } = fieldMessages(id, { description, error, invalid });
 ---
 
 <div
@@ -53,7 +55,7 @@ const {
   data-placement={placement}
   data-gutter={gutter}
   data-read-only={String(readOnly)}
-  data-invalid-field={String(invalid || Boolean(error))}
+  data-invalid-field={String(isInvalid)}
   data-loop-focus={String(loopFocus)}
   class={cn("group/select flex flex-col gap-2", className)}
 >
@@ -71,12 +73,12 @@ const {
   <slot />
   {/* The script points the trigger at these, since SelectTrigger is rendered on its own. */}
   {description && (
-    <p id={`${id}-description`} data-part="description" class="text-sm text-muted">
+    <p id={descriptionId} data-part="description" class="text-sm text-muted">
       {description}
     </p>
   )}
   {error && (
-    <p id={`${id}-error`} data-part="error" class="text-sm text-danger">
+    <p id={errorId} data-part="error" class="text-sm text-danger">
       {error}
     </p>
   )}
