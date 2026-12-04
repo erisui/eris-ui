@@ -210,6 +210,9 @@ test.describe("Select", () => {
     await option(page, "Editor").click();
     await expect(trigger(page, "Role")).toHaveText("Editor");
     await expect(dialog).toBeVisible();
+    // The Select owns its description part, so the Dialog does not take it as its own.
+    await expect(dialog).not.toHaveAccessibleDescription(/Editors can/);
+    await expect(trigger(page, "Role")).toHaveAccessibleDescription("Editors can change settings.");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   });
@@ -227,9 +230,36 @@ test.describe("Select", () => {
     expect(await erisRoot(page, "framework").locator("option").count()).toBe(6);
   });
 
+  test("a description and error are read on the trigger, and Zag keeps them", async ({ page }) => {
+    const billing = trigger(page, "Billing country");
+    const description = "Used for invoices. Choose a billing country.";
+    await expect(billing).toHaveAccessibleDescription(description);
+    await expect(billing).toHaveAttribute("aria-invalid", "true");
+    await billing.click();
+    await option(page, "New Zealand").click();
+    await expect(billing).toHaveText(/New Zealand/);
+    await billing.click();
+    await page.keyboard.press("Escape");
+    await expect(billing).toHaveAccessibleDescription(description);
+  });
+
   test("has no serious accessibility violations, closed and open", async ({ page }) => {
     await expectNoSeriousViolations(page);
     await open(page, "Food");
     await expectNoSeriousViolations(page);
+  });
+});
+
+test.describe("Select with JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("shows its hint and error, but links them to the trigger only with the script", async ({ page }) => {
+    await page.goto("/select");
+    const root = erisRoot(page, "with-error");
+    await expect(root.getByText("Used for invoices.")).toBeVisible();
+    await expect(root.getByText("Choose a billing country.")).toBeVisible();
+    const trigger = root.locator('[data-part="trigger"]');
+    await expect(trigger).toBeVisible();
+    await expect(trigger).not.toHaveAttribute("aria-describedby");
   });
 });

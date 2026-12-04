@@ -1,4 +1,5 @@
 ---
+import { fieldMessages } from "@/lib/eris/field";
 import { cn, uid } from "@/lib/eris/utils";
 
 interface Props {
@@ -18,6 +19,12 @@ interface Props {
   form?: string;
   /** Accessible name for a switch with no visible text. */
   label?: string;
+  /** Hint shown under the switch, read out after its name. */
+  description?: string;
+  /** Error shown under the switch. Setting it marks the switch invalid. */
+  error?: string;
+  /** Ids of more text that describes the switch. Read before the hint and error. */
+  "aria-describedby"?: string;
   class?: string;
 }
 
@@ -32,58 +39,84 @@ const {
   invalid = false,
   form,
   label,
+  description,
+  error,
   class: className,
+  "aria-describedby": ownDescribedBy,
 } = Astro.props;
+const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, {
+  description,
+  error,
+  invalid,
+  describedBy: ownDescribedBy,
+});
+// The hint sits after the <label>, not in it: inside, it would join the name and toggle the switch on click.
+const hasMessages = Boolean(description || error);
+const Wrapper = hasMessages ? "div" : Fragment;
 const hasText = Astro.slots.has("default");
 ---
 
-<label
-  data-eris="switch"
-  data-eris-id={id}
-  data-read-only={String(readOnly)}
-  data-invalid-field={String(invalid)}
-  class={cn(
-    "group/switch inline-flex cursor-pointer items-center gap-3 text-[15px] text-foreground",
-    "has-disabled:cursor-default has-disabled:text-(--eris-disabled)",
-    className,
-  )}
->
-  <input
-    type="checkbox"
-    role="switch"
-    data-part="hidden-input"
-    name={name}
-    value={value}
-    checked={checked}
-    disabled={disabled}
-    required={required}
-    form={form}
-    aria-label={hasText ? undefined : label}
-    aria-invalid={invalid ? "true" : undefined}
-    aria-readonly={readOnly ? "true" : undefined}
-    class="peer sr-only"
-  />
-  <span
-    data-part="control"
+{/* data-eris makes the wrapper the owner of the hint and error, so a Dialog or Popover around it does not take them. */}
+<Wrapper data-eris="switch-field" class={cn("flex flex-col items-start gap-1.5", className)}>
+  <label
+    data-eris="switch"
+    data-eris-id={id}
+    data-read-only={String(readOnly)}
+    data-invalid-field={String(isInvalid)}
     class={cn(
-      "eris-curve relative inline-flex h-6 w-10 shrink-0 items-center rounded-pill border border-border-strong bg-(--eris-track)",
-      "transition-[color,background-color,border-color] duration-(--eris-duration-state) ease-eris",
-      "peer-checked:border-foreground peer-checked:bg-foreground",
-      "peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
-      "peer-aria-invalid:border-danger peer-disabled:opacity-40",
+      "group/switch inline-flex cursor-pointer items-center gap-3 text-[15px] text-foreground",
+      "has-disabled:cursor-default has-disabled:text-(--eris-disabled)",
+      hasMessages ? undefined : className,
     )}
   >
+    <input
+      type="checkbox"
+      role="switch"
+      data-part="hidden-input"
+      name={name}
+      value={value}
+      checked={checked}
+      disabled={disabled}
+      required={required}
+      form={form}
+      aria-label={hasText ? undefined : label}
+      aria-describedby={describedBy}
+      aria-invalid={isInvalid ? "true" : undefined}
+      aria-readonly={readOnly ? "true" : undefined}
+      class="peer sr-only"
+    />
     <span
-      data-part="thumb"
-      class="eris-curve size-4 translate-x-[3px] rounded-pill bg-(--eris-switch-thumb) shadow-[0_1px_2px_var(--eris-button-shadow)] transition-[translate,background-color] motion-reduce:transition-[background-color] group-has-checked/switch:translate-x-[19px] group-has-checked/switch:bg-background duration-(--eris-duration-state) ease-eris"
-    ></span>
-  </span>
-  {hasText && (
-    <span data-part="label">
-      <slot />
+      data-part="control"
+      class={cn(
+        "eris-curve relative inline-flex h-6 w-10 shrink-0 items-center rounded-pill border border-border-strong bg-(--eris-track)",
+        "transition-[color,background-color,border-color] duration-(--eris-duration-state) ease-eris",
+        "peer-checked:border-foreground peer-checked:bg-foreground",
+        "peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
+        "peer-aria-invalid:border-danger peer-disabled:opacity-40",
+      )}
+    >
+      <span
+        data-part="thumb"
+        class="eris-curve size-4 translate-x-[3px] rounded-pill bg-(--eris-switch-thumb) shadow-[0_1px_2px_var(--eris-button-shadow)] transition-[translate,background-color] motion-reduce:transition-[background-color] group-has-checked/switch:translate-x-[19px] group-has-checked/switch:bg-background duration-(--eris-duration-state) ease-eris"
+      ></span>
     </span>
+    {hasText && (
+      <span data-part="label">
+        <slot />
+      </span>
+    )}
+  </label>
+  {description && (
+    <p id={descriptionId} data-part="description" class="pl-13 text-sm text-muted">
+      {description}
+    </p>
   )}
-</label>
+  {error && (
+    <p id={errorId} data-part="error" class="pl-13 text-sm text-danger">
+      {error}
+    </p>
+  )}
+</Wrapper>
 
 <script>
   import { mountAll } from "@/lib/eris/mount";

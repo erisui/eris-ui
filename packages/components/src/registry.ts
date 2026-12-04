@@ -12,15 +12,23 @@ import tooltip from "./components/tooltip/meta";
 import menu from "./components/menu/meta";
 import select from "./components/select/meta";
 import heatmap from "./components/heatmap/meta";
+import input from "./components/input/meta";
+import textarea from "./components/textarea/meta";
 
 /** Every free registry item. Input to packages/registry-build. */
 export const core: RegistryMeta = {
   name: "eris-core",
   type: "registry:lib",
   title: "Eris core",
-  description: "Mount lifecycle, part helpers, cn() and the theme.",
+  description: "Mount lifecycle, part helpers, cn(), field ids and the theme.",
   dependencies: ["clsx", "tailwind-merge"],
-  files: ["lib/eris/mount.ts", "lib/eris/utils.ts", "lib/eris/positioning.ts", "styles/theme.css"],
+  files: [
+    "lib/eris/mount.ts",
+    "lib/eris/utils.ts",
+    "lib/eris/positioning.ts",
+    "lib/eris/field.ts",
+    "styles/theme.css",
+  ],
   status: "beta",
 };
 
@@ -39,4 +47,6 @@ export const registry: RegistryMeta[] = [
   menu,
   select,
   heatmap,
+  input,
+  textarea,
 ];

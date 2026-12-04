@@ -115,6 +115,37 @@ test.describe("Switch", () => {
     await expect(erisRoot(page, "basic")).toHaveAttribute("data-state", "checked");
   });
 
+  test("a description is read after the name, and clicking it does not toggle", async ({ page }) => {
+    const saver = toggle(page, "Battery saver");
+    await expect(saver).toHaveAccessibleDescription("Turns on after the next restart.");
+    await page.getByText("Turns on after the next restart.").click();
+    await expect(saver).not.toBeChecked();
+  });
+
+  test("an error marks it invalid, and Zag keeps the description through toggling", async ({ page }) => {
+    const find = toggle(page, "Find my device");
+    const description = "Needs location access. Allow location access in Settings first.";
+    await expect(find).toHaveAccessibleDescription(description);
+    await expect(find).toHaveAttribute("aria-invalid", "true");
+    await expect(erisRoot(page, "with-error")).toHaveAttribute("data-invalid", "");
+    await erisRoot(page, "with-error").click();
+    await expect(find).toBeChecked();
+    await expect(find).toHaveAccessibleDescription(description);
+  });
+
+  test("your own aria-describedby is read first, then the description", async ({ page }) => {
+    await expect(toggle(page, "Background sync")).toHaveAccessibleDescription(
+      "Uses mobile data when Wi-Fi is off. Syncs every hour.",
+    );
+  });
+
+  test("its hint and error are parts, and class goes on the outermost element", async ({ page }) => {
+    await expect(page.locator("#with-error-description")).toHaveAttribute("data-part", "description");
+    await expect(page.locator("#with-error-error")).toHaveAttribute("data-part", "error");
+    await expect(erisRoot(page, "own-described").locator("..")).toHaveClass(/\bmt-2\b/);
+    await expect(erisRoot(page, "own-described")).not.toHaveClass(/\bmt-2\b/);
+  });
+
   test("has no serious accessibility violations", async ({ page }) => {
     await expectNoSeriousViolations(page);
   });

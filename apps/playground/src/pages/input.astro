@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+import Input from "@eris/components/input/Input.astro";
+import Button from "@eris/components/button/Button.astro";
+import Dialog from "@eris/components/dialog/Dialog.astro";
+import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
+import DialogContent from "@eris/components/dialog/DialogContent.astro";
+import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
+import DialogClose from "@eris/components/dialog/DialogClose.astro";
+---
+
+<Base title="Input">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Input</h1>
+    <p class="text-muted">Tab through the fields. Each one is named by its label and describes itself.</p>
+  </section>
+
+  <section class="flex max-w-sm flex-col gap-6">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Basic</h2>
+    <Input id="basic" label="Name" name="name" />
+    <Input id="described" label="Username" description="Letters and numbers only." />
+    <Input id="read-only" label="Team" value="Eris" readOnly />
+    <p id="extra-hint">Ask an admin to change it.</p>
+    <Input id="extra" label="Workspace" description="Shown in the URL." aria-describedby="extra-hint" />
+    <Input
+      id="error"
+      label="Email"
+      type="email"
+      value="rav@"
+      description="We send the receipt here."
+      error="Enter an email address like name@example.com."
+    />
+  </section>
+
+  <section class="flex max-w-sm flex-col gap-6">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Native validation</h2>
+    <form id="native" class="flex flex-col items-start gap-4" action="/input">
+      <Input id="required" label="Work email" name="email" type="email" required class="w-full" />
+      <Button type="submit" size="sm">
+        Sign up
+      </Button>
+    </form>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Inside a dialog</h2>
+    <Dialog id="with-input">
+      <DialogTrigger>Rename project</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Rename project</DialogTitle>
+        <Input id="in-dialog" label="Project name" description="Shown in the sidebar." />
+        <DialogClose>Close</DialogClose>
+      </DialogContent>
+    </Dialog>
+  </section>
+</Base>

@@ -10,5 +10,7 @@ import Switch from "@/components/ui/switch/Switch.astro";
   <Switch readOnly checked>
     Read only
   </Switch>
-  <Switch invalid>Invalid</Switch>
+  <Switch description="Needs location access." error="Allow location access in Settings first.">
+    Find my device
+  </Switch>
 </div>
