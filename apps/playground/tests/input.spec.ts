@@ -62,7 +62,7 @@ test.describe("Input", () => {
     await page.getByRole("button", { name: "Rename project" }).click();
     const dialog = page.getByRole("dialog", { name: "Rename project" });
     await expect(dialog).toBeVisible();
-    await expect(dialog).not.toHaveAttribute("aria-describedby", "in-dialog-description");
+    await expect(dialog).not.toHaveAccessibleDescription(/Shown in the sidebar/);
     await expect(page.getByRole("textbox", { name: "Project name" })).toHaveAccessibleDescription(
       "Shown in the sidebar.",
     );
