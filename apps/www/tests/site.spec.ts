@@ -39,7 +39,8 @@ test("the sitemap lists every page and robots.txt points to it", async ({ reques
   expect(await index.text()).toContain("https://erisui.dev/sitemap-0.xml");
   const urls = await (await request.get("/sitemap-0.xml")).text();
   // Sitemap entries match the canonical URLs, which end in a slash.
-  for (const path of pages) expect(urls).toContain(`<loc>https://erisui.dev${path.replace(/\/?$/, "/")}</loc>`);
+  for (const path of pages)
+    expect(urls).toContain(`<loc>https://erisui.dev${path.replace(/\/?$/, "/")}</loc>`);
   expect(urls).not.toContain("404");
 });
 
@@ -150,6 +151,8 @@ test("⌘K opens search, finds a heading and goes to it", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/docs\/components\/tabs#manual-activation$/);
   await expect(dialog).toBeHidden();
+  // Enter on a result loads a new page, and a ⌘K before its scripts run is lost.
+  await page.waitForLoadState();
 
   await page.keyboard.press("ControlOrMeta+k");
   await expect(dialog).toBeVisible();
@@ -167,6 +170,8 @@ test("search arrow keys move the selection and clicking a result navigates", asy
   const dialog = page.getByRole("dialog", { name: "Search docs" });
   await dialog.getByRole("combobox").fill("dialog");
   const options = dialog.getByRole("option");
+  // Results render once the index loads, and that resets the selection, so wait for them first.
+  await expect(options.first()).toHaveAttribute("href", "/docs/components/dialog");
   await page.keyboard.press("ArrowDown");
   await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowUp");
@@ -188,14 +193,21 @@ test.describe("light theme", () => {
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
       expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.map((n) => n.target)]))).toEqual([]);
-      await page.screenshot({ path: `test-results/theme/light${path === "/" ? "/index" : path}.png`, fullPage: true });
+      await page.screenshot({
+        path: `test-results/theme/light${path === "/" ? "/index" : path}.png`,
+        fullPage: true,
+      });
     });
   }
 
   test("code blocks use the light palette", async ({ page }) => {
     await page.goto("/docs/theming");
     const pre = page.locator("pre.astro-code").first();
-    const luminance = (rgb: string) => rgb.match(/\d+/g)!.slice(0, 3).reduce((sum, n) => sum + Number(n), 0) / 765;
+    const luminance = (rgb: string) =>
+      rgb
+        .match(/\d+/g)!
+        .slice(0, 3)
+        .reduce((sum, n) => sum + Number(n), 0) / 765;
     expect(luminance(await pre.evaluate((el) => getComputedStyle(el).backgroundColor))).toBeGreaterThan(0.9);
     expect(luminance(await pre.evaluate((el) => getComputedStyle(el).color))).toBeLessThan(0.4);
   });
