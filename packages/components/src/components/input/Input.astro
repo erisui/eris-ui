@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { cn, uid } from "@/lib/eris/utils";
+import { cn, fieldMessages, uid } from "@/lib/eris/utils";
 
 type Props = Omit<HTMLAttributes<"input">, "id" | "class" | "readonly"> & {
   /** Id of the <input>. The description and error ids are built from it. */
@@ -30,12 +30,12 @@ const {
   "aria-invalid": ownInvalid,
   ...rest
 } = Astro.props;
-const isInvalid = invalid || Boolean(error);
-const descriptionId = `${id}-description`;
-const errorId = `${id}-error`;
-// Your own ids first, then the description and error in the order they are shown.
-const describedBy =
-  [ownDescribedBy, description && descriptionId, error && errorId].filter(Boolean).join(" ") || undefined;
+const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, {
+  description,
+  error,
+  invalid,
+  describedBy: ownDescribedBy,
+});
 ---
 
 {/* data-eris makes this the owner of its parts, so a Dialog or Popover around it does not take its description. */}
