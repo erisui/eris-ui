@@ -249,3 +249,17 @@ test.describe("Select", () => {
     await expectNoSeriousViolations(page);
   });
 });
+
+test.describe("Select with JavaScript off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("shows its hint and error, but links them to the trigger only with the script", async ({ page }) => {
+    await page.goto("/select");
+    const root = erisRoot(page, "with-error");
+    await expect(root.getByText("Used for invoices.")).toBeVisible();
+    await expect(root.getByText("Choose a billing country.")).toBeVisible();
+    const trigger = root.locator('[data-part="trigger"]');
+    await expect(trigger).toBeVisible();
+    await expect(trigger).not.toHaveAttribute("aria-describedby");
+  });
+});
