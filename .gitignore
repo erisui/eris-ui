@@ -12,3 +12,4 @@ apps/www/public/r/
 .DS_Store
 .playwright-cli/
 output/playwright/
+.scratch/

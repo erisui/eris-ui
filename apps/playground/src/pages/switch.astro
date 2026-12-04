@@ -33,6 +33,20 @@ import TabsContent from "@eris/components/tabs/TabsContent.astro";
       Accept the terms
     </Switch>
     <Switch id="no-text" label="Airplane mode" />
+    <Switch id="described" description="Turns on after the next restart.">
+      Battery saver
+    </Switch>
+    <Switch
+      id="with-error"
+      description="Needs location access."
+      error="Allow location access in Settings first."
+    >
+      Find my device
+    </Switch>
+    <p id="sync-note" class="text-sm text-muted">Uses mobile data when Wi-Fi is off.</p>
+    <Switch id="own-described" aria-describedby="sync-note" description="Syncs every hour." class="mt-2">
+      Background sync
+    </Switch>
   </section>
 
   <section class="flex flex-col gap-4">
