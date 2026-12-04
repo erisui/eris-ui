@@ -149,6 +149,19 @@ test.describe("Checkbox", () => {
     await expect(terms).toHaveAccessibleDescription(description);
   });
 
+  test("your own aria-describedby is read first, then the description", async ({ page }) => {
+    await expect(box(page, "Weekly digest")).toHaveAccessibleDescription(
+      "You can unsubscribe at any time. Sent every Monday.",
+    );
+  });
+
+  test("its hint and error are parts, and class goes on the outermost element", async ({ page }) => {
+    await expect(page.locator("#with-error-description")).toHaveAttribute("data-part", "description");
+    await expect(page.locator("#with-error-error")).toHaveAttribute("data-part", "error");
+    await expect(erisRoot(page, "own-described").locator("..")).toHaveClass(/\bmt-2\b/);
+    await expect(erisRoot(page, "own-described")).not.toHaveClass(/\bmt-2\b/);
+  });
+
   test("a Dialog around it leaves its description alone", async ({ page }) => {
     await page.getByRole("button", { name: "Open dialog" }).click();
     const dialog = page.getByRole("dialog", { name: "Delete project" });

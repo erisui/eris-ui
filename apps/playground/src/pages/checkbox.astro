@@ -51,6 +51,10 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
     >
       I accept the terms
     </Checkbox>
+    <p id="digest-note" class="text-sm text-muted">You can unsubscribe at any time.</p>
+    <Checkbox id="own-described" aria-describedby="digest-note" description="Sent every Monday." class="mt-2">
+      Weekly digest
+    </Checkbox>
   </section>
 
   <section class="flex flex-col items-start gap-4">

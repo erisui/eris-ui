@@ -25,6 +25,8 @@ interface Props {
   description?: string;
   /** Error shown under the checkbox. Setting it marks the checkbox invalid. */
   error?: string;
+  /** Ids of more text that describes the checkbox. Read before the hint and error. */
+  "aria-describedby"?: string;
   class?: string;
 }
 
@@ -43,10 +45,17 @@ const {
   description,
   error,
   class: className,
+  "aria-describedby": ownDescribedBy,
 } = Astro.props;
-const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, { description, error, invalid });
+const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, {
+  description,
+  error,
+  invalid,
+  describedBy: ownDescribedBy,
+});
 // The hint sits after the <label>, not in it: inside, it would join the name and toggle the box on click.
-const Wrapper = description || error ? "div" : Fragment;
+const hasMessages = Boolean(description || error);
+const Wrapper = hasMessages ? "div" : Fragment;
 const hasText = Astro.slots.has("default");
 // The mixed state only exists as a DOM property, so until the script sets it, the
 // data attribute stands in for it.
@@ -54,7 +63,8 @@ const mixed =
   "group-has-indeterminate/checkbox:opacity-100 group-[[data-default-indeterminate]:not([data-ready])]/checkbox:opacity-100";
 ---
 
-<Wrapper class="flex flex-col items-start gap-1.5">
+{/* data-eris makes the wrapper the owner of the hint and error, so a Dialog or Popover around it does not take them. */}
+<Wrapper data-eris="checkbox-field" class={cn("flex flex-col items-start gap-1.5", className)}>
   <label
     data-eris="checkbox"
     data-eris-id={id}
@@ -64,7 +74,7 @@ const mixed =
     class={cn(
       "group/checkbox inline-flex cursor-pointer items-center gap-3 text-[15px] text-foreground",
       "has-disabled:cursor-default has-disabled:text-(--eris-disabled)",
-      className,
+      hasMessages ? undefined : className,
     )}
   >
     <input
@@ -124,12 +134,12 @@ const mixed =
     )}
   </label>
   {description && (
-    <p id={descriptionId} class="pl-8 text-sm text-muted">
+    <p id={descriptionId} data-part="description" class="pl-8 text-sm text-muted">
       {description}
     </p>
   )}
   {error && (
-    <p id={errorId} class="pl-8 text-sm text-danger">
+    <p id={errorId} data-part="error" class="pl-8 text-sm text-danger">
       {error}
     </p>
   )}

@@ -23,6 +23,8 @@ interface Props {
   description?: string;
   /** Error shown under the switch. Setting it marks the switch invalid. */
   error?: string;
+  /** Ids of more text that describes the switch. Read before the hint and error. */
+  "aria-describedby"?: string;
   class?: string;
 }
 
@@ -40,14 +42,22 @@ const {
   description,
   error,
   class: className,
+  "aria-describedby": ownDescribedBy,
 } = Astro.props;
-const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, { description, error, invalid });
+const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, {
+  description,
+  error,
+  invalid,
+  describedBy: ownDescribedBy,
+});
 // The hint sits after the <label>, not in it: inside, it would join the name and toggle the switch on click.
-const Wrapper = description || error ? "div" : Fragment;
+const hasMessages = Boolean(description || error);
+const Wrapper = hasMessages ? "div" : Fragment;
 const hasText = Astro.slots.has("default");
 ---
 
-<Wrapper class="flex flex-col items-start gap-1.5">
+{/* data-eris makes the wrapper the owner of the hint and error, so a Dialog or Popover around it does not take them. */}
+<Wrapper data-eris="switch-field" class={cn("flex flex-col items-start gap-1.5", className)}>
   <label
     data-eris="switch"
     data-eris-id={id}
@@ -56,7 +66,7 @@ const hasText = Astro.slots.has("default");
     class={cn(
       "group/switch inline-flex cursor-pointer items-center gap-3 text-[15px] text-foreground",
       "has-disabled:cursor-default has-disabled:text-(--eris-disabled)",
-      className,
+      hasMessages ? undefined : className,
     )}
   >
     <input
@@ -97,12 +107,12 @@ const hasText = Astro.slots.has("default");
     )}
   </label>
   {description && (
-    <p id={descriptionId} class="pl-13 text-sm text-muted">
+    <p id={descriptionId} data-part="description" class="pl-13 text-sm text-muted">
       {description}
     </p>
   )}
   {error && (
-    <p id={errorId} class="pl-13 text-sm text-danger">
+    <p id={errorId} data-part="error" class="pl-13 text-sm text-danger">
       {error}
     </p>
   )}

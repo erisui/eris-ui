@@ -62,17 +62,19 @@ When a switch has no text next to it, name it with `label` so screen readers can
 
 ## Props
 
-| Prop          | Default | Does                                                   |
-| ------------- | ------- | ------------------------------------------------------ |
-| `checked`     | `false` | On when the page loads                                 |
-| `name`        |         | Field name sent with the form                          |
-| `value`       | `"on"`  | Value sent while the switch is on                      |
-| `disabled`    | `false` | Cannot be focused or changed, and is not submitted     |
-| `readOnly`    | `false` | Can be focused and is submitted, but cannot be changed |
-| `required`    | `false` | The form will not submit while the switch is off       |
-| `invalid`     | `false` | Marks the switch as failing validation                 |
-| `description` |         | Hint under the switch, read after its name             |
-| `error`       |         | Error under the switch. Marks it invalid               |
-| `form`        |         | Id of a form elsewhere on the page                     |
-| `label`       |         | Accessible name when there is no visible text          |
-| `id`          | random  | Id for the instance, used to build the part ids        |
+| Prop               | Default | Does                                                                                             |
+| ------------------ | ------- | ------------------------------------------------------------------------------------------------ |
+| `checked`          | `false` | On when the page loads                                                                           |
+| `name`             |         | Field name sent with the form                                                                    |
+| `value`            | `"on"`  | Value sent while the switch is on                                                                |
+| `disabled`         | `false` | Cannot be focused or changed, and is not submitted                                               |
+| `readOnly`         | `false` | Can be focused and is submitted, but cannot be changed                                           |
+| `required`         | `false` | The form will not submit while the switch is off                                                 |
+| `invalid`          | `false` | Marks the switch as failing validation                                                           |
+| `description`      |         | Hint under the switch, read after its name                                                       |
+| `error`            |         | Error under the switch. Marks it invalid                                                         |
+| `aria-describedby` |         | Ids of more text that describes the switch, read before the hint and error                       |
+| `class`            |         | Classes for the outermost element: the wrapper when there is a hint or error, else the `<label>` |
+| `form`             |         | Id of a form elsewhere on the page                                                               |
+| `label`            |         | Accessible name when there is no visible text                                                    |
+| `id`               | random  | Id for the instance, used to build the part ids                                                  |

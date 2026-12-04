@@ -76,18 +76,20 @@ When a checkbox has no text next to it, as in a table row, name it with `label` 
 
 ## Props
 
-| Prop            | Default | Does                                                   |
-| --------------- | ------- | ------------------------------------------------------ |
-| `checked`       | `false` | Checked when the page loads                            |
-| `indeterminate` | `false` | Starts in the mixed state                              |
-| `name`          | none    | Field name sent with the form                          |
-| `value`         | `"on"`  | Value sent while the checkbox is checked               |
-| `disabled`      | `false` | Cannot be focused or changed, and is not submitted     |
-| `readOnly`      | `false` | Can be focused and is submitted, but cannot be changed |
-| `required`      | `false` | The form will not submit while the box is unchecked    |
-| `invalid`       | `false` | Marks the checkbox as failing validation               |
-| `description`   | none    | Hint under the checkbox, read after its name           |
-| `error`         | none    | Error under the checkbox. Marks it invalid             |
-| `form`          | none    | Id of a form elsewhere on the page                     |
-| `label`         | none    | Accessible name when there is no visible text          |
-| `id`            | random  | Id for the instance, used to build the part ids        |
+| Prop               | Default | Does                                                                                             |
+| ------------------ | ------- | ------------------------------------------------------------------------------------------------ |
+| `checked`          | `false` | Checked when the page loads                                                                      |
+| `indeterminate`    | `false` | Starts in the mixed state                                                                        |
+| `name`             | none    | Field name sent with the form                                                                    |
+| `value`            | `"on"`  | Value sent while the checkbox is checked                                                         |
+| `disabled`         | `false` | Cannot be focused or changed, and is not submitted                                               |
+| `readOnly`         | `false` | Can be focused and is submitted, but cannot be changed                                           |
+| `required`         | `false` | The form will not submit while the box is unchecked                                              |
+| `invalid`          | `false` | Marks the checkbox as failing validation                                                         |
+| `description`      | none    | Hint under the checkbox, read after its name                                                     |
+| `error`            | none    | Error under the checkbox. Marks it invalid                                                       |
+| `aria-describedby` | none    | Ids of more text that describes the checkbox, read before the hint and error                     |
+| `class`            | none    | Classes for the outermost element: the wrapper when there is a hint or error, else the `<label>` |
+| `form`             | none    | Id of a form elsewhere on the page                                                               |
+| `label`            | none    | Accessible name when there is no visible text                                                    |
+| `id`               | random  | Id for the instance, used to build the part ids                                                  |
