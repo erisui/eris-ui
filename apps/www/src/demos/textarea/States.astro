@@ -1,0 +1,14 @@
+---
+import Textarea from "@/components/ui/textarea/Textarea.astro";
+---
+
+<div class="flex w-full max-w-sm flex-col gap-6">
+  <Textarea label="Bio" description="Shown on your profile." />
+  <Textarea
+    label="Release notes"
+    value="Fixed"
+    description="What changed, in a sentence or two."
+    error="Write at least 20 characters."
+  />
+  <Textarea label="Notes" value="Signed off by the team." readOnly />
+</div>

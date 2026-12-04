@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import Textarea from "@eris/components/textarea/Textarea.astro";
+import Button from "@eris/components/button/Button.astro";
+import Dialog from "@eris/components/dialog/Dialog.astro";
+import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
+import DialogContent from "@eris/components/dialog/DialogContent.astro";
+import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
+import DialogClose from "@eris/components/dialog/DialogClose.astro";
+---
+
+<Base title="Textarea">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Textarea</h1>
+    <p class="text-muted">Tab through the fields. Each one is named by its label and describes itself.</p>
+  </section>
+
+  <section class="flex max-w-sm flex-col gap-6">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Basic</h2>
+    <Textarea id="basic" label="Message" name="message" value="Hello" />
+    <Textarea
+      id="error"
+      label="Bio"
+      description="Shown on your profile."
+      error="Keep it under 160 characters."
+      aria-describedby="bio-tip"
+    />
+    <p id="bio-tip">Markdown is not supported.</p>
+    <Textarea id="read-only" label="Notes" value="Locked" readOnly />
+  </section>
+
+  <section class="flex max-w-sm flex-col gap-6">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Native validation</h2>
+    <form class="flex flex-col items-start gap-4" action="/textarea">
+      <Textarea id="required" label="Feedback" name="feedback" required class="w-full" />
+      <Button type="submit" size="sm">
+        Send
+      </Button>
+    </form>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Inside a dialog</h2>
+    <Dialog id="with-textarea">
+      <DialogTrigger>Leave a note</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Leave a note</DialogTitle>
+        <Textarea id="in-dialog" label="Note" description="Only your team can see it." />
+        <DialogClose>Close</DialogClose>
+      </DialogContent>
+    </Dialog>
+  </section>
+</Base>

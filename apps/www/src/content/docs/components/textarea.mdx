@@ -1,0 +1,56 @@
+---
+title: Textarea
+description: A multi-line text field with its label, hint and error wired up for screen readers.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/textarea/Basic.astro";
+import basicSrc from "../../../demos/textarea/Basic.astro?raw";
+import States from "../../../demos/textarea/States.astro";
+import statesSrc from "../../../demos/textarea/States.astro?raw";
+
+<Demo id="textarea-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="textarea" />
+
+## How it works
+
+Textarea works like [Input](/docs/components/input/) with a `<textarea>` in place of the `<input>`. It renders a `<label>`, the field and, when you pass them, a description and an error, all linked with `aria-describedby`. It has no script, so it works with JavaScript turned off.
+
+Pass the starting text as `value`. Every attribute Textarea doesn't use itself, such as `name`, `rows`, `maxlength` or `required`, goes on the `<textarea>`.
+
+## Hints and errors
+
+<Demo id="textarea-states" source={statesSrc}>
+  <States />
+</Demo>
+
+`error` shows a message, sets `aria-invalid` and turns the border red. A field that fails the browser's own checks, such as `required` or `minlength`, turns red only after someone has changed it or tried to send the form.
+
+## Keyboard
+
+| Key              | Does                     |
+| ---------------- | ------------------------ |
+| <kbd>Tab</kbd>   | Moves focus to the field |
+| <kbd>Enter</kbd> | Starts a new line        |
+
+## Props
+
+| Prop          | Default | Does                                                             |
+| ------------- | ------- | ---------------------------------------------------------------- |
+| `label`       | none    | Visible label and accessible name. Required                      |
+| `value`       | none    | Text in the field when the page loads                            |
+| `description` | none    | Hint under the field, read after its name                        |
+| `error`       | none    | Error under the field. Marks it invalid                          |
+| `invalid`     | `false` | Marks the field invalid without a message                        |
+| `readOnly`    | `false` | Can be focused and is submitted, but cannot be changed           |
+| `id`          | random  | Id of the `<textarea>`. The hint and error ids are built from it |
+| `class`       | none    | Classes for the wrapper around the label, field and text         |
+
+Any other attribute goes on the `<textarea>`. An `aria-describedby` you pass is kept, ahead of the description and error.
