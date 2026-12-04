@@ -42,6 +42,16 @@ test.describe("Textarea", () => {
     await expect.poll(border).toBe(normal);
   });
 
+  test("a Dialog around a textarea keeps its hands off the textarea's description", async ({ page }) => {
+    await page.getByRole("button", { name: "Leave a note" }).click();
+    const dialog = page.getByRole("dialog", { name: "Leave a note" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).not.toHaveAccessibleDescription(/Only your team/);
+    await expect(page.getByRole("textbox", { name: "Note", exact: true })).toHaveAccessibleDescription(
+      "Only your team can see it.",
+    );
+  });
+
   test("has no serious accessibility violations", async ({ page }) => {
     await expectNoSeriousViolations(page);
   });

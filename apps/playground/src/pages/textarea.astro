@@ -2,6 +2,11 @@
 import Base from "../layouts/Base.astro";
 import Textarea from "@eris/components/textarea/Textarea.astro";
 import Button from "@eris/components/button/Button.astro";
+import Dialog from "@eris/components/dialog/Dialog.astro";
+import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
+import DialogContent from "@eris/components/dialog/DialogContent.astro";
+import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
+import DialogClose from "@eris/components/dialog/DialogClose.astro";
 ---
 
 <Base title="Textarea">
@@ -32,5 +37,17 @@ import Button from "@eris/components/button/Button.astro";
         Send
       </Button>
     </form>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Inside a dialog</h2>
+    <Dialog id="with-textarea">
+      <DialogTrigger>Leave a note</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Leave a note</DialogTitle>
+        <Textarea id="in-dialog" label="Note" description="Only your team can see it." />
+        <DialogClose>Close</DialogClose>
+      </DialogContent>
+    </Dialog>
   </section>
 </Base>
