@@ -1,0 +1,16 @@
+---
+import Input from "@/components/ui/input/Input.astro";
+---
+
+<div class="flex w-full max-w-sm flex-col gap-6">
+  <Input label="Username" description="Letters and numbers only." />
+  <Input
+    label="Email"
+    type="email"
+    value="rav@"
+    description="We send the receipt here."
+    error="Enter an email address like name@example.com."
+  />
+  <Input label="Team" value="Eris" readOnly />
+  <Input label="Invite code" disabled />
+</div>

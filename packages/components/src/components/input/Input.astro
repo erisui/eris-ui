@@ -1,0 +1,77 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { fieldMessages } from "@/lib/eris/field";
+import { cn, uid } from "@/lib/eris/utils";
+
+type Props = Omit<HTMLAttributes<"input">, "id" | "class" | "readonly"> & {
+  /** Id of the <input>. The description and error ids are built from it. */
+  id?: string;
+  /** Visible label. It is also the field's accessible name. */
+  label: string;
+  /** Hint shown under the field, read out after its name. */
+  description?: string;
+  /** Error shown under the field. Setting it marks the field invalid. */
+  error?: string;
+  /** Marks the field invalid without a message. */
+  invalid?: boolean;
+  /** Focusable and sent with the form, but cannot be changed. */
+  readOnly?: boolean;
+  class?: string;
+};
+
+const {
+  id = uid("input"),
+  label,
+  description,
+  error,
+  invalid = false,
+  readOnly = false,
+  class: className,
+  "aria-describedby": ownDescribedBy,
+  "aria-invalid": ownInvalid,
+  ...rest
+} = Astro.props;
+const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, {
+  description,
+  error,
+  invalid,
+  describedBy: ownDescribedBy,
+});
+---
+
+{/* data-eris makes this the owner of its parts, so a Dialog or Popover around it does not take its description. */}
+<div
+  data-eris="input"
+  data-eris-id={id}
+  data-invalid={isInvalid ? "" : undefined}
+  class={cn("flex flex-col gap-2", className)}
+>
+  <label for={id} data-part="label" class="text-[15px] text-foreground">
+    {label}
+  </label>
+  <input
+    id={id}
+    data-part="input"
+    {...rest}
+    readonly={readOnly}
+    aria-describedby={describedBy}
+    aria-invalid={isInvalid ? "true" : ownInvalid}
+    class={cn(
+      "eris-curve h-11 w-full rounded-field border border-border bg-field px-3.5 text-[15px] text-foreground placeholder:text-muted",
+      "transition-[color,background-color,border-color] duration-(--eris-duration-state) ease-eris hover:border-border-strong",
+      "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+      // :user-invalid waits until the user has changed the field or tried to submit.
+      "aria-invalid:border-danger user-invalid:border-danger disabled:cursor-default disabled:opacity-40 disabled:hover:border-border",
+    )}
+  />
+  {description && (
+    <p id={descriptionId} data-part="description" class="text-sm text-muted">
+      {description}
+    </p>
+  )}
+  {error && (
+    <p id={errorId} data-part="error" class="text-sm text-danger">
+      {error}
+    </p>
+  )}
+</div>
