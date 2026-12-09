@@ -1,0 +1,121 @@
+---
+title: Radio Group
+description: A set of options where one can be checked, and the form sends its value.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/radio-group/Basic.astro";
+import basicSrc from "../../../demos/radio-group/Basic.astro?raw";
+import Horizontal from "../../../demos/radio-group/Horizontal.astro";
+import horizontalSrc from "../../../demos/radio-group/Horizontal.astro?raw";
+import Descriptions from "../../../demos/radio-group/Descriptions.astro";
+import descriptionsSrc from "../../../demos/radio-group/Descriptions.astro?raw";
+import States from "../../../demos/radio-group/States.astro";
+import statesSrc from "../../../demos/radio-group/States.astro?raw";
+import Form from "../../../demos/radio-group/Form.astro";
+import formSrc from "../../../demos/radio-group/Form.astro?raw";
+
+<Demo id="radio-group-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="radio-group" />
+
+## How it works
+
+Each `RadioGroupItem` is a real `<input type="radio">` inside a `<label>`, drawn with CSS. The script gives every radio in the group the same `name` and checks the one whose `value` matches the group's `value`. From then on the browser moves the choice with the arrow keys and sends it with the form. The script also adds `data-state`, `data-focus` and `data-hover` attributes for styling.
+
+The script sets the shared name and the starting option, so unlike Checkbox, Radio Group needs JavaScript. If the field must work without it, use native radio inputs.
+
+`label` names the group, and clicking it focuses the checked option. With no visible label, give the group an `aria-label`.
+
+## Orientation and item descriptions
+
+`orientation="horizontal"` lays the options out in a row, which wraps when it runs out of room. The arrow keys work the same in both orientations.
+
+<Demo id="radio-group-horizontal" source={horizontalSrc}>
+  <Horizontal />
+</Demo>
+
+`description` on a `RadioGroupItem` adds a hint under its text. It is read out after the option's name, not as part of it, and clicking it checks the option.
+
+<Demo id="radio-group-descriptions" source={descriptionsSrc}>
+  <Descriptions />
+</Demo>
+
+## States
+
+<Demo id="radio-group-states" source={statesSrc}>
+  <States />
+</Demo>
+
+A `disabled` group cannot be focused or changed and is left out of the form. `disabled` on one `RadioGroupItem` does the same for that option, and the arrow keys skip it.
+
+A `readOnly` group can be focused and is sent with the form, but clicks and keys do not change it. Focus stays on the checked option.
+
+`description` on `RadioGroup` adds a hint under the options and `error` adds an error, which also marks the group invalid. Both are read out after the group's name.
+
+## In a form
+
+Give the group a `name`. The form sends that name with the checked option's `value`, and sends nothing while no option is checked. `required` stops the form until an option is chosen. A form reset goes back to the starting `value`.
+
+<Demo id="radio-group-form" source={formSrc}>
+  <Form />
+</Demo>
+
+The radios need a shared name for the arrow keys to work, so a group without `name` uses its `id` as the name. A form around such a group sends that id with the value.
+
+Each radio fires a normal `change` event when the user checks it, so you listen for it as you would on a native radio.
+
+## Keyboard
+
+| Key                          | Does                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>               | Moves focus to the checked option, or to the first option if none is checked |
+| <kbd>↓</kbd> or <kbd>→</kbd> | Checks the next option, skipping disabled ones                               |
+| <kbd>↑</kbd> or <kbd>←</kbd> | Checks the previous option, skipping disabled ones                           |
+| <kbd>Space</kbd>             | Checks the focused option                                                    |
+
+The browser handles these keys, including whether arrow keys wrap from the last option to the first.
+
+## Parts
+
+| Component        | Renders                                                                    |
+| ---------------- | -------------------------------------------------------------------------- |
+| `RadioGroup`     | The root, with `role="radiogroup"`, its label, the options, hint and error |
+| `RadioGroupItem` | One option: a `<label>` around the radio input, the circle and the text    |
+
+## Props
+
+### RadioGroup
+
+| Prop               | Default      | Does                                                                      |
+| ------------------ | ------------ | ------------------------------------------------------------------------- |
+| `label`            | none         | Visible name for the group                                                |
+| `aria-label`       | none         | Name for a group with no visible label                                    |
+| `name`             | the `id`     | Field name sent with the form                                             |
+| `value`            | none         | Value of the option checked when the page loads                           |
+| `orientation`      | `"vertical"` | `"horizontal"` lays the options out in a row                              |
+| `disabled`         | `false`      | No option can be focused or changed, and the group is not submitted       |
+| `readOnly`         | `false`      | Can be focused and is submitted, but cannot be changed                    |
+| `required`         | `false`      | The form will not submit until an option is checked                       |
+| `invalid`          | `false`      | Marks the group as failing validation                                     |
+| `description`      | none         | Hint under the options, read after the group's name                       |
+| `error`            | none         | Error under the options. Marks the group invalid                          |
+| `aria-describedby` | none         | Ids of more text that describes the group, read before the hint and error |
+| `form`             | none         | Id of a form elsewhere on the page                                        |
+| `class`            | none         | Classes for the root `<div>`                                              |
+| `id`               | random       | Id for the instance, used to build the part ids                           |
+
+### RadioGroupItem
+
+| Prop          | Default  | Does                                                                 |
+| ------------- | -------- | -------------------------------------------------------------------- |
+| `value`       | required | Sent with the form while this option is checked. Unique in the group |
+| `disabled`    | `false`  | Cannot be checked, and the arrow keys skip it                        |
+| `description` | none     | Hint under the option's text, read after its name                    |
+| `class`       | none     | Classes for the `<label>`                                            |

@@ -1,0 +1,66 @@
+---
+import { cn, uid } from "@/lib/eris/utils";
+
+interface Props {
+  /** Sent with the form while this option is checked. Must be unique in the group. */
+  value: string;
+  disabled?: boolean;
+  /** Hint under the option's text, read out after its name. */
+  description?: string;
+  class?: string;
+}
+
+const { value, disabled = false, description, class: className } = Astro.props;
+const descriptionId = description ? `${uid("radio-item")}-description` : undefined;
+---
+
+<label
+  data-part="item"
+  data-value={value}
+  data-item-disabled={disabled ? "" : undefined}
+  class={cn(
+    "group/radio-item inline-flex cursor-pointer gap-3 text-[15px] text-foreground",
+    "has-disabled:cursor-default has-disabled:text-(--eris-disabled)",
+    description ? "items-start" : "items-center",
+    className,
+  )}
+>
+  <input
+    type="radio"
+    data-part="item-hidden-input"
+    value={value}
+    disabled={disabled}
+    aria-describedby={descriptionId}
+    class="peer sr-only"
+  />
+  <span
+    data-part="item-control"
+    class={cn(
+      "relative inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-border-strong bg-field",
+      description && "mt-0.5",
+      "transition-[color,background-color,border-color] duration-(--eris-duration-state) ease-eris",
+      "peer-checked:border-foreground peer-checked:bg-foreground",
+      "peer-focus-visible:outline-solid peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
+      "peer-aria-invalid:border-danger peer-disabled:opacity-40",
+    )}
+  >
+    <span
+      aria-hidden="true"
+      class={cn(
+        "size-2 scale-75 rounded-full bg-background opacity-0",
+        "transition-[scale,opacity] duration-(--eris-duration-state) ease-eris motion-reduce:scale-100 motion-reduce:transition-opacity",
+        "group-has-checked/radio-item:scale-100 group-has-checked/radio-item:opacity-100",
+      )}
+    ></span>
+  </span>
+  <span class="flex flex-col gap-0.5">
+    <span data-part="item-text">
+      <slot />
+    </span>
+    {description && (
+      <span id={descriptionId} data-part="item-description" class="text-sm text-muted">
+        {description}
+      </span>
+    )}
+  </span>
+</label>

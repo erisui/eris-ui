@@ -1,0 +1,40 @@
+---
+import RadioGroup from "@/components/ui/radio-group/RadioGroup.astro";
+import RadioGroupItem from "@/components/ui/radio-group/RadioGroupItem.astro";
+import Button from "@/components/ui/button/Button.astro";
+---
+
+<form id="demo-radio-group-form" class="flex flex-col items-start gap-6">
+  <RadioGroup name="plan" label="Plan" value="pro">
+    <RadioGroupItem value="free">Free</RadioGroupItem>
+    <RadioGroupItem value="pro">Pro</RadioGroupItem>
+  </RadioGroup>
+  <RadioGroup name="region" label="Region" required>
+    <RadioGroupItem value="eu">Europe</RadioGroupItem>
+    <RadioGroupItem value="us">United States</RadioGroupItem>
+  </RadioGroup>
+  <div class="flex gap-3">
+    <Button type="submit" size="sm">
+      Save
+    </Button>
+    <Button type="reset" size="sm" variant="secondary">
+      Reset
+    </Button>
+  </div>
+  <output class="text-sm text-muted"></output>
+</form>
+
+<script>
+  // Shows what the form would send, instead of reloading the page.
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>("#demo-radio-group-form");
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+      form.querySelector("output")!.textContent = `Sent: ${data.toString() || "(nothing)"}`;
+    });
+    form?.addEventListener("reset", () => {
+      form.querySelector("output")!.textContent = "";
+    });
+  });
+</script>
