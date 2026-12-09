@@ -1,0 +1,189 @@
+---
+import Base from "../layouts/Base.astro";
+import RadioGroup from "@eris/components/radio-group/RadioGroup.astro";
+import RadioGroupItem from "@eris/components/radio-group/RadioGroupItem.astro";
+import Button from "@eris/components/button/Button.astro";
+import Dialog from "@eris/components/dialog/Dialog.astro";
+import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
+import DialogContent from "@eris/components/dialog/DialogContent.astro";
+import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
+import DialogClose from "@eris/components/dialog/DialogClose.astro";
+
+const heading = "text-xs font-semibold tracking-[0.08em] text-muted uppercase";
+---
+
+<Base title="Radio Group">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Radio Group</h1>
+    <p class="text-muted">
+      Click an option, or Tab into the group and use the arrow keys. Disabled options are skipped.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class={heading}>Basic</h2>
+    <RadioGroup id="basic" label="Plan" value="pro">
+      <RadioGroupItem value="free">Free</RadioGroupItem>
+      <RadioGroupItem value="pro">Pro</RadioGroupItem>
+      <RadioGroupItem value="team">Team</RadioGroupItem>
+    </RadioGroup>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class={heading}>Horizontal</h2>
+    <RadioGroup id="horizontal" label="Size" orientation="horizontal" value="m">
+      <RadioGroupItem value="s">Small</RadioGroupItem>
+      <RadioGroupItem value="m">Medium</RadioGroupItem>
+      <RadioGroupItem value="l">Large</RadioGroupItem>
+    </RadioGroup>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class={heading}>Item descriptions</h2>
+    <RadioGroup id="described-items" label="Shipping" value="standard">
+      <RadioGroupItem value="standard" description="Arrives in 4 to 6 working days.">
+        Standard
+      </RadioGroupItem>
+      <RadioGroupItem value="express" description="Arrives the next working day.">
+        Express
+      </RadioGroupItem>
+    </RadioGroup>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class={heading}>Without a visible label</h2>
+    <RadioGroup id="no-label" aria-label="Sort by" orientation="horizontal">
+      <RadioGroupItem value="name">Name</RadioGroupItem>
+      <RadioGroupItem value="date">Date</RadioGroupItem>
+    </RadioGroup>
+  </section>
+
+  <section class="flex flex-col gap-6">
+    <h2 class={heading}>States</h2>
+    <RadioGroup id="disabled-group" label="Disabled group" value="on" disabled>
+      <RadioGroupItem value="on">Locked on</RadioGroupItem>
+      <RadioGroupItem value="off">Locked off</RadioGroupItem>
+    </RadioGroup>
+    <RadioGroup id="disabled-item" label="Delivery day">
+      <RadioGroupItem value="mon">Monday</RadioGroupItem>
+      <RadioGroupItem value="tue" disabled>
+        Tuesday
+      </RadioGroupItem>
+      <RadioGroupItem value="wed">Wednesday</RadioGroupItem>
+    </RadioGroup>
+    <RadioGroup id="invalid" label="Colour" invalid>
+      <RadioGroupItem value="red">Red</RadioGroupItem>
+      <RadioGroupItem value="blue">Blue</RadioGroupItem>
+    </RadioGroup>
+    <RadioGroup
+      id="with-error"
+      label="Payment"
+      description="You can change this later."
+      error="Choose how you want to pay."
+    >
+      <RadioGroupItem value="card">Card</RadioGroupItem>
+      <RadioGroupItem value="invoice">Invoice</RadioGroupItem>
+    </RadioGroup>
+    <p id="contact-note" class="text-sm text-muted">
+      We never share your details.
+    </p>
+    <RadioGroup
+      id="own-described"
+      label="Contact me by"
+      aria-describedby="contact-note"
+      description="Only about your order."
+    >
+      <RadioGroupItem value="email">Email</RadioGroupItem>
+      <RadioGroupItem value="phone">Phone</RadioGroupItem>
+    </RadioGroup>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class={heading}>In a form</h2>
+    <form id="order-form" class="flex flex-col items-start gap-6">
+      <RadioGroup id="form-plan" name="plan" label="Subscription" value="pro">
+        <RadioGroupItem value="free">Free plan</RadioGroupItem>
+        <RadioGroupItem value="pro">Pro plan</RadioGroupItem>
+        <RadioGroupItem value="team">Team plan</RadioGroupItem>
+      </RadioGroup>
+      <RadioGroup id="form-region" name="region" label="Region" required>
+        <RadioGroupItem value="eu">Europe</RadioGroupItem>
+        <RadioGroupItem value="us">United States</RadioGroupItem>
+      </RadioGroup>
+      <RadioGroup id="form-billing" name="billing" label="Billing" value="yearly" readOnly>
+        <RadioGroupItem value="monthly">Monthly</RadioGroupItem>
+        <RadioGroupItem value="yearly">Yearly</RadioGroupItem>
+      </RadioGroup>
+      <div class="flex gap-3">
+        <Button type="submit">Save</Button>
+        <Button type="reset" variant="secondary">
+          Reset
+        </Button>
+      </div>
+      <output id="submitted" class="text-sm text-muted"></output>
+      <p class="text-sm text-muted">
+        Changes: <output id="changes"></output>
+      </p>
+    </form>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class={heading}>Linked to a form elsewhere</h2>
+    <RadioGroup id="linked" name="wrap" label="Gift wrap" value="no" form="linked-form">
+      <RadioGroupItem value="no">No wrap</RadioGroupItem>
+      <RadioGroupItem value="yes">Wrap it</RadioGroupItem>
+    </RadioGroup>
+    <form id="linked-form" class="flex items-center gap-3">
+      <Button type="submit">Send</Button>
+      <Button type="reset" variant="secondary">
+        Clear
+      </Button>
+      <output id="linked-submitted" class="text-sm text-muted"></output>
+    </form>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class={heading}>Inside a dialog</h2>
+    <Dialog id="with-group">
+      <DialogTrigger>Open dialog</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Share project</DialogTitle>
+        <RadioGroup
+          id="in-dialog"
+          label="Who can see it"
+          value="team"
+          description="Links work for anyone you add."
+        >
+          <RadioGroupItem value="me">Only me</RadioGroupItem>
+          <RadioGroupItem value="team">My team</RadioGroupItem>
+        </RadioGroup>
+        <DialogClose>Close</DialogClose>
+      </DialogContent>
+    </Dialog>
+  </section>
+</Base>
+
+<script>
+  // Shows what a form would send in its <output>, instead of reloading the page.
+  const showSubmit = (form: HTMLFormElement) =>
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+      form.querySelector("output")!.textContent = data.toString() || "(nothing)";
+    });
+
+  document.addEventListener("astro:page-load", () => {
+    const linked = document.querySelector<HTMLFormElement>("#linked-form");
+    if (linked) showSubmit(linked);
+    const form = document.querySelector<HTMLFormElement>("#order-form");
+    if (!form) return;
+    showSubmit(form);
+    const changes: string[] = [];
+    // One entry per change event, so a double-fired event shows up.
+    form.addEventListener("change", (event) => {
+      const input = event.target as HTMLInputElement;
+      changes.push(`${input.name}=${input.value}`);
+      form.querySelector("#changes")!.textContent = changes.join(", ");
+    });
+  });
+</script>

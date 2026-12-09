@@ -33,6 +33,7 @@ const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> =
   "/accordion": {},
   "/switch": {},
   "/checkbox": {},
+  "/radio-group": {},
   "/popover": { open: click("Share"), form: click("Rename") },
   "/tooltip": {
     open: async (page) => {

@@ -1,0 +1,16 @@
+---
+import RadioGroup from "@/components/ui/radio-group/RadioGroup.astro";
+import RadioGroupItem from "@/components/ui/radio-group/RadioGroupItem.astro";
+---
+
+<RadioGroup label="Shipping" value="standard">
+  <RadioGroupItem value="standard" description="Arrives in 4 to 6 working days.">
+    Standard
+  </RadioGroupItem>
+  <RadioGroupItem value="express" description="Arrives the next working day.">
+    Express
+  </RadioGroupItem>
+  <RadioGroupItem value="pickup" description="Not available in your area yet." disabled>
+    Pick up in store
+  </RadioGroupItem>
+</RadioGroup>

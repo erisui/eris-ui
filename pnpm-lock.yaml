@@ -137,6 +137,9 @@ importers:
       '@zag-js/popover':
         specifier: ^1.47.0
         version: 1.47.0
+      '@zag-js/radio-group':
+        specifier: ^1.47.0
+        version: 1.47.0
       '@zag-js/select':
         specifier: ^1.47.0
         version: 1.47.0
@@ -1277,6 +1280,9 @@ packages:
 
   '@zag-js/popper@1.47.0':
     resolution: {integrity: sha512-WghqqpfO/gMVMkvgxg4fWmKpvEXnZkKckQL3orW2e2FZDt/YfcOwLvxnM/mFLXNzWshLFtydZGw6Rz3iaAL40A==}
+
+  '@zag-js/radio-group@1.47.0':
+    resolution: {integrity: sha512-pnXsQP9U4Y7gVSAPGP7O1en8Rvh5GCp0kuemTUCcr6q1PEUeFn0oTcu1rxbHTjAr68R9h8kmmpV3Za1lZ+EM/w==}
 
   '@zag-js/rect-utils@1.47.0':
     resolution: {integrity: sha512-7F3E6bPURhDzd9Ziq9FVjzZRIuksLmGNCiN4cCwLsKefLsgRcQNsW1SSIh2XLsm86adIWe8d0d5AYLLl3SYafQ==}
@@ -3348,6 +3354,15 @@ snapshots:
     dependencies:
       '@floating-ui/dom': 1.8.0
       '@zag-js/dom-query': 1.47.0
+      '@zag-js/utils': 1.47.0
+
+  '@zag-js/radio-group@1.47.0':
+    dependencies:
+      '@zag-js/anatomy': 1.47.0
+      '@zag-js/core': 1.47.0
+      '@zag-js/dom-query': 1.47.0
+      '@zag-js/focus-visible': 1.47.0
+      '@zag-js/types': 1.47.0
       '@zag-js/utils': 1.47.0
 
   '@zag-js/rect-utils@1.47.0': {}

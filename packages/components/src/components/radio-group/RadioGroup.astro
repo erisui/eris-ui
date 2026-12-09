@@ -1,0 +1,112 @@
+---
+import { fieldMessages } from "@/lib/eris/field";
+import { cn, uid } from "@/lib/eris/utils";
+
+interface Props {
+  id?: string;
+  /** Visible name for the group. Without one, pass aria-label. */
+  label?: string;
+  /** Field name sent with the form. */
+  name?: string;
+  /** Value of the RadioGroupItem checked when the page loads. */
+  value?: string;
+  orientation?: "vertical" | "horizontal";
+  disabled?: boolean;
+  /** Focusable and sent with the form, but cannot be changed. */
+  readOnly?: boolean;
+  /** The form will not submit until an option is chosen. */
+  required?: boolean;
+  invalid?: boolean;
+  /** Hint shown under the options, read out after the group's name. */
+  description?: string;
+  /** Error shown under the options. Setting it marks the group invalid. */
+  error?: string;
+  /** Id of a form elsewhere on the page that this group belongs to. */
+  form?: string;
+  /** Accessible name for a group with no visible label. */
+  "aria-label"?: string;
+  /** Ids of more text that describes the group. Read before the hint and error. */
+  "aria-describedby"?: string;
+  class?: string;
+}
+
+const {
+  id = uid("radio-group"),
+  label,
+  name,
+  value,
+  orientation = "vertical",
+  disabled = false,
+  readOnly = false,
+  required = false,
+  invalid = false,
+  description,
+  error,
+  form,
+  "aria-label": ariaLabel,
+  "aria-describedby": ownDescribedBy,
+  class: className,
+} = Astro.props;
+const { isInvalid, descriptionId, errorId, describedBy } = fieldMessages(id, {
+  description,
+  error,
+  invalid,
+  describedBy: ownDescribedBy,
+});
+---
+
+{/* data-eris makes the group the owner of its hint and error, so a Dialog or Popover around it does not take them. */}
+<div
+  data-eris="radio-group"
+  data-eris-id={id}
+  role="radiogroup"
+  data-name={name}
+  data-default-value={value}
+  data-orientation={orientation}
+  data-disabled={disabled ? "" : undefined}
+  data-read-only={String(readOnly)}
+  data-required={required ? "" : undefined}
+  data-invalid-field={String(isInvalid)}
+  data-form={form}
+  aria-label={label ? undefined : ariaLabel}
+  aria-labelledby={label ? `${id}-label` : undefined}
+  aria-describedby={describedBy}
+  aria-invalid={isInvalid ? "true" : undefined}
+  aria-orientation={orientation}
+  aria-required={required ? "true" : undefined}
+  aria-disabled={disabled ? "true" : undefined}
+  aria-readonly={readOnly ? "true" : undefined}
+  class={cn("group/radio-group flex flex-col gap-2.5", className)}
+>
+  {label && (
+    <span
+      id={`${id}-label`}
+      data-part="label"
+      class="text-[15px] text-foreground data-disabled:text-(--eris-disabled)"
+    >
+      {label}
+    </span>
+  )}
+  <div
+    data-part="items"
+    class="flex flex-col gap-3 group-data-[orientation=horizontal]/radio-group:flex-row group-data-[orientation=horizontal]/radio-group:flex-wrap group-data-[orientation=horizontal]/radio-group:gap-x-6 group-data-[orientation=horizontal]/radio-group:gap-y-3"
+  >
+    <slot />
+  </div>
+  {description && (
+    <p id={descriptionId} data-part="description" class="text-sm text-muted">
+      {description}
+    </p>
+  )}
+  {error && (
+    <p id={errorId} data-part="error" class="text-sm text-danger">
+      {error}
+    </p>
+  )}
+</div>
+
+<script>
+  import { mountAll } from "@/lib/eris/mount";
+  import { createRadioGroup } from "./radio-group";
+  mountAll("radio-group", createRadioGroup);
+</script>

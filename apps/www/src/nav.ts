@@ -24,6 +24,7 @@ export const docsNav: { title: string; items: NavItem[] }[] = [
       { href: "/docs/components/kbd", label: "Kbd" },
       { href: "/docs/components/menu", label: "Menu" },
       { href: "/docs/components/popover", label: "Popover" },
+      { href: "/docs/components/radio-group", label: "Radio Group" },
       { href: "/docs/components/select", label: "Select" },
       { href: "/docs/components/snippet", label: "Snippet" },
       { href: "/docs/components/switch", label: "Switch" },

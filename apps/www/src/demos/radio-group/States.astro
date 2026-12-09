@@ -1,0 +1,19 @@
+---
+import RadioGroup from "@/components/ui/radio-group/RadioGroup.astro";
+import RadioGroupItem from "@/components/ui/radio-group/RadioGroupItem.astro";
+---
+
+<div class="flex flex-col gap-8">
+  <RadioGroup label="Disabled" value="on" disabled>
+    <RadioGroupItem value="on">On</RadioGroupItem>
+    <RadioGroupItem value="off">Off</RadioGroupItem>
+  </RadioGroup>
+  <RadioGroup label="Read only" value="yearly" readOnly>
+    <RadioGroupItem value="monthly">Monthly</RadioGroupItem>
+    <RadioGroupItem value="yearly">Yearly</RadioGroupItem>
+  </RadioGroup>
+  <RadioGroup label="Payment" description="You can change this later." error="Choose how you want to pay.">
+    <RadioGroupItem value="card">Card</RadioGroupItem>
+    <RadioGroupItem value="invoice">Invoice</RadioGroupItem>
+  </RadioGroup>
+</div>
