@@ -1,5 +1,11 @@
 # eris-ui
 
+## 0.1.2
+
+### Patch Changes
+
+- d3fdf6c: Add npm keywords so the package is listed on Astro's integrations page under CSS + UI and Accessibility.
+
 ## 0.1.1
 
 ### Patch Changes
