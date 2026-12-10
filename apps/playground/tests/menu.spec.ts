@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { erisRoot, expectNoSeriousViolations, leaveAndReturn, settled } from "./helpers";
+import { contrastRatio, erisRoot, expectNoSeriousViolations, leaveAndReturn, settled } from "./helpers";
 
 const trigger = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const menu = (page: Page, name: string) => page.getByRole("menu", { name, exact: true });
@@ -21,20 +21,6 @@ async function expectActive(page: Page, id: string, menuName: string, text: stri
   const itemId = await current.getAttribute("id");
   expect(itemId).toBeTruthy();
   await expect(menu(page, menuName)).toHaveAttribute("aria-activedescendant", itemId!);
-}
-
-function contrastRatio(rgbA: string, rgbB: string): number {
-  const parse = (color: string) => {
-    const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    if (!match) throw new Error(`Unexpected RGB color: ${color}`);
-    return [Number(match[1]), Number(match[2]), Number(match[3])].map((c) => {
-      const s = c / 255;
-      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    });
-  };
-  const lum = ([r, g, b]: number[]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  const [hi, lo] = [lum(parse(rgbA)), lum(parse(rgbB))].sort((a, b) => b - a);
-  return (hi + 0.05) / (lo + 0.05);
 }
 
 test.describe("Menu", () => {
@@ -185,7 +171,9 @@ test.describe("Menu", () => {
   });
 
   for (const theme of ["dark", "light"] as const) {
-    test(`highlighted item indicator reaches 3:1 against the surface in ${theme} theme`, async ({ page }) => {
+    test(`highlighted item indicator reaches 3:1 against both surface and highlight in ${theme} theme`, async ({
+      page,
+    }) => {
       if (theme === "light") {
         await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
       }
@@ -194,7 +182,7 @@ test.describe("Menu", () => {
       await ready(page, "Actions");
 
       const current = highlighted(page, "actions");
-      const { outlineStyle, outlineWidth, outlineColor, surfaceBg } = await current.evaluate((el) => {
+      const { outlineStyle, outlineWidth, outlineColor, itemBg, surfaceBg } = await current.evaluate((el) => {
         const itemCss = getComputedStyle(el);
         const menuEl = el.closest<HTMLElement>('[role="menu"]')!;
         const menuCss = getComputedStyle(menuEl);
@@ -202,12 +190,14 @@ test.describe("Menu", () => {
           outlineStyle: itemCss.outlineStyle,
           outlineWidth: itemCss.outlineWidth,
           outlineColor: itemCss.outlineColor,
+          itemBg: itemCss.backgroundColor,
           surfaceBg: menuCss.backgroundColor,
         };
       });
       expect(outlineStyle).toBe("solid");
       expect(outlineWidth).toBe("2px");
       expect(contrastRatio(outlineColor, surfaceBg)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(outlineColor, itemBg)).toBeGreaterThanOrEqual(3);
     });
   }
 

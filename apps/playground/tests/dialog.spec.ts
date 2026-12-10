@@ -164,7 +164,9 @@ test.describe("Dialog", () => {
     await expect(locked).toBeHidden();
   });
 
-  test("initialFocus selector focuses a static element in a standard dialog", async ({ page }) => {
+  test("initialFocus selector focuses a static element in a standard dialog and ignores targets outside", async ({
+    page,
+  }) => {
     await trigger(page, "Review terms").click();
     const dialog = page.getByRole("dialog", { name: "Terms of service" });
     await expect(dialog).toBeVisible();
@@ -172,6 +174,16 @@ test.describe("Dialog", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(trigger(page, "Review terms")).toBeFocused();
+
+    // A selector matching only an element outside the dialog must not steal focus out of the modal.
+    await page
+      .locator('[data-eris-id="terms-dialog"]')
+      .evaluate((el: HTMLElement) => (el.dataset.initialFocus = "#projects-heading"));
+    await trigger(page, "Review terms").click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
   });
 
   test("multiple close buttons and multiple triggers each have unique ids", async ({ page }) => {

@@ -55,9 +55,7 @@ export function createDialog(root: HTMLElement): Cleanup {
   // Runs when the dialog opens. Explicit initialFocus wins; for alertdialog without one,
   // fall back to the first usable close button.
   const initialFocusEl = () => {
-    const bySelector = data.initialFocus
-      ? (content?.querySelector(data.initialFocus) ?? document.querySelector(data.initialFocus))
-      : null;
+    const bySelector = data.initialFocus ? content?.querySelector(data.initialFocus) : null;
     if (canFocus(bySelector)) return bySelector;
     const marked = closers.find((el) => el.hasAttribute("data-initial-focus"));
     if (canFocus(marked)) return marked;
