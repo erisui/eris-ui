@@ -4,12 +4,19 @@ import { buttonVariants, type ButtonSize, type ButtonVariant } from "../button/v
 interface Props {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  /** Focus this button when the dialog opens (use on the least destructive action in an alertdialog). */
+  initialFocus?: boolean;
   class?: string;
 }
 
-const { variant = "ghost", size, class: className } = Astro.props;
+const { variant = "ghost", size, initialFocus = false, class: className } = Astro.props;
 ---
 
-<button type="button" data-part="close" class={buttonVariants({ variant, size, class: className })}>
+<button
+  type="button"
+  data-part="close"
+  data-initial-focus={initialFocus ? "" : undefined}
+  class={buttonVariants({ variant, size, class: className })}
+>
   <slot />
 </button>
