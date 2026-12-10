@@ -87,6 +87,20 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
     </div>
   </section>
 
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Multiple triggers</h2>
+    <div class="flex gap-3">
+      <Menu id="multi-trigger">
+        <MenuTrigger>First trigger</MenuTrigger>
+        <MenuTrigger>Second trigger</MenuTrigger>
+        <MenuContent>
+          <MenuItem value="alpha">Alpha</MenuItem>
+          <MenuItem value="beta">Beta</MenuItem>
+        </MenuContent>
+      </Menu>
+    </div>
+  </section>
+
   <section class="flex flex-col items-start gap-4 pb-64">
     <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Inside a dialog</h2>
     <Dialog id="host">

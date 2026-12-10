@@ -64,7 +64,7 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
         </DialogContent>
       </Dialog>
 
-      <Dialog id="delete-project" role="alertdialog" closeOnInteractOutside={false}>
+      <Dialog id="delete-project" role="alertdialog">
         <DialogTrigger variant="danger">Delete project</DialogTrigger>
         <DialogContent>
           <div class="flex flex-col gap-1.5">
@@ -72,8 +72,43 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
             <DialogDescription>This removes every deployment. It cannot be undone.</DialogDescription>
           </div>
           <div class="flex justify-end gap-2">
-            <DialogClose variant="secondary">Keep it</DialogClose>
+            <DialogClose variant="secondary" initialFocus>
+              Keep it
+            </DialogClose>
             <DialogClose variant="danger">Delete</DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog id="revoke-token" role="alertdialog" closeOnEscape={false}>
+        <DialogTrigger variant="danger">Revoke token</DialogTrigger>
+        <DialogContent>
+          <div class="flex flex-col gap-1.5">
+            <DialogTitle>Revoke this token?</DialogTitle>
+            <DialogDescription>Requests using this token will fail immediately.</DialogDescription>
+          </div>
+          <div class="flex justify-end gap-2">
+            <DialogClose variant="danger">Revoke</DialogClose>
+            <DialogClose variant="secondary" initialFocus>
+              Keep token
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog id="terms-dialog" initialFocus="#terms-intro">
+        <DialogTrigger>Review terms</DialogTrigger>
+        <DialogTrigger variant="ghost">Terms summary</DialogTrigger>
+        <DialogContent>
+          <div class="flex flex-col gap-1.5">
+            <DialogTitle>Terms of service</DialogTitle>
+            <DialogDescription>Read the updated terms before continuing.</DialogDescription>
+          </div>
+          <p id="terms-intro" tabindex="-1" class="text-sm text-muted">
+            These terms apply to all deployments created after today.
+          </p>
+          <div class="flex justify-end gap-2">
+            <DialogClose variant="secondary">Close</DialogClose>
           </div>
         </DialogContent>
       </Dialog>
