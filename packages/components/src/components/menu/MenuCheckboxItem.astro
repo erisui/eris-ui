@@ -18,6 +18,7 @@ const { value, checked = false, disabled = false, closeOnSelect, class: classNam
 <div
   role="menuitemcheckbox"
   aria-checked={checked ? "true" : "false"}
+  aria-disabled={disabled ? "true" : undefined}
   data-part="checkbox-item"
   data-value={value}
   data-state={checked ? "checked" : "unchecked"}
@@ -26,7 +27,7 @@ const { value, checked = false, disabled = false, closeOnSelect, class: classNam
   class={cn(
     "group/item text-foreground",
     "flex min-h-9 cursor-pointer items-center gap-2 rounded-[10px] px-2.5 py-1.5 text-sm no-underline outline-none select-none",
-    "data-highlighted:bg-(--eris-highlight) data-disabled:cursor-default data-disabled:text-(--eris-disabled) [&_svg]:size-4 [&_svg]:shrink-0",
+    "data-highlighted:bg-(--eris-highlight) data-highlighted:outline-solid data-highlighted:outline-2 data-highlighted:outline-offset-[-2px] data-highlighted:outline-ring aria-disabled:cursor-default aria-disabled:text-(--eris-disabled) [&_svg]:size-4 [&_svg]:shrink-0",
     className,
   )}
 >

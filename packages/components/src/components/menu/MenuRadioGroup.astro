@@ -1,5 +1,5 @@
 ---
-import { cn } from "@/lib/eris/utils";
+import { cn, uid } from "@/lib/eris/utils";
 
 interface Props {
   /** Shown above the items and read out as the group's name. */
@@ -12,17 +12,18 @@ interface Props {
 }
 
 const { label, name, value, class: className } = Astro.props;
+const labelId = uid("menu-group-label");
 ---
 
 <div
   role="group"
-  aria-label={label}
+  aria-labelledby={labelId}
   data-part="radio-group"
   data-name={name}
   data-group-value={value}
   class={cn("flex flex-col", className)}
 >
-  <div aria-hidden="true" class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-muted select-none">
+  <div id={labelId} class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-muted select-none">
     {label}
   </div>
   <slot />

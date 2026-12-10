@@ -68,17 +68,68 @@ export function createMenu(root: HTMLElement): Cleanup {
     },
   });
 
+  // Keep disabled items in Zag's arrow-key sequence (Zag skips [data-disabled]), while
+  // exposing aria-disabled="true" and blocking pointer and keyboard activation.
+  // normalizeProps lowercases event keys (onclick, onpointermove, ...), so filter case-insensitively.
+  const disableIfNeeded = <T extends Record<string, unknown>>(itemProps: T, disabled: boolean): T => {
+    if (!disabled) return itemProps;
+    const next: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(itemProps)) {
+      const lower = key.toLowerCase();
+      if (
+        lower === "onclick" ||
+        lower === "onpointermove" ||
+        lower === "onpointerleave" ||
+        lower === "onpointerdown"
+      ) {
+        continue;
+      }
+      next[key] = value;
+    }
+    next["aria-disabled"] = "true";
+    next.onclick = (event: MouseEvent) => event.preventDefault();
+    return next as T;
+  };
+
+  // APG: Tab closes an open menu, returns focus to the trigger, and lets the browser move
+  // focus to the next (or previous, with Shift) focusable element.
+  const onContentKeyDown = (event: KeyboardEvent) => {
+    if (
+      event.key !== "Tab" ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      root.dataset.state !== "open"
+    ) {
+      return;
+    }
+    event.stopImmediatePropagation();
+    const activeTrigger = triggers.find((el) => el.hasAttribute("data-current")) ?? triggers[0];
+    machine.service.send({ type: "CLOSE", restoreFocus: false });
+    activeTrigger?.focus({ preventScroll: true });
+  };
+  content?.addEventListener("keydown", onContentKeyDown, true);
+
   const render = () => {
     const api = menu.connect(machine.service, normalizeProps);
-    triggers.forEach((el) => spreadProps(el, api.getTriggerProps()));
+    triggers.forEach((el, i) =>
+      spreadProps(
+        el,
+        triggers.length > 1 ? api.getTriggerProps({ value: String(i) }) : api.getTriggerProps(),
+      ),
+    );
     if (positioner) spreadProps(positioner, api.getPositionerProps());
     if (content) spreadProps(content, api.getContentProps());
     separators.forEach((el) => spreadProps(el, api.getSeparatorProps()));
-    items.forEach((el) => spreadProps(el, api.getItemProps(base.get(el)!)));
+    items.forEach((el) => {
+      const props = base.get(el)!;
+      spreadProps(el, disableIfNeeded(api.getItemProps({ ...props, disabled: false }), props.disabled));
+    });
     checkboxItems.forEach((el) => {
       const props = base.get(el)!;
       const option = api.getOptionItemProps({
         ...props,
+        disabled: false,
         type: "checkbox",
         checked: ticked.has(el),
         onCheckedChange(checked) {
@@ -88,13 +139,14 @@ export function createMenu(root: HTMLElement): Cleanup {
           announce(el, { value: props.value, checked });
         },
       });
-      spreadProps(el, option);
+      spreadProps(el, disableIfNeeded(option, props.disabled));
     });
     radioItems.forEach((el) => {
       const props = base.get(el)!;
       const group = groupOf(el);
       const option = api.getOptionItemProps({
         ...props,
+        disabled: false,
         type: "radio",
         checked: isChosen(el),
         onCheckedChange() {
@@ -105,7 +157,7 @@ export function createMenu(root: HTMLElement): Cleanup {
           announce(el, { value: props.value, checked: true, group: group.dataset.name });
         },
       });
-      spreadProps(el, option);
+      spreadProps(el, disableIfNeeded(option, props.disabled));
     });
     root.dataset.state = api.open ? "open" : "closed";
   };
@@ -117,6 +169,7 @@ export function createMenu(root: HTMLElement): Cleanup {
   root.dataset.ready = "";
 
   return () => {
+    content?.removeEventListener("keydown", onContentKeyDown, true);
     unsubscribe();
     machine.stop();
     delete root.dataset.ready;
