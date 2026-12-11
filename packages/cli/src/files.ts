@@ -1,4 +1,5 @@
 import { dirname, join, posix } from "node:path";
+import { parse } from "postcss";
 import type { ErisConfig } from "./config.ts";
 import type { RegistryFile } from "./registry.ts";
 
@@ -20,12 +21,28 @@ export function rewrite(content: string, config: ErisConfig): string {
 
 /** Add `@import "./eris-theme.css";` right after the Tailwind import. Returns null if already there. */
 export function addThemeImport(css: string): string | null {
-  if (css.includes(THEME_FILE)) return null;
+  const root = parse(css);
+  let charsetEnd = 0;
+  let tailwindEnd = 0;
+  for (const node of root.nodes) {
+    if (node.type !== "atrule" || node.nodes) continue;
+    const name = node.name.toLowerCase();
+    if (name === "charset") charsetEnd = node.source!.end!.offset;
+    if (name !== "import") continue;
+
+    const target = node.params.match(/^(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s)]+))/i);
+    const path = target?.[1] ?? target?.[2] ?? target?.[3];
+    if (path === THEME_FILE || path === `./${THEME_FILE}`) return null;
+    if (path === "tailwindcss") tailwindEnd ||= node.source!.end!.offset;
+  }
+
   const line = `@import "./${THEME_FILE}";`;
-  const tw = css.match(/^@import\s+["']tailwindcss["'];?.*$/m);
-  if (!tw) return `@import "tailwindcss";\n${line}\n\n${css}`;
-  const at = tw.index! + tw[0].length;
-  return `${css.slice(0, at)}\n${line}${css.slice(at)}`;
+  const bom = root.source!.input.hasBOM ? 1 : 0;
+  const at = bom + (tailwindEnd || charsetEnd);
+  const imports = tailwindEnd ? line : `@import "tailwindcss";\n${line}`;
+  if (at === bom) return `${css.slice(0, bom)}${imports}\n\n${css.slice(bom)}`;
+  const separator = css[at - 1] === ";" ? "\n" : ";\n";
+  return css.slice(0, at) + separator + imports + css.slice(at);
 }
 
 export const abs = (cwd: string, rel: string) => join(cwd, rel);

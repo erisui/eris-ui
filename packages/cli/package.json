@@ -41,7 +41,8 @@
     "test": "node --test --experimental-strip-types test/*.test.ts"
   },
   "dependencies": {
-    "diff": "^9.0.0"
+    "diff": "^9.0.0",
+    "postcss": "^8.5.32"
   },
   "devDependencies": {
     "@eris-ui/tsconfig": "workspace:*",
