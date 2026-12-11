@@ -20,8 +20,11 @@ npx eris-ui diff dialog   # shows how your copy differs from the latest version
 | Flag                    | Use                                                              |
 | ----------------------- | ---------------------------------------------------------------- |
 | `--registry <url\|dir>` | Use another registry, or a local folder of registry JSON         |
+| `--css <file>`          | `init` saves the global CSS path in `eris.json`                  |
 | `--overwrite`           | `add`: replace files you have changed (they are kept by default) |
 | `--skip-install`        | Do not run your package manager                                  |
 | `--cwd <dir>`           | Run against another project folder                               |
+
+`init --registry` saves the registry in `eris.json`. For `add` and `diff`, `--registry` applies only to that command.
 
 `add` installs any missing npm dependencies with the package manager your lockfile points to (npm, pnpm, yarn or bun).

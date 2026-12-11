@@ -15,11 +15,11 @@ export interface ErisConfig {
   paths: { lib: string; components: string };
 }
 
-export function defaultConfig(overrides: Partial<Pick<ErisConfig, "registry" | "css">> = {}): ErisConfig {
+export function defaultConfig(): ErisConfig {
   return {
     $schema: "https://erisui.dev/schema/eris.json",
-    registry: overrides.registry ?? DEFAULT_REGISTRY,
-    css: overrides.css ?? "src/styles/global.css",
+    registry: DEFAULT_REGISTRY,
+    css: "src/styles/global.css",
     aliases: { lib: "@/lib/eris", components: "@/components/ui" },
     paths: { lib: "src/lib/eris", components: "src/components/ui" },
   };
