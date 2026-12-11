@@ -31,21 +31,25 @@ test("serves the registry as JSON", async ({ request }) => {
   expect(dialog.files.every((f: { content: string }) => f.content.length > 0)).toBe(true);
 });
 
-test("the sitemap lists every page and robots.txt points to it", async ({ request }) => {
+test("the sitemap lists every page with lastmod and robots.txt points to it", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Sitemap: https://erisui.dev/sitemap-index.xml");
   const index = await request.get("/sitemap-index.xml");
   expect(index.ok()).toBe(true);
   expect(await index.text()).toContain("https://erisui.dev/sitemap-0.xml");
   const urls = await (await request.get("/sitemap-0.xml")).text();
-  // Sitemap entries match the canonical URLs, which end in a slash.
-  for (const path of pages)
-    expect(urls).toContain(`<loc>https://erisui.dev${path.replace(/\/?$/, "/")}</loc>`);
+  // Sitemap entries match the canonical URLs, which end in a slash, and carry a lastmod timestamp.
+  for (const path of pages) {
+    const loc = `https://erisui.dev${path.replace(/\/?$/, "/")}`;
+    expect(urls).toMatch(
+      new RegExp(`<loc>${loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</loc><lastmod>[^<]+</lastmod>`),
+    );
+  }
   expect(urls).not.toContain("404");
 });
 
 test("returns the 404 page for unknown paths", async ({ page }) => {
-  const res = await page.goto("/nope");
+  const res = await page.goto("/nope/");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "This page does not exist." })).toBeVisible();
 });
@@ -53,8 +57,9 @@ test("returns the 404 page for unknown paths", async ({ page }) => {
 test("demos on docs pages work, including after client-side navigation", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Docs", exact: true }).click();
+  await expect(page).toHaveURL(/\/docs\/$/);
   await page.getByRole("link", { name: "Dialog", exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/components\/dialog/);
+  await expect(page).toHaveURL(/\/docs\/components\/dialog\/$/);
 
   await page.getByRole("button", { name: "Create project", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Create project" });
@@ -63,7 +68,7 @@ test("demos on docs pages work, including after client-side navigation", async (
   await expect(dialog).toBeHidden();
 
   await page.getByRole("link", { name: "Tabs", exact: true }).click();
-  await expect(page).toHaveURL(/\/docs\/components\/tabs/);
+  await expect(page).toHaveURL(/\/docs\/components\/tabs\/$/);
   const demo = page.locator('[data-eris-id="settings"]');
   await demo.getByRole("tab", { name: "Account" }).click();
   await page.keyboard.press("ArrowRight");
@@ -71,7 +76,7 @@ test("demos on docs pages work, including after client-side navigation", async (
 });
 
 test("the Code tab shows the demo source", async ({ page }) => {
-  await page.goto("/docs/components/dialog");
+  await page.goto("/docs/components/dialog/");
   const demo = page.locator('[data-eris-id="demo-dialog-basic"]');
   await demo.getByRole("tab", { name: "Code" }).click();
   await expect(demo.locator("pre")).toContainText(
@@ -82,7 +87,7 @@ test("the Code tab shows the demo source", async ({ page }) => {
 test("the Select demo stays clickable over the install tabs after hovering an option", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 950 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/docs/components/select");
+  await page.goto("/docs/components/select/");
 
   const trigger = page.getByRole("combobox", { name: "Framework" });
   await trigger.click();
@@ -105,7 +110,7 @@ test("the Select demo stays clickable over the install tabs after hovering an op
 });
 
 test("install commands come from the registry", async ({ page }) => {
-  await page.goto("/docs/components/tabs");
+  await page.goto("/docs/components/tabs/");
   await expect(page.locator('[data-eris-id="install-tabs"]').locator("pre").first()).toContainText(
     "npx eris-ui@latest add tabs",
   );
@@ -113,18 +118,18 @@ test("install commands come from the registry", async ({ page }) => {
 });
 
 test("install note lists npm deps and added registry items", async ({ page }) => {
-  await page.goto("/docs/components/tabs");
+  await page.goto("/docs/components/tabs/");
   const tabsNote = page.locator('[data-eris-id="install-tabs"] + p');
   await expect(tabsNote).toHaveText("Installs @zag-js/tabs, @zag-js/vanilla.");
 
-  await page.goto("/docs/components/dialog");
+  await page.goto("/docs/components/dialog/");
   const dialogNote = page.locator('[data-eris-id="install-dialog"] + p');
   await expect(dialogNote).toHaveText("Installs @zag-js/dialog, @zag-js/vanilla. Also adds button.");
 });
 
 test("the snippet demo copies its command and confirms it", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/docs/components/snippet");
+  await page.goto("/docs/components/snippet/");
   const copy = page.locator('[data-eris-id="snippet-init"]').getByRole("button");
   await expect(copy).toHaveAccessibleName("Copy");
   await copy.click();
@@ -149,7 +154,7 @@ test("⌘K opens search, finds a heading and goes to it", async ({ page }) => {
   await expect(first).toContainText("Manual activation");
   await expect(first).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/docs\/components\/tabs#manual-activation$/);
+  await expect(page).toHaveURL(/\/docs\/components\/tabs\/#manual-activation$/);
   await expect(dialog).toBeHidden();
   // Enter on a result loads a new page, and a ⌘K before its scripts run is lost.
   await page.waitForLoadState();
@@ -165,20 +170,63 @@ test("⌘K opens search, finds a heading and goes to it", async ({ page }) => {
 });
 
 test("search arrow keys move the selection and clicking a result navigates", async ({ page }) => {
-  await page.goto("/docs");
+  await page.goto("/docs/");
   await page.getByRole("button", { name: "Search docs" }).click();
   const dialog = page.getByRole("dialog", { name: "Search docs" });
   await dialog.getByRole("combobox").fill("dialog");
   const options = dialog.getByRole("option");
   // Results render once the index loads, and that resets the selection, so wait for them first.
-  await expect(options.first()).toHaveAttribute("href", "/docs/components/dialog");
+  await expect(options.first()).toHaveAttribute("href", "/docs/components/dialog/");
   await page.keyboard.press("ArrowDown");
   await expect(options.nth(1)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("ArrowUp");
   await expect(options.first()).toHaveAttribute("aria-selected", "true");
   await options.first().click();
-  await expect(page).toHaveURL(/\/docs\/components\/dialog$/);
+  await expect(page).toHaveURL(/\/docs\/components\/dialog\/$/);
   await expect(page.locator("h1")).toHaveText("Dialog");
+});
+
+test("SEO metadata, structured data, breadcrumbs and homepage component links", async ({ page }) => {
+  const componentItems = docsNav.find((group) => group.title === "Components")!.items;
+
+  await page.goto("/");
+  await expect(page).toHaveTitle("Eris UI - Accessible Astro Components (Zag + Tailwind v4)");
+  for (const item of componentItems) {
+    await expect(page.locator(`a[href="${item.href}"]`).first()).toBeVisible();
+  }
+  await expect(page.locator('a[href="/docs/theming/"]').first()).toBeVisible();
+
+  const homeJsonLd = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}",
+  );
+  const homeTypes = homeJsonLd["@graph"].map((node: { "@type": string }) => node["@type"]);
+  expect(homeTypes).toEqual(expect.arrayContaining(["WebSite", "SoftwareSourceCode", "FAQPage"]));
+  const faqNode = homeJsonLd["@graph"].find((node: { "@type": string }) => node["@type"] === "FAQPage");
+  expect(faqNode.mainEntity.length).toBe(3);
+  for (const qa of faqNode.mainEntity) {
+    await expect(page.locator('[data-eris-id="home-accordion"]')).toContainText(qa.name);
+    await expect(page.locator('[data-eris-id="home-accordion"]')).toContainText(qa.acceptedAnswer.text);
+  }
+
+  await page.goto("/docs/components/dialog/");
+  const breadcrumbNav = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(breadcrumbNav).toBeVisible();
+  await expect(breadcrumbNav.locator("li")).toHaveText(["Docs", "/Components", "/Dialog"]);
+  await expect(breadcrumbNav.locator('[aria-current="page"]')).toHaveText("Dialog");
+
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Eris UI");
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", /.+/);
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute("content", /Astro Dialog/);
+  await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", /Astro/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /og-image\.png$/);
+
+  const docsJsonLd = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}",
+  );
+  const docsTypes = docsJsonLd["@graph"].map((node: { "@type": string }) => node["@type"]);
+  expect(docsTypes).toEqual(expect.arrayContaining(["BreadcrumbList", "TechArticle"]));
 });
 
 test.describe("light theme", () => {
@@ -194,14 +242,14 @@ test.describe("light theme", () => {
       const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
       expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.map((n) => n.target)]))).toEqual([]);
       await page.screenshot({
-        path: `test-results/theme/light${path === "/" ? "/index" : path}.png`,
+        path: `test-results/theme/light${path === "/" ? "/index" : path.replace(/\/$/, "")}.png`,
         fullPage: true,
       });
     });
   }
 
   test("code blocks use the light palette", async ({ page }) => {
-    await page.goto("/docs/theming");
+    await page.goto("/docs/theming/");
     const pre = page.locator("pre.astro-code").first();
     const luminance = (rgb: string) =>
       rgb

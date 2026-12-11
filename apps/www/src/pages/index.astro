@@ -6,6 +6,8 @@ import CodeBlock from "../components/CodeBlock.astro";
 import ShowcaseTile from "../components/ShowcaseTile.astro";
 import ProShowcase from "../components/ProShowcase.astro";
 import { cliCommand } from "../const";
+import { docsNav } from "../nav";
+import { buildHomeJsonLd, type FaqItem } from "../seo";
 import Button from "@/components/ui/button/Button.astro";
 import Dialog from "@/components/ui/dialog/Dialog.astro";
 import DialogTrigger from "@/components/ui/dialog/DialogTrigger.astro";
@@ -55,9 +57,30 @@ const facts: { title: string; body: string; icon: FactIconName }[] = [
     icon: "arrow-left-right",
   },
 ];
+const faqs: (FaqItem & { value: string; open?: boolean })[] = [
+  {
+    value: "framework",
+    open: true,
+    question: "Does it work without a framework?",
+    answer: "Yes. Every component is a plain .astro file with a small script.",
+  },
+  {
+    value: "styles",
+    question: "Can I change the styles?",
+    answer: "The code is copied into your project, so edit the classes freely.",
+  },
+  {
+    value: "license",
+    question: "What is the license?",
+    answer: "MIT. Use it in personal and commercial projects.",
+  },
+];
+
+const componentItems = docsNav.find((group) => group.title === "Components")?.items ?? [];
+const jsonLd = buildHomeJsonLd(faqs);
 ---
 
-<Base>
+<Base jsonLd={jsonLd}>
   <Header />
   <main id="main">
     <section class="site-container flex flex-col items-center pt-16 pb-16 text-center sm:pt-32 sm:pb-20">
@@ -69,10 +92,10 @@ const facts: { title: string; body: string; icon: FactIconName }[] = [
         Zag handles keyboard navigation, focus and ARIA without framework islands.
       </p>
       <div class="mt-7 flex flex-wrap justify-center gap-2.5 sm:mt-9">
-        <Button href="/docs/installation" size="lg" class="max-sm:px-4">
+        <Button href="/docs/installation/" size="lg" class="max-sm:px-4">
           Get started
         </Button>
-        <Button href="/docs/components/button" size="lg" variant="secondary" class="max-sm:px-4">
+        <Button href="/docs/components/button/" size="lg" variant="secondary" class="max-sm:px-4">
           Browse components
         </Button>
       </div>
@@ -83,13 +106,13 @@ const facts: { title: string; body: string; icon: FactIconName }[] = [
 
     <section aria-label="Component examples" class="site-container pb-20 lg:pb-32">
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <ShowcaseTile name="Button" href="/docs/components/button">
+        <ShowcaseTile name="Button" href="/docs/components/button/">
           <Button>Button</Button>
         </ShowcaseTile>
 
         <ShowcaseTile
           name="Tabs"
-          href="/docs/components/tabs"
+          href="/docs/components/tabs/"
           state={{ selector: '[data-part="trigger"][aria-selected="true"]', attr: "data-value", label: "value" }}
           class="lg:col-span-2"
         >
@@ -111,7 +134,7 @@ const facts: { title: string; body: string; icon: FactIconName }[] = [
           </Tabs>
         </ShowcaseTile>
 
-        <ShowcaseTile name="Kbd" href="/docs/components/kbd" class="lg:col-span-2">
+        <ShowcaseTile name="Kbd" href="/docs/components/kbd/" class="lg:col-span-2">
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-3 text-sm">
             <dt>
               <Kbd>Tab</Kbd>
@@ -135,7 +158,7 @@ const facts: { title: string; body: string; icon: FactIconName }[] = [
           </dl>
         </ShowcaseTile>
 
-        <ShowcaseTile name="Dialog" href="/docs/components/dialog" state={{ selector: '[data-part="trigger"]', attr: "data-state" }}>
+        <ShowcaseTile name="Dialog" href="/docs/components/dialog/" state={{ selector: '[data-part="trigger"]', attr: "data-state" }}>
           <Dialog id="home-dialog">
             <DialogTrigger>Open dialog</DialogTrigger>
             <DialogContent>
@@ -153,40 +176,30 @@ const facts: { title: string; body: string; icon: FactIconName }[] = [
 
         <ShowcaseTile
           name="Accordion"
-          href="/docs/components/accordion"
+          href="/docs/components/accordion/"
           state={{ selector: '[data-part="item"][data-state="open"]', attr: "data-value", label: "value", many: true }}
           class="sm:col-span-2 lg:col-span-1 lg:row-span-2"
         >
           <Accordion id="home-accordion" class="w-full max-w-md">
-            <AccordionItem value="framework" open>
-              <AccordionTrigger>Does it work without a framework?</AccordionTrigger>
-              <AccordionContent>
-                Yes. Every component is a plain .astro file with a small script.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="styles">
-              <AccordionTrigger>Can I change the styles?</AccordionTrigger>
-              <AccordionContent>
-                The code is copied into your project, so edit the classes freely.
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="license">
-              <AccordionTrigger>What is the license?</AccordionTrigger>
-              <AccordionContent>MIT. Use it in personal and commercial projects.</AccordionContent>
-            </AccordionItem>
+            {faqs.map((faq) => (
+              <AccordionItem value={faq.value} open={faq.open}>
+                <AccordionTrigger>{faq.question}</AccordionTrigger>
+                <AccordionContent>{faq.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
           </Accordion>
         </ShowcaseTile>
 
         <ShowcaseTile
           name="Snippet"
-          href="/docs/components/snippet"
+          href="/docs/components/snippet/"
           state={{ selector: '[data-part="trigger"]', attr: "data-copied", label: "copied" }}
           class="sm:col-span-2"
         >
           <Snippet id="home-snippet" code={cliCommand("add dialog")} />
         </ShowcaseTile>
 
-        <ShowcaseTile name="Popover" href="/docs/components/popover" state={{ selector: '[data-part="trigger"]', attr: "data-state" }}>
+        <ShowcaseTile name="Popover" href="/docs/components/popover/" state={{ selector: '[data-part="trigger"]', attr: "data-state" }}>
           <Popover id="home-popover">
             <PopoverTrigger>Share</PopoverTrigger>
             <PopoverContent>
@@ -200,11 +213,32 @@ const facts: { title: string; body: string; icon: FactIconName }[] = [
           </Popover>
         </ShowcaseTile>
 
-        <ShowcaseTile name="Tooltip" href="/docs/components/tooltip" state={{ selector: "[data-state]", attr: "data-state" }}>
+        <ShowcaseTile name="Tooltip" href="/docs/components/tooltip/" state={{ selector: "[data-state]", attr: "data-state" }}>
           <Tooltip id="home-tooltip" text="Copy the link to this page">
             <Button variant="secondary">Copy link</Button>
           </Tooltip>
         </ShowcaseTile>
+      </div>
+
+      <div id="components" class="mt-8 flex flex-col gap-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 class="text-sm font-medium text-foreground">All {componentItems.length} components</h2>
+          <a href="/docs/theming/" class="site-demo-link">
+            Theming &amp; tokens
+          </a>
+        </div>
+        <ul class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {componentItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="eris-curve flex min-h-11 items-center rounded-field border border-border bg-tile px-3.5 py-2 text-sm text-ghost hover:border-border-strong hover:bg-(--eris-highlight) hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 

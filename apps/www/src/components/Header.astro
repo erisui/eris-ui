@@ -6,8 +6,8 @@ import ThemeToggle from "./ThemeToggle.astro";
 import { LINKS, SITE } from "../const";
 const path = Astro.url.pathname;
 const links = [
-  { href: "/docs", label: "Docs", active: path.startsWith("/docs") && !path.startsWith("/docs/components") },
-  { href: "/docs/components/button", label: "Components", active: path.startsWith("/docs/components") },
+  { href: "/docs/", label: "Docs", active: path.startsWith("/docs") && !path.startsWith("/docs/components") },
+  { href: "/docs/components/button/", label: "Components", active: path.startsWith("/docs/components") },
 ];
 ---
 

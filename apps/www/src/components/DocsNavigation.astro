@@ -1,6 +1,6 @@
 ---
-import { docsNav } from "../nav";
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+import { docsNav, normalizePath } from "../nav";
+const path = normalizePath(Astro.url.pathname);
 ---
 
 <details class="docs-navigation group mb-6 pb-2 md:hidden">

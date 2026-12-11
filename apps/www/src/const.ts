@@ -4,9 +4,15 @@ export const SITE = {
   name: "Eris UI",
   url: "https://erisui.dev",
   email: "hello@erisui.dev",
-  title: "Eris UI - Accessible components for Astro",
+  title: "Eris UI - Accessible Astro Components (Zag + Tailwind v4)",
   description:
-    "Accessible UI components you can drop into any Astro project. Plain .astro files, Zag state machines, Tailwind v4.",
+    "Accessible UI components for Astro: plain .astro files powered by Zag state machines and Tailwind v4, copied into your project with no framework islands.",
+  ogImage: {
+    path: "/og-image.png",
+    width: 1200,
+    height: 630,
+    alt: "Eris UI - Accessible UI components for Astro",
+  },
   /** The browser chrome colour per theme; matches --site-page. */
   themeColor: { dark: "#111111", light: "#f6f6f6" },
 } as const;

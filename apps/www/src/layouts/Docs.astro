@@ -3,26 +3,36 @@ import type { render } from "astro:content";
 import Base from "./Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { docsNav } from "../nav";
+import { docsNav, normalizePath } from "../nav";
+import { buildDocsBreadcrumbs, buildDocsJsonLd } from "../seo";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
 import DocsNavigation from "../components/DocsNavigation.astro";
 import DocsContents from "../components/DocsContents.astro";
 
 interface Props {
   title: string;
+  seoTitle?: string;
   description?: string;
   headings: Awaited<ReturnType<typeof render>>["headings"];
 }
 
-const { title, description, headings } = Astro.props;
+const { title, seoTitle, description, headings } = Astro.props;
 const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const path = normalizePath(Astro.url.pathname);
 const flat = docsNav.flatMap((s) => s.items);
 const index = flat.findIndex((i) => i.href === path);
 const prev = index > 0 ? flat[index - 1] : undefined;
 const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined;
+const breadcrumbs = buildDocsBreadcrumbs(path, title);
+const jsonLd = buildDocsJsonLd({
+  headline: seoTitle ?? title,
+  description: description ?? "",
+  pathname: path,
+  breadcrumbs,
+});
 ---
 
-<Base title={title} description={description}>
+<Base title={seoTitle ?? title} description={description} jsonLd={jsonLd}>
   <Header />
   <div class="site-container grid items-start gap-x-8 pt-6 pb-16 md:grid-cols-[10rem_minmax(0,1fr)] md:pt-10 md:pb-24 lg:gap-x-10 xl:grid-cols-[10.5rem_minmax(0,1fr)_10rem]">
     <aside class="docs-rail hidden md:block">
@@ -49,6 +59,7 @@ const next = index >= 0 && index < flat.length - 1 ? flat[index + 1] : undefined
     </aside>
     <main id="main" class="min-w-0">
       <DocsNavigation />
+      <Breadcrumbs items={breadcrumbs} />
       <article class="prose max-w-3xl">
         <slot name="intro" />
         {sections.length > 0 && (
