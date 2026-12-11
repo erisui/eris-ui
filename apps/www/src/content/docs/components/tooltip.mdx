@@ -1,6 +1,8 @@
 ---
 title: Tooltip
 description: A short hint shown when an element is hovered or focused.
+seoTitle: Astro Tooltip Component
+seoDescription: Accessible tooltip component for Astro. Powered by Zag with hover and focus triggers, configurable delays, Escape to dismiss and auto-flip placement.
 status: beta
 ---
 
@@ -51,7 +53,7 @@ The hint opens after the pointer rests for `openDelay` milliseconds, 400 by defa
 
 ## Markup in the hint
 
-For more than plain text, leave `text` out and fill the `content` slot. Keep it short and do not put links or buttons in it: a tooltip cannot be reached with <kbd>Tab</kbd>. Use a [Popover](/docs/components/popover) for that.
+For more than plain text, leave `text` out and fill the `content` slot. Keep it short and do not put links or buttons in it: a tooltip cannot be reached with <kbd>Tab</kbd>. Use a [Popover](/docs/components/popover/) for that.
 
 <Demo id="tooltip-rich" source={richSrc}>
   <Rich />
