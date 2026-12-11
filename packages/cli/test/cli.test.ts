@@ -57,7 +57,14 @@ test("ignores commented imports and inserts the theme before rules on the same l
 test("recognises URL imports without duplicating Tailwind or the theme", () => {
   const css = '@import url("tailwindcss") layer(base);\n';
   assert.equal(addThemeImport(css), css + '@import "./eris-theme.css";\n');
-  assert.equal(addThemeImport(css + '@import url("./eris-theme.css");'), null);
+  assert.equal(addThemeImport(css + '@import url("./eris-theme.css?v=1");'), null);
+});
+
+test("repairs a theme import that an earlier init placed after a style rule", () => {
+  const css = '@import "tailwindcss";body {color:red;}\n@import "./eris-theme.css";\n';
+  const out = addThemeImport(css);
+  assert.equal(out, '@import "tailwindcss";\n@import "./eris-theme.css";body {color:red;}\n');
+  assert.equal(addThemeImport(out), null);
 });
 
 test("resolves dependencies first, each once", async () => {
