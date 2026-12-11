@@ -21,11 +21,28 @@ import alertSrc from "../../../demos/dialog/Alert.astro?raw";
 
 ## Confirmations
 
-For a decision the user must make before going on, use `role="alertdialog"` and turn off closing on outside click. Escape still closes it.
+For a decision the user must make before going on, use `role="alertdialog"`. Outside-click dismissal is off by default for `alertdialog`, and `DialogDescription` is required so assistive technology can announce the message (omitting it logs a warning in development). Mark the least destructive `DialogClose` with `initialFocus` so focus lands on it regardless of button order. Escape still closes it unless you set `closeOnEscape={false}`.
 
 <Demo id="dialog-alert" source={alertSrc}>
   <Alert />
 </Demo>
+
+## Initial focus
+
+A standard dialog focuses its first focusable element on open. To focus something else — such as a static heading with `tabindex="-1"` in a long dialog, or a specific control — pass a CSS selector as `initialFocus` on `Dialog`, or add `initialFocus` to a `DialogClose` button.
+
+```astro
+<Dialog initialFocus="#terms-intro">
+  <DialogTrigger>Review terms</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Terms of service</DialogTitle>
+    <p id="terms-intro" tabindex="-1">
+      These terms apply to all deployments created after today.
+    </p>
+    ...
+  </DialogContent>
+</Dialog>
+```
 
 ## Focus on close
 
@@ -58,11 +75,11 @@ While the dialog is open, the page behind it does not scroll and screen readers 
 
 ## Parts
 
-| Component           | Renders                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| `Dialog`            | The root. Props: `id`, `defaultOpen`, `role`, `closeOnInteractOutside`, `finalFocus` |
-| `DialogTrigger`     | The button that opens it. Takes Button's `variant` and `size`                        |
-| `DialogContent`     | The backdrop and the dialog panel                                                    |
-| `DialogTitle`       | The heading; becomes the dialog's accessible name                                    |
-| `DialogDescription` | Supporting text; becomes its accessible description                                  |
-| `DialogClose`       | A button that closes it. Takes Button's `variant` and `size`                         |
+| Component           | Renders                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Dialog`            | The root. Props: `id`, `defaultOpen`, `role`, `closeOnInteractOutside`, `closeOnEscape`, `initialFocus`, `finalFocus` |
+| `DialogTrigger`     | The button that opens it. Takes Button's `variant` and `size`                                                         |
+| `DialogContent`     | The backdrop and the dialog panel                                                                                     |
+| `DialogTitle`       | The heading; becomes the dialog's accessible name                                                                     |
+| `DialogDescription` | Supporting text; becomes its accessible description (required for `alertdialog`)                                      |
+| `DialogClose`       | A button that closes it. Takes Button's `variant` and `size`, plus `initialFocus`                                     |

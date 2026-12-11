@@ -40,3 +40,18 @@ export async function settled(target: Locator) {
     .toBe(0);
   return (await target.boundingBox())!;
 }
+
+/** WCAG 2.x contrast ratio between two CSS rgb()/rgba() colours. */
+export function contrastRatio(rgbA: string, rgbB: string): number {
+  const parse = (color: string) => {
+    const match = color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!match) throw new Error(`Unexpected RGB color: ${color}`);
+    return [Number(match[1]), Number(match[2]), Number(match[3])].map((c) => {
+      const s = c / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+  };
+  const lum = ([r, g, b]: number[]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const [hi, lo] = [lum(parse(rgbA)), lum(parse(rgbB))].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05);
+}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { erisRoot, expectNoSeriousViolations, leaveAndReturn, settled } from "./helpers";
+import { contrastRatio, erisRoot, expectNoSeriousViolations, leaveAndReturn, settled } from "./helpers";
 
 const trigger = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const menu = (page: Page, name: string) => page.getByRole("menu", { name, exact: true });
@@ -14,13 +14,22 @@ async function ready(page: Page, name: string) {
   await settled(menu(page, name));
 }
 
+/** Assert the highlighted item's text and that aria-activedescendant points at its id. */
+async function expectActive(page: Page, id: string, menuName: string, text: string) {
+  const current = highlighted(page, id);
+  await expect(current).toHaveText(text);
+  const itemId = await current.getAttribute("id");
+  expect(itemId).toBeTruthy();
+  await expect(menu(page, menuName)).toHaveAttribute("aria-activedescendant", itemId!);
+}
+
 test.describe("Menu", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/menu");
     await expect(erisRoot(page, "actions")).toHaveAttribute("data-ready", "");
   });
 
-  test("the trigger opens a menu named after it", async ({ page }) => {
+  test("the trigger opens a menu named after it and clicking it again closes the menu", async ({ page }) => {
     const actions = trigger(page, "Actions");
     await expect(actions).toHaveAttribute("aria-haspopup", "menu");
     await expect(actions).toHaveAttribute("aria-expanded", "false");
@@ -30,6 +39,10 @@ test.describe("Menu", () => {
     await expect(menu(page, "Actions").getByRole("menuitem")).toHaveCount(5);
     await expect(menu(page, "Actions").getByRole("separator")).toHaveCount(1);
     expect(await actions.getAttribute("aria-controls")).toBe(await menu(page, "Actions").getAttribute("id"));
+
+    await actions.click();
+    await expect(menu(page, "Actions")).toBeHidden();
+    await expect(actions).toHaveAttribute("aria-expanded", "false");
   });
 
   test("Enter, Space and ArrowDown on the trigger open it on the first item", async ({ page }) => {
@@ -50,23 +63,34 @@ test.describe("Menu", () => {
     await expect(highlighted(page, "actions")).toHaveText("Delete");
   });
 
-  test("arrow keys, Home and End move through items and skip disabled ones", async ({ page }) => {
+  test("arrow keys, Home and End move through items including disabled ones and update aria-activedescendant", async ({
+    page,
+  }) => {
     await trigger(page, "Actions").focus();
     await page.keyboard.press("Enter");
     await ready(page, "Actions");
-    await expect(highlighted(page, "actions")).toHaveText("Edit");
+    await expectActive(page, "actions", "Actions", "Edit");
     await page.keyboard.press("ArrowDown");
-    await expect(highlighted(page, "actions")).toHaveText("Duplicate");
+    await expectActive(page, "actions", "Actions", "Duplicate");
     await page.keyboard.press("ArrowDown");
-    await expect(highlighted(page, "actions")).toHaveText("Second page link");
+    await expectActive(page, "actions", "Actions", "Archive");
+    await expect(item(page, "Archive")).toHaveAttribute("aria-disabled", "true");
+    // Disabled items can be focused via arrow keys but cannot be activated with Enter or Space.
+    await page.keyboard.press("Enter");
+    await expect(menu(page, "Actions")).toBeVisible();
+    await expect(selected(page)).toHaveText("");
+    await page.keyboard.press("Space");
+    await expect(menu(page, "Actions")).toBeVisible();
+    await expect(selected(page)).toHaveText("");
+    await page.keyboard.press("ArrowDown");
+    await expectActive(page, "actions", "Actions", "Second page link");
     await page.keyboard.press("End");
-    await expect(highlighted(page, "actions")).toHaveText("Delete");
+    await expectActive(page, "actions", "Actions", "Delete");
     // Without loopFocus, the last item is the end.
     await page.keyboard.press("ArrowDown");
-    await expect(highlighted(page, "actions")).toHaveText("Delete");
+    await expectActive(page, "actions", "Actions", "Delete");
     await page.keyboard.press("Home");
-    await expect(highlighted(page, "actions")).toHaveText("Edit");
-    await expect(item(page, "Archive")).toHaveAttribute("aria-disabled", "true");
+    await expectActive(page, "actions", "Actions", "Edit");
   });
 
   test("with loopFocus, the arrow keys wrap around", async ({ page }) => {
@@ -78,15 +102,19 @@ test.describe("Menu", () => {
     await expect(highlighted(page, "view")).toHaveText("Toolbar");
   });
 
-  test("typing jumps to the item that starts with those letters", async ({ page }) => {
+  test("typing jumps to the item that starts with those letters and wraps from the end", async ({ page }) => {
     await trigger(page, "Actions").click();
     await ready(page, "Actions");
     await expect(menu(page, "Actions")).toBeVisible();
     await page.keyboard.type("de");
-    await expect(highlighted(page, "actions")).toHaveText("Delete");
+    await expectActive(page, "actions", "Actions", "Delete");
+    await page.waitForTimeout(600);
+    // Wraps from the last item back to the start of the list.
+    await page.keyboard.type("e");
+    await expectActive(page, "actions", "Actions", "Edit");
     await page.waitForTimeout(600);
     await page.keyboard.type("du");
-    await expect(highlighted(page, "actions")).toHaveText("Duplicate");
+    await expectActive(page, "actions", "Actions", "Duplicate");
   });
 
   test("Enter chooses the item, closes the menu and returns focus", async ({ page }) => {
@@ -112,7 +140,7 @@ test.describe("Menu", () => {
     await expect(menu(page, "Actions")).toBeHidden();
   });
 
-  test("Escape and an outside click close it, and Tab stays inside", async ({ page }) => {
+  test("Escape, outside click and Tab close the menu, with Tab moving focus out", async ({ page }) => {
     await trigger(page, "Actions").click();
     await ready(page, "Actions");
     await page.keyboard.press("Escape");
@@ -125,14 +153,82 @@ test.describe("Menu", () => {
     await page.locator("h1").click();
     await expect(menu(page, "Actions")).toBeHidden();
 
-    // Tab does not leave an open menu: focus stays in it until it closes.
+    // APG: Tab closes an open menu, returns focus to the trigger, and moves to the next element.
     await trigger(page, "Actions").focus();
     await page.keyboard.press("Enter");
     await ready(page, "Actions");
-    await expect(highlighted(page, "actions")).toHaveText("Edit");
+    await expectActive(page, "actions", "Actions", "Edit");
     await page.keyboard.press("Tab");
-    await expect(menu(page, "Actions")).toBeVisible();
-    await expect(highlighted(page, "actions")).toHaveText("Edit");
+    await expect(menu(page, "Actions")).toBeHidden();
+    await expect(trigger(page, "View")).toBeFocused();
+
+    // Shift+Tab closes an open menu and moves focus to the previous element before its trigger.
+    await page.keyboard.press("Enter");
+    await ready(page, "View");
+    await page.keyboard.press("Shift+Tab");
+    await expect(menu(page, "View")).toBeHidden();
+    await expect(trigger(page, "Actions")).toBeFocused();
+  });
+
+  for (const theme of ["dark", "light"] as const) {
+    test(`highlighted item indicator reaches 3:1 against both surface and highlight in ${theme} theme`, async ({
+      page,
+    }) => {
+      if (theme === "light") {
+        await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+      }
+      await trigger(page, "Actions").focus();
+      await page.keyboard.press("Enter");
+      await ready(page, "Actions");
+
+      const current = highlighted(page, "actions");
+      const { outlineStyle, outlineWidth, outlineColor, itemBg, surfaceBg } = await current.evaluate((el) => {
+        const itemCss = getComputedStyle(el);
+        const menuEl = el.closest<HTMLElement>('[role="menu"]')!;
+        const menuCss = getComputedStyle(menuEl);
+        return {
+          outlineStyle: itemCss.outlineStyle,
+          outlineWidth: itemCss.outlineWidth,
+          outlineColor: itemCss.outlineColor,
+          itemBg: itemCss.backgroundColor,
+          surfaceBg: menuCss.backgroundColor,
+        };
+      });
+      expect(outlineStyle).toBe("solid");
+      expect(outlineWidth).toBe("2px");
+      expect(contrastRatio(outlineColor, surfaceBg)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(outlineColor, itemBg)).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  test("groups reference their visible label via aria-labelledby", async ({ page }) => {
+    await trigger(page, "View").click();
+    await ready(page, "View");
+    for (const label of ["Show", "Density"]) {
+      const group = page.getByRole("group", { name: label });
+      const labelledBy = await group.getAttribute("aria-labelledby");
+      expect(labelledBy).toBeTruthy();
+      expect(await group.getAttribute("aria-label")).toBeNull();
+      const labelEl = page.locator(`#${labelledBy}`);
+      await expect(labelEl).toHaveText(label);
+      expect(await labelEl.getAttribute("aria-hidden")).toBeNull();
+    }
+  });
+
+  test("multiple triggers each have a unique id and return focus to the active trigger", async ({ page }) => {
+    const triggerIds = await erisRoot(page, "multi-trigger")
+      .locator('[data-part="trigger"]')
+      .evaluateAll((els) => els.map((el) => el.id));
+    expect(triggerIds).toHaveLength(2);
+    expect(new Set(triggerIds).size).toBe(2);
+    expect(triggerIds.every(Boolean)).toBe(true);
+
+    await trigger(page, "Second trigger").focus();
+    await page.keyboard.press("Enter");
+    await ready(page, "Second trigger");
+    await page.keyboard.press("Escape");
+    await expect(menu(page, "Second trigger")).toBeHidden();
+    await expect(trigger(page, "Second trigger")).toBeFocused();
   });
 
   test("a link item navigates on click and on Enter", async ({ page }) => {

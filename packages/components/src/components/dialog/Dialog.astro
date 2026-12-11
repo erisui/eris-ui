@@ -6,7 +6,12 @@ interface Props {
   defaultOpen?: boolean;
   /** "alertdialog" for confirmations that need a decision. */
   role?: "dialog" | "alertdialog";
+  /** Close when clicking outside. Defaults to false for alertdialog, true otherwise. */
   closeOnInteractOutside?: boolean;
+  /** Close when pressing Escape. Defaults to true. */
+  closeOnEscape?: boolean;
+  /** CSS selector for the element that gets focus on open. */
+  initialFocus?: string;
   /** CSS selector for the element that gets focus on close. Defaults to the trigger. */
   finalFocus?: string;
   class?: string;
@@ -16,7 +21,9 @@ const {
   id = uid("dialog"),
   defaultOpen = false,
   role = "dialog",
-  closeOnInteractOutside = true,
+  closeOnInteractOutside = role !== "alertdialog",
+  closeOnEscape = true,
+  initialFocus,
   finalFocus,
   class: className,
 } = Astro.props;
@@ -28,6 +35,8 @@ const {
   data-default-open={String(defaultOpen)}
   data-role={role}
   data-close-on-interact-outside={String(closeOnInteractOutside)}
+  data-close-on-escape={String(closeOnEscape)}
+  data-initial-focus={initialFocus}
   data-final-focus={finalFocus}
   data-state={defaultOpen ? "open" : "closed"}
   class={cn("contents", className)}

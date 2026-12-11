@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { expectNoSeriousViolations, settled } from "./helpers";
 
 const trigger = (page: import("@playwright/test").Page, name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -29,17 +29,28 @@ test.describe("Dialog", () => {
     await expect(open).toBeFocused();
   });
 
-  test("works from the keyboard and traps focus", async ({ page }) => {
+  test("works from the keyboard and traps focus in both directions", async ({ page }) => {
     const open = trigger(page, "Create project");
     await open.focus();
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog", { name: "Create project" });
     await expect(dialog).toBeVisible();
 
-    for (let i = 0; i < 6; i++) {
-      await page.keyboard.press("Tab");
-      expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
-    }
+    const nameInput = dialog.getByPlaceholder("Name of your project");
+    const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
+    const deploy = dialog.getByRole("button", { name: "Deploy", exact: true });
+
+    await expect(nameInput).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(deploy).toBeFocused();
+    // Wraps from last focusable element back to first.
+    await page.keyboard.press("Tab");
+    await expect(nameInput).toBeFocused();
+    // Wraps from first focusable element back to last with Shift+Tab.
+    await page.keyboard.press("Shift+Tab");
+    await expect(deploy).toBeFocused();
   });
 
   for (const change of ["removed", "hidden", "disabled"] as const) {
@@ -100,7 +111,7 @@ test.describe("Dialog", () => {
     await expect(trigger(page, "Archive project")).toBeFocused();
   });
 
-  test("closes on outside click, but an alertdialog does not", async ({ page }) => {
+  test("closes on outside click, but an alertdialog does not by default", async ({ page }) => {
     await trigger(page, "Create project").click();
     const dialog = page.getByRole("dialog", { name: "Create project" });
     await expect(dialog).toBeVisible();
@@ -109,13 +120,95 @@ test.describe("Dialog", () => {
     await page.mouse.click(10, 10);
     await expect(dialog).toBeHidden();
 
+    // #delete-project only sets role="alertdialog" without closeOnInteractOutside.
     await trigger(page, "Delete project").click();
     const alert = page.getByRole("alertdialog", { name: "Delete this project?" });
     await expect(alert).toBeVisible();
+    await expect(alert).toHaveAccessibleDescription("This removes every deployment. It cannot be undone.");
+    await expect(alert.getByRole("button", { name: "Keep it" })).toBeFocused();
     await page.mouse.click(10, 10);
     await expect(alert).toBeVisible();
     await alert.getByRole("button", { name: "Keep it" }).click();
     await expect(alert).toBeHidden();
+  });
+
+  test("alertdialog focuses the least destructive button even when it is not first in the DOM", async ({
+    page,
+  }) => {
+    await trigger(page, "Revoke token").click();
+    const alert = page.getByRole("alertdialog", { name: "Revoke this token?" });
+    await expect(alert).toBeVisible();
+    await expect(alert).toHaveAccessibleDescription("Requests using this token will fail immediately.");
+    // "Revoke" comes before "Keep token" in the DOM, but "Keep token" has initialFocus.
+    await expect(alert.getByRole("button", { name: "Keep token" })).toBeFocused();
+    await alert.getByRole("button", { name: "Keep token" }).click();
+    await expect(alert).toBeHidden();
+  });
+
+  test("closeOnEscape controls whether Escape closes the dialog", async ({ page }) => {
+    // Default (closeOnEscape=true) closes alertdialog on Escape.
+    await trigger(page, "Delete project").click();
+    const deletable = page.getByRole("alertdialog", { name: "Delete this project?" });
+    await expect(deletable).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(deletable).toBeHidden();
+
+    // closeOnEscape={false} keeps it open on Escape.
+    await trigger(page, "Revoke token").click();
+    const locked = page.getByRole("alertdialog", { name: "Revoke this token?" });
+    await expect(locked).toBeVisible();
+    await expect(locked.getByRole("button", { name: "Keep token" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(locked).toBeVisible();
+    await locked.getByRole("button", { name: "Keep token" }).click();
+    await expect(locked).toBeHidden();
+  });
+
+  test("initialFocus selector focuses a static element in a standard dialog and ignores targets outside", async ({
+    page,
+  }) => {
+    await trigger(page, "Review terms").click();
+    const dialog = page.getByRole("dialog", { name: "Terms of service" });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator("#terms-intro")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger(page, "Review terms")).toBeFocused();
+
+    // A selector matching only an element outside the dialog must not steal focus out of the modal.
+    await page
+      .locator('[data-eris-id="terms-dialog"]')
+      .evaluate((el: HTMLElement) => (el.dataset.initialFocus = "#projects-heading"));
+    await trigger(page, "Review terms").click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  });
+
+  test("multiple close buttons and multiple triggers each have unique ids", async ({ page }) => {
+    // Zag's getCloseTriggerProps sets data-part="close-trigger" on mount.
+    const closeIds = await page
+      .locator('[data-eris-id="delete-project"] [data-part="close-trigger"]')
+      .evaluateAll((els) => els.map((el) => el.id));
+    expect(closeIds).toHaveLength(2);
+    expect(new Set(closeIds).size).toBe(2);
+    expect(closeIds.every(Boolean)).toBe(true);
+
+    const triggerIds = await page
+      .locator('[data-eris-id="terms-dialog"] [data-part="trigger"]')
+      .evaluateAll((els) => els.map((el) => el.id));
+    expect(triggerIds).toHaveLength(2);
+    expect(new Set(triggerIds).size).toBe(2);
+    expect(triggerIds.every(Boolean)).toBe(true);
+
+    // Opening from the second trigger returns focus to the second trigger.
+    await trigger(page, "Terms summary").click();
+    const dialog = page.getByRole("dialog", { name: "Terms of service" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger(page, "Terms summary")).toBeFocused();
   });
 
   test("locks page scroll while open", async ({ page }) => {
@@ -140,11 +233,17 @@ test.describe("Dialog", () => {
     await expect(trigger(page, "Create project")).toBeFocused();
   });
 
-  test("has no serious accessibility violations when open", async ({ page }) => {
+  test("has no serious accessibility violations when dialog is open", async ({ page }) => {
     await trigger(page, "Create project").click();
-    await expect(page.getByRole("dialog", { name: "Create project" })).toBeVisible();
-    const results = await new AxeBuilder({ page }).analyze();
-    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious, JSON.stringify(serious.map((v) => v.id))).toEqual([]);
+    const dialog = page.getByRole("dialog", { name: "Create project" });
+    await settled(dialog);
+    await expectNoSeriousViolations(page);
+  });
+
+  test("has no serious accessibility violations when alertdialog is open", async ({ page }) => {
+    await trigger(page, "Delete project").click();
+    const alert = page.getByRole("alertdialog", { name: "Delete this project?" });
+    await settled(alert);
+    await expectNoSeriousViolations(page);
   });
 });

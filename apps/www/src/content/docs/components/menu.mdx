@@ -25,7 +25,7 @@ import iconSrc from "../../../demos/menu/Icon.astro?raw";
 
 ## Items
 
-A `MenuItem` is an action. Give it an `href` and it becomes a link that works with a click, with <kbd>Enter</kbd>, and with a middle click to open in a new tab. `variant="danger"` marks destructive actions, and `disabled` items are skipped by the arrow keys.
+A `MenuItem` is an action. Give it an `href` and it becomes a link that works with a click, with <kbd>Enter</kbd>, and with a middle click to open in a new tab. `variant="danger"` marks destructive actions. `disabled` items remain reachable with the arrow keys (`aria-disabled="true"`) so screen reader users can discover them, but cannot be activated.
 
 ## Reacting to a choice
 
@@ -65,18 +65,18 @@ A trigger that shows only an icon needs an `aria-label`. A [Tooltip](/docs/compo
 
 ## Keyboard
 
-| Key                                                           | Does                                                  |
-| ------------------------------------------------------------- | ----------------------------------------------------- |
-| <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> on trigger | Opens the menu on its first item                      |
-| <kbd>↑</kbd> on the trigger                                   | Opens the menu on its last item                       |
-| <kbd>↓</kbd> / <kbd>↑</kbd>                                   | Next or previous item. Wraps around with `loopFocus`  |
-| <kbd>Home</kbd> / <kbd>End</kbd>                              | First or last item                                    |
-| Letters                                                       | Jumps to the next item that starts with what you type |
-| <kbd>Enter</kbd> or <kbd>Space</kbd>                          | Chooses the item                                      |
-| <kbd>Esc</kbd>                                                | Closes the menu and returns focus to the trigger      |
+| Key                                                           | Does                                                            |
+| ------------------------------------------------------------- | --------------------------------------------------------------- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> on trigger | Opens the menu on its first item                                |
+| <kbd>↑</kbd> on the trigger                                   | Opens the menu on its last item                                 |
+| <kbd>↓</kbd> / <kbd>↑</kbd>                                   | Next or previous item. Wraps around with `loopFocus`            |
+| <kbd>Home</kbd> / <kbd>End</kbd>                              | First or last item                                              |
+| Letters                                                       | Jumps to the next item that starts with what you type           |
+| <kbd>Enter</kbd> or <kbd>Space</kbd>                          | Chooses the item                                                |
+| <kbd>Esc</kbd>                                                | Closes the menu and returns focus to the trigger                |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Tab</kbd>              | Closes the menu and moves focus to the next or previous element |
 
-<kbd>Tab</kbd> does not leave an open menu. Submenus and right-click context menus are not part of this
-component yet.
+Submenus and right-click context menus are not part of this component yet.
 
 ## Parts
 

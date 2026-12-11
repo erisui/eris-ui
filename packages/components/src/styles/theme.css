@@ -107,7 +107,7 @@
 
   --eris-track: #e8e8e8;
   --eris-switch-thumb: #ffffff;
-  --eris-highlight: #f2f2f2;
+  --eris-highlight: #f7f7f7; /* keeps --eris-ring at 3:1+ on both edges of an inset outline */
 
   --eris-overlay-shadow: rgb(0 0 0 / 0.18);
   --eris-scrim: rgb(0 0 0 / 0.35);
