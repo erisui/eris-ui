@@ -1,5 +1,5 @@
 import { dirname, join, posix } from "node:path";
-import { parse } from "postcss";
+import { atRule, parse, type AtRule } from "postcss";
 import type { ErisConfig } from "./config.ts";
 import type { RegistryFile } from "./registry.ts";
 
@@ -22,27 +22,38 @@ export function rewrite(content: string, config: ErisConfig): string {
 /** Add `@import "./eris-theme.css";` right after the Tailwind import. Returns null if already there. */
 export function addThemeImport(css: string): string | null {
   const root = parse(css);
-  let charsetEnd = 0;
-  let tailwindEnd = 0;
+  let tailwind: AtRule | undefined;
+  let pastImports = false;
   for (const node of root.nodes) {
-    if (node.type !== "atrule" || node.nodes) continue;
-    const name = node.name.toLowerCase();
-    if (name === "charset") charsetEnd = node.source!.end!.offset;
-    if (name !== "import") continue;
+    if (node.type === "comment") continue;
+    if (node.type !== "atrule" || node.nodes) {
+      pastImports = true;
+      continue;
+    }
+    if (node.name.toLowerCase() !== "import") continue;
 
     const target = node.params.match(/^(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s)]+))/i);
-    const path = target?.[1] ?? target?.[2] ?? target?.[3];
-    if (path === THEME_FILE || path === `./${THEME_FILE}`) return null;
-    if (path === "tailwindcss") tailwindEnd ||= node.source!.end!.offset;
+    const path = (target?.[1] ?? target?.[2] ?? target?.[3])?.split(/[?#]/, 1)[0];
+    if (path === "tailwindcss") tailwind ??= node;
+    if (path === THEME_FILE || path === `./${THEME_FILE}`) {
+      if (!pastImports || !tailwind) return null;
+      tailwind.after(node);
+      return root.toString();
+    }
   }
 
-  const line = `@import "./${THEME_FILE}";`;
-  const bom = root.source!.input.hasBOM ? 1 : 0;
-  const at = bom + (tailwindEnd || charsetEnd);
-  const imports = tailwindEnd ? line : `@import "tailwindcss";\n${line}`;
-  if (at === bom) return `${css.slice(0, bom)}${imports}\n\n${css.slice(bom)}`;
-  const separator = css[at - 1] === ";" ? "\n" : ";\n";
-  return css.slice(0, at) + separator + imports + css.slice(at);
+  if (!tailwind) {
+    tailwind = atRule({ name: "import", params: '"tailwindcss"' });
+    if (root.first?.type === "atrule" && root.first.name.toLowerCase() === "charset") {
+      root.first.after(tailwind);
+    } else {
+      root.prepend(tailwind);
+    }
+  }
+  const theme = atRule({ name: "import", params: `"./${THEME_FILE}"`, raws: { before: "\n" } });
+  tailwind.after(theme);
+  if (theme === root.last) root.raws.semicolon = true;
+  return root.toString();
 }
 
 export const abs = (cwd: string, rel: string) => join(cwd, rel);
