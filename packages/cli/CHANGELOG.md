@@ -1,5 +1,11 @@
 # eris-ui
 
+## 0.1.3
+
+### Patch Changes
+
+- bb1317d: Honor `diff --registry` and repeated `init --css` overrides. Detect existing CSS imports without mistaking comments for an active theme or adding Tailwind twice.
+
 ## 0.1.2
 
 ### Patch Changes
