@@ -49,8 +49,9 @@ export async function init(cwd: string, opts: InitOptions = {}) {
     throw new Error("This does not look like an Astro project (no `astro` dependency).");
 
   const existing = await readConfig(cwd);
-  const config = existing ?? defaultConfig({ registry: opts.registry, css: opts.css });
-  if (existing && opts.registry) config.registry = opts.registry;
+  const config = existing ?? defaultConfig();
+  if (opts.registry) config.registry = opts.registry;
+  if (opts.css) config.css = opts.css;
   const pm = detectPackageManager(cwd);
 
   // 1. Tailwind v4 through Astro's own installer.

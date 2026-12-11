@@ -8,14 +8,14 @@ import { log } from "./log.ts";
 import { fetchItem } from "./registry.ts";
 
 /** Show how local copies differ from the registry. Returns the number of changed files. */
-export async function diff(cwd: string, names: string[]) {
+export async function diff(cwd: string, names: string[], registry?: string) {
   const config = await readConfig(cwd);
   if (!config) throw new Error("No eris.json here. Run `eris-ui init` first.");
   if (!names.length) throw new Error("Name a component, for example `eris-ui diff dialog`.");
 
   let changed = 0;
   for (const name of names) {
-    const item = await fetchItem(config.registry, name, cwd);
+    const item = await fetchItem(registry ?? config.registry, name, cwd);
     for (const file of item.files) {
       const rel = targetPath(file, config);
       const dest = join(cwd, rel);
