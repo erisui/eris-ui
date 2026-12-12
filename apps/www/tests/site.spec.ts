@@ -407,28 +407,24 @@ test("docs pages advertise Markdown alternates in <head> and support Copy Markdo
     /https:\/\/chatgpt\.com\/\?hints=search&q=.*dialog\.md/,
   );
 
-  // Regression: highlighting a menu item must not drop the positioner's z-index behind the Demo tabs below.
+  // Regression: highlighting a menu item must keep the positioner's z-index above page controls.
   await page.keyboard.press("ArrowDown");
   const viewItem = menu.getByRole("menuitem", { name: "View as Markdown" });
-  const previewTab = page.locator('[data-eris-id="demo-dialog-basic"]').getByRole("tab", { name: "Preview" });
   const itemBox = await viewItem.boundingBox();
-  const tabBox = await previewTab.boundingBox();
-  if (!itemBox || !tabBox) throw new Error("Expected View as Markdown item and Preview tab to be visible");
-  const left = Math.max(itemBox.x, tabBox.x);
-  const right = Math.min(itemBox.x + itemBox.width, tabBox.x + tabBox.width);
-  const top = Math.max(itemBox.y, tabBox.y);
-  const bottom = Math.min(itemBox.y + itemBox.height, tabBox.y + tabBox.height);
-  expect(right).toBeGreaterThan(left);
-  expect(bottom).toBeGreaterThan(top);
-  const hitInMenu = await page.evaluate(
+  if (!itemBox) throw new Error("Expected View as Markdown item to be visible");
+  const menuLayer = await page.evaluate(
     ([x, y]) => {
-      const hit = document.elementFromPoint(x, y);
+      const pos = document.querySelector('[data-eris-id="page-ai-menu"] [data-part="positioner"]');
       const content = document.querySelector('[data-eris-id="page-ai-menu"] [data-part="content"]');
-      return Boolean(hit && content?.contains(hit));
+      const hit = document.elementFromPoint(x, y);
+      return {
+        zIndex: pos ? getComputedStyle(pos).zIndex : null,
+        hitInMenu: Boolean(hit && content?.contains(hit)),
+      };
     },
-    [(left + right) / 2, (top + bottom) / 2],
+    [itemBox.x + itemBox.width / 2, itemBox.y + itemBox.height / 2],
   );
-  expect(hitInMenu).toBe(true);
+  expect(menuLayer).toEqual({ zIndex: "50", hitInMenu: true });
 
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();

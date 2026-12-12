@@ -22,16 +22,18 @@ const markdownHref = markdownPathForDoc(entry.id);
 
 <Docs title={title} seoTitle={seoTitle} description={seoDescription ?? description} headings={headings}>
   <header slot="intro" class="not-prose mb-5 flex flex-col gap-2 md:mb-7">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <h1 class="text-4xl leading-tight font-semibold tracking-[-0.04em] text-foreground md:text-5xl">{title}</h1>
-      {status === "beta" && (
-        <span class="eris-curve rounded-pill border border-border px-2.5 py-0.5 text-xs text-muted">
-          Beta
-        </span>
-      )}
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 class="text-4xl leading-tight font-semibold tracking-[-0.04em] text-foreground md:text-5xl">{title}</h1>
+        {status === "beta" && (
+          <span class="eris-curve rounded-pill border border-border px-2.5 py-0.5 text-xs text-muted">
+            Beta
+          </span>
+        )}
+      </div>
+      <PageActions title={title} markdownHref={markdownHref} />
     </div>
     <p class="max-w-[60ch] text-base leading-relaxed text-ghost md:text-lg">{description}</p>
-    <PageActions title={title} markdownHref={markdownHref} />
   </header>
   {/* Every <kbd> in the docs renders as the Kbd component, so the docs show the real keycap. */}
   <Content components={{ td: TableCell, kbd: Kbd }} />
