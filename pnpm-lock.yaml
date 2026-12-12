@@ -170,6 +170,9 @@ importers:
       '@zag-js/tabs':
         specifier: ^1.47.0
         version: 1.47.0
+      '@zag-js/toast':
+        specifier: ^1.47.0
+        version: 1.47.0
       '@zag-js/tooltip':
         specifier: ^1.47.0
         version: 1.47.0
@@ -1331,6 +1334,9 @@ packages:
 
   '@zag-js/tabs@1.47.0':
     resolution: {integrity: sha512-ozwN9K5DUbO99S2M4+E18VhrGwWpTo8q97cigOByySpZp6vBJI2A1HNQEVTqwgH9ltrRPfAYUatWXrkO/Dxamw==}
+
+  '@zag-js/toast@1.47.0':
+    resolution: {integrity: sha512-p0vRTxrW5ezThP+bhSj6AkOY3X/497revba6LSHeHEbVDQKwTdePRl/6pRMjJOt3x1jWnuG6ZMGNgvrBo9g/Sw==}
 
   '@zag-js/tooltip@1.47.0':
     resolution: {integrity: sha512-5KE8VDS5C175AvYmypk43KXK7NfW3EMSx+V2PbM10zJFHqC0BKeRpWtvWY7Q9fTY2iEoJ9FPuN5H2CXahcmL7A==}
@@ -3653,6 +3659,15 @@ snapshots:
     dependencies:
       '@zag-js/anatomy': 1.47.0
       '@zag-js/core': 1.47.0
+      '@zag-js/dom-query': 1.47.0
+      '@zag-js/types': 1.47.0
+      '@zag-js/utils': 1.47.0
+
+  '@zag-js/toast@1.47.0':
+    dependencies:
+      '@zag-js/anatomy': 1.47.0
+      '@zag-js/core': 1.47.0
+      '@zag-js/dismissable': 1.47.0
       '@zag-js/dom-query': 1.47.0
       '@zag-js/types': 1.47.0
       '@zag-js/utils': 1.47.0

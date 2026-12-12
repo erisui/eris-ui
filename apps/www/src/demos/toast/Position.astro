@@ -1,0 +1,37 @@
+---
+import Button from "@/components/ui/button/Button.astro";
+
+const positions = [
+  ["top-left", "Top left"],
+  ["top-center", "Top center"],
+  ["top-right", "Top right"],
+  ["bottom-left", "Bottom left"],
+  ["bottom-center", "Bottom center"],
+  ["bottom-right", "Bottom right"],
+] as const;
+---
+
+<div class="flex flex-wrap justify-center gap-2">
+  {positions.map(([position, label]) => (
+    <Button variant="secondary" data-toast-position={position}>
+      {label}
+    </Button>
+  ))}
+</div>
+
+<script>
+  import { toast, type ToastPosition } from "@/components/ui/toast";
+
+  // Each navigation swaps in new buttons, so every button gets exactly one listener.
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLButtonElement>("[data-toast-position]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const position = button.dataset.toastPosition as ToastPosition;
+        toast.setPosition(position);
+        toast("Event created", {
+          description: `Shown at ${position}.`,
+        });
+      });
+    });
+  });
+</script>

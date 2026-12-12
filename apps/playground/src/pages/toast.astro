@@ -1,0 +1,355 @@
+---
+import Base from "../layouts/Base.astro";
+import Toaster from "@eris/components/toast/Toaster.astro";
+import Button from "@eris/components/button/Button.astro";
+import Dialog from "@eris/components/dialog/Dialog.astro";
+import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
+import DialogContent from "@eris/components/dialog/DialogContent.astro";
+import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
+import DialogClose from "@eris/components/dialog/DialogClose.astro";
+import Popover from "@eris/components/popover/Popover.astro";
+import PopoverTrigger from "@eris/components/popover/PopoverTrigger.astro";
+import PopoverContent from "@eris/components/popover/PopoverContent.astro";
+import PopoverTitle from "@eris/components/popover/PopoverTitle.astro";
+
+const positions = [
+  ["top-left", "Top left"],
+  ["top-center", "Top center"],
+  ["top-right", "Top right"],
+  ["bottom-left", "Bottom left"],
+  ["bottom-center", "Bottom center"],
+  ["bottom-right", "Bottom right"],
+] as const;
+---
+
+<Base title="Toast">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Toast</h1>
+    <p class="text-muted">
+      Press Alt+T while a toast is open to focus it, Tab through its controls, or press Escape to dismiss it.
+    </p>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Basic &amp; Types</h2>
+    <div class="flex flex-wrap gap-2">
+      <Button id="btn-info" variant="secondary">
+        Show info
+      </Button>
+      <Button id="btn-success" variant="secondary">
+        Show success
+      </Button>
+      <Button id="btn-warning" variant="secondary">
+        Show warning
+      </Button>
+      <Button id="btn-error" variant="secondary">
+        Show error
+      </Button>
+      <Button id="btn-loading" variant="secondary">
+        Show loading
+      </Button>
+      <Button id="btn-dismiss-all" variant="ghost">
+        Dismiss all
+      </Button>
+    </div>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+      Action, Promise &amp; Options
+    </h2>
+    <div class="flex flex-wrap gap-2">
+      <Button id="btn-action" variant="secondary">
+        With action
+      </Button>
+      <Button id="btn-action-focus" variant="secondary">
+        Action moves focus
+      </Button>
+      <Button id="btn-promise" variant="secondary">
+        Run promise
+      </Button>
+      <Button id="btn-promise-error" variant="secondary">
+        Run failing promise
+      </Button>
+      <Button id="btn-non-closable" variant="secondary">
+        Non-closable
+      </Button>
+      <Button id="btn-short" variant="secondary">
+        Short duration
+      </Button>
+      <Button id="btn-vanish" variant="secondary">
+        Vanishing trigger
+      </Button>
+    </div>
+    <p id="action-log" class="text-sm text-muted">
+      No action yet
+    </p>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+      Focus &amp; Keyboard Neighbours
+    </h2>
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        id="text-input"
+        type="text"
+        aria-label="Draft note"
+        placeholder="Type here, then press Alt+T"
+        class="eris-curve h-10 rounded-field border border-border bg-field px-3 text-sm text-foreground placeholder:text-placeholder outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
+      <Button id="btn-outside" variant="secondary">
+        Outside button
+      </Button>
+    </div>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Expanded (overlap=false)</h2>
+    <div class="flex flex-wrap gap-2">
+      <Button id="btn-overlap" variant="secondary">
+        Add expanded toast
+      </Button>
+      <Button id="btn-overlap-dismiss" variant="ghost">
+        Dismiss expanded
+      </Button>
+    </div>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Positions</h2>
+    <div class="flex flex-wrap gap-2">
+      {positions.map(([position, label]) => (
+        <Button id={`btn-pos-${position}`} variant="secondary" data-pos-trigger={position}>
+          {label}
+        </Button>
+      ))}
+    </div>
+  </section>
+
+  <section class="flex flex-col items-start gap-4 pb-20">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">With Dialog &amp; Popover</h2>
+    <div class="flex flex-wrap gap-3">
+      <Dialog id="toast-dialog">
+        <DialogTrigger>Open dialog</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Project settings</DialogTitle>
+          <div class="flex gap-2">
+            <Button id="btn-in-dialog" variant="primary" size="sm">
+              Notify from dialog
+            </Button>
+            <Button id="btn-in-dialog-move" variant="secondary" size="sm">
+              Move toasts to top left
+            </Button>
+            <DialogClose>Close dialog</DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Popover id="toast-popover">
+        <PopoverTrigger>Open popover</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Quick share</PopoverTitle>
+          <Button id="btn-in-popover" variant="secondary" size="sm">
+            Notify from popover
+          </Button>
+        </PopoverContent>
+      </Popover>
+    </div>
+  </section>
+
+  <Toaster id="default" position="bottom-right" duration={10000} />
+  <Toaster
+    id="overlap"
+    position="top-right"
+    overlap={false}
+    hotkey={["altKey", "KeyO"]}
+    label="Stacked notifications"
+    duration={10000}
+  />
+</Base>
+
+<script>
+  import { toast, type ToastPosition } from "@eris/components/toast/toast";
+
+  let count = 0;
+  let overlapCount = 0;
+
+  function bind() {
+    const on = (id: string, fn: (el: HTMLElement) => void) => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.bound === "true") return;
+      el.dataset.bound = "true";
+      el.addEventListener("click", () => fn(el));
+    };
+
+    on("btn-info", () => {
+      count += 1;
+      toast.info({
+        title: `Update available #${count}`,
+        description: "Reload the page when you are ready.",
+      });
+    });
+
+    on("btn-success", () => {
+      toast.success({
+        title: "Changes saved",
+        description: "Your site is live on erisui.dev.",
+      });
+    });
+
+    on("btn-warning", () => {
+      toast.warning({
+        title: "Storage almost full",
+        description: "92% of your project quota is in use.",
+      });
+    });
+
+    on("btn-error", () => {
+      toast.error({
+        title: "Could not save",
+        description: "Check your connection and try again.",
+      });
+    });
+
+    on("btn-loading", () => {
+      toast.loading({
+        title: "Deploying build",
+        description: "Uploading static assets.",
+      });
+    });
+
+    on("btn-dismiss-all", () => {
+      toast.dismiss();
+    });
+
+    on("btn-action", () => {
+      const log = document.getElementById("action-log");
+      toast.info({
+        title: "Project archived",
+        description: "You can restore it within 30 days.",
+        action: {
+          label: "Undo",
+          onClick: () => {
+            if (log) log.textContent = "Undo clicked";
+          },
+        },
+      });
+    });
+
+    on("btn-promise", () => {
+      toast.promise(new Promise<string>((resolve) => setTimeout(() => resolve("v1.2.0"), 150)), {
+        loading: { title: "Publishing release", description: "Running checks..." },
+        success: (version) => ({
+          title: `Published ${version}`,
+          description: "The new release is live.",
+        }),
+        error: { title: "Publish failed" },
+      });
+    });
+
+    on("btn-promise-error", () => {
+      toast.promise(
+        new Promise<string>((_, reject) => setTimeout(() => reject(new Error("Build timed out")), 150)),
+        {
+          loading: { title: "Publishing release", description: "Running checks..." },
+          success: { title: "Published" },
+          error: (err) => ({
+            title: "Publish failed",
+            description: err instanceof Error ? err.message : "Unknown error.",
+          }),
+        },
+      );
+    });
+
+    on("btn-non-closable", () => {
+      toast.info({
+        title: "Pinned notice",
+        description: "No close button, still dismissible with Escape.",
+        closable: false,
+      });
+    });
+
+    on("btn-short", () => {
+      toast.info({
+        title: "Quick notice",
+        description: "Closes after 600ms unless paused.",
+        duration: 600,
+      });
+    });
+
+    on("btn-vanish", (el) => {
+      toast.info({
+        title: "Item removed",
+        description: "The trigger button was removed after this toast opened.",
+      });
+      // Disable after the click settles so Alt+T records it, then remove on focus entry.
+      el.addEventListener(
+        "blur",
+        () => {
+          el.remove();
+        },
+        { once: true },
+      );
+    });
+
+    on("btn-overlap", () => {
+      overlapCount += 1;
+      toast.for("overlap").info({
+        title: `Stacked notice #${overlapCount}`,
+        description: "Hover or press Alt+O to expand.",
+      });
+    });
+
+    on("btn-overlap-dismiss", () => {
+      toast.for("overlap").dismiss();
+    });
+
+    on("btn-action-focus", () => {
+      toast.info({
+        title: "Draft recovered",
+        description: "Jump to the note field to keep editing.",
+        action: {
+          label: "Focus note",
+          onClick: () => {
+            document.getElementById("text-input")?.focus();
+          },
+        },
+      });
+    });
+
+    on("btn-in-dialog", () => {
+      toast.success({
+        title: "Saved from dialog",
+        description: "Dismissing this toast keeps the dialog open.",
+      });
+    });
+
+    on("btn-in-dialog-move", () => {
+      toast.setPosition("top-left");
+    });
+
+    on("btn-in-popover", () => {
+      toast.info({
+        title: "Link copied",
+        description: "Press Escape in this toast without closing the popover.",
+      });
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-pos-trigger]").forEach((el) => {
+      if (el.dataset.bound === "true") return;
+      el.dataset.bound = "true";
+      el.addEventListener("click", () => {
+        const position = el.dataset.posTrigger as ToastPosition;
+        toast.setPosition(position);
+        toast.info({
+          title: `Position: ${position}`,
+          description: `Rendered at ${position}.`,
+        });
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", bind);
+  bind();
+</script>

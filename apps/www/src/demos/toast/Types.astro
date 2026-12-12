@@ -1,0 +1,40 @@
+---
+import Button from "@/components/ui/button/Button.astro";
+---
+
+<div class="flex flex-wrap gap-2">
+  <Button id="toast-info" variant="secondary">
+    Info
+  </Button>
+  <Button id="toast-success" variant="secondary">
+    Success
+  </Button>
+  <Button id="toast-warning" variant="secondary">
+    Warning
+  </Button>
+  <Button id="toast-error" variant="secondary">
+    Error
+  </Button>
+</div>
+
+<script>
+  import { toast } from "@/components/ui/toast";
+
+  document.addEventListener("astro:page-load", () => {
+    document.getElementById("toast-info")?.addEventListener("click", () => {
+      toast.info("Update ready", { description: "Reload when you finish editing." });
+    });
+
+    document.getElementById("toast-success")?.addEventListener("click", () => {
+      toast.success("Copied to clipboard");
+    });
+
+    document.getElementById("toast-warning")?.addEventListener("click", () => {
+      toast.warning("Storage almost full", { description: "92% of your quota is in use." });
+    });
+
+    document.getElementById("toast-error")?.addEventListener("click", () => {
+      toast.error("Could not save", { description: "Check your connection and try again." });
+    });
+  });
+</script>
