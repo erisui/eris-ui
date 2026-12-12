@@ -14,10 +14,10 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const { title, description, status } = entry.data;
+const { title, description, seoTitle, seoDescription, status } = entry.data;
 ---
 
-<Docs title={title} description={description} headings={headings}>
+<Docs title={title} seoTitle={seoTitle} description={seoDescription ?? description} headings={headings}>
   <header slot="intro" class="not-prose mb-5 flex flex-col gap-2 md:mb-7">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <h1 class="text-4xl leading-tight font-semibold tracking-[-0.04em] text-foreground md:text-5xl">{title}</h1>

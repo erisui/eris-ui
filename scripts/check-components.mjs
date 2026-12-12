@@ -89,7 +89,7 @@ for (const name of names) {
     if (doc.includes("TODO")) fail("docs page still has TODO");
     if (!doc.includes("## Parts") && !doc.includes("## Props")) fail("docs page has no Parts or Props table");
   }
-  if (!nav.includes(`"/docs/components/${name}"`)) fail("is not in the docs nav (apps/www/src/nav.ts)");
+  if (!nav.includes(`"/docs/components/${name}/"`)) fail("is not in the docs nav (apps/www/src/nav.ts)");
   const demos = `apps/www/src/demos/${name}`;
   if (!existsSync(join(root, demos)) || !readdirSync(join(root, demos)).some((f) => f.endsWith(".astro"))) {
     fail("has no demo");

@@ -354,9 +354,9 @@ edit("packages/components/src/registry.ts", (text) => {
 });
 
 edit("apps/www/src/nav.ts", (text) => {
-  const href = `/docs/components/${name}`;
+  const href = `/docs/components/${name}/`;
   if (text.includes(`"${href}"`)) return null;
-  const item = /^ *\{ href: "\/docs\/components\/[\w-]+", label: "([^"]+)" \},\n/gm;
+  const item = /^ *\{ href: "\/docs\/components\/[\w-]+\/", label: "([^"]+)" \},\n/gm;
   const items = [...text.matchAll(item)];
   if (!items.length) throw new Error("nav.ts: found no component entries. Has the file changed shape?");
   const line = `      { href: "${href}", label: "${pascal}" },\n`;

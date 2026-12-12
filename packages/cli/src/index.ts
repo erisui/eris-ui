@@ -14,6 +14,7 @@ Usage
 
 Options
   --registry <url|dir>         Registry to use (default https://erisui.dev/r)
+  --css <file>                 init: global CSS file (default src/styles/global.css)
   --overwrite                  add: replace files you have changed
   --skip-install               Do not run the package manager
   --cwd <dir>                  Project root (default: current folder)
@@ -43,7 +44,7 @@ async function main() {
   if (command === "init") await init(cwd, { registry: values.registry, css: values.css, skipInstall });
   else if (command === "add")
     await add(cwd, names, { overwrite: values.overwrite, skipInstall, registry: values.registry });
-  else if (command === "diff") process.exitCode = (await diff(cwd, names)) ? 1 : 0;
+  else if (command === "diff") process.exitCode = (await diff(cwd, names, values.registry)) ? 1 : 0;
   else throw new Error(`Unknown command "${command}". Run eris-ui --help.`);
 }
 

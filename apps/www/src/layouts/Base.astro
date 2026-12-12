@@ -2,19 +2,22 @@
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { SITE, THEME_STORAGE_KEY } from "../const";
+import { serializeJsonLd, type JsonLdDocument } from "../seo";
 
 interface Props {
   title?: string;
   description?: string;
+  jsonLd?: JsonLdDocument;
 }
 
 const {
   title,
   description = SITE.description,
+  jsonLd,
 } = Astro.props;
 const fullTitle = title ? `${title} - ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("/og-image.png", Astro.site);
+const ogImage = new URL(SITE.ogImage.path, Astro.site);
 ---
 
 <!doctype html>
@@ -53,12 +56,21 @@ const ogImage = new URL("/og-image.png", Astro.site);
         document.addEventListener("eris:theme", (event) => apply(event.detail));
       }
     </script>
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(SITE.ogImage.width)} />
+    <meta property="og:image:height" content={String(SITE.ogImage.height)} />
+    <meta property="og:image:alt" content={SITE.ogImage.alt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={SITE.ogImage.alt} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     <!-- Cloudflare Web Analytics: cookieless page views and Core Web Vitals. Loaded only on
          erisui.dev, so local dev, tests and previews never report. Loaded once; it counts
          later ClientRouter navigations itself, through the History API. -->

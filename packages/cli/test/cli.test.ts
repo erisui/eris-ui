@@ -44,6 +44,29 @@ test("imports the theme right after Tailwind, once", () => {
   assert.ok(addThemeImport("body {}\n")!.startsWith('@import "tailwindcss";\n@import "./eris-theme.css";'));
 });
 
+test("ignores commented imports and inserts the theme before rules on the same line", () => {
+  const css = '/* @import "./eris-theme.css"; */\n  @import "tailwindcss";body { color: red; }';
+  const out = addThemeImport(css);
+  assert.equal(
+    out,
+    '/* @import "./eris-theme.css"; */\n  @import "tailwindcss";\n@import "./eris-theme.css";body { color: red; }',
+  );
+  assert.equal(addThemeImport(out), null);
+});
+
+test("recognises URL imports without duplicating Tailwind or the theme", () => {
+  const css = '@import url("tailwindcss") layer(base);\n';
+  assert.equal(addThemeImport(css), css + '@import "./eris-theme.css";\n');
+  assert.equal(addThemeImport(css + '@import url("./eris-theme.css?v=1");'), null);
+});
+
+test("repairs a theme import that an earlier init placed after a style rule", () => {
+  const css = '@import "tailwindcss";body {color:red;}\n@import "./eris-theme.css";\n';
+  const out = addThemeImport(css);
+  assert.equal(out, '@import "tailwindcss";\n@import "./eris-theme.css";body {color:red;}\n');
+  assert.equal(addThemeImport(out), null);
+});
+
 test("resolves dependencies first, each once", async () => {
   const items = await resolveItems(REGISTRY, ["dialog", "tabs"], process.cwd());
   assert.deepEqual(

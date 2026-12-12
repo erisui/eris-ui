@@ -31,7 +31,7 @@ export const GET: APIRoute = async () => {
   const records: SearchRecord[] = [];
 
   for (const entry of entries) {
-    const href = entry.id === "index" ? "/docs" : `/docs/${entry.id}`;
+    const href = entry.id === "index" ? "/docs/" : `/docs/${entry.id}/`;
     const { headings } = await render(entry);
     // Split the source at ## and ### so each heading carries its own text.
     const chunks = (entry.body ?? "").split(/^#{2,3} .*$/m);

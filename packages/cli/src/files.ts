@@ -1,4 +1,5 @@
 import { dirname, join, posix } from "node:path";
+import { atRule, parse, type AtRule } from "postcss";
 import type { ErisConfig } from "./config.ts";
 import type { RegistryFile } from "./registry.ts";
 
@@ -20,12 +21,39 @@ export function rewrite(content: string, config: ErisConfig): string {
 
 /** Add `@import "./eris-theme.css";` right after the Tailwind import. Returns null if already there. */
 export function addThemeImport(css: string): string | null {
-  if (css.includes(THEME_FILE)) return null;
-  const line = `@import "./${THEME_FILE}";`;
-  const tw = css.match(/^@import\s+["']tailwindcss["'];?.*$/m);
-  if (!tw) return `@import "tailwindcss";\n${line}\n\n${css}`;
-  const at = tw.index! + tw[0].length;
-  return `${css.slice(0, at)}\n${line}${css.slice(at)}`;
+  const root = parse(css);
+  let tailwind: AtRule | undefined;
+  let pastImports = false;
+  for (const node of root.nodes) {
+    if (node.type === "comment") continue;
+    if (node.type !== "atrule" || node.nodes) {
+      pastImports = true;
+      continue;
+    }
+    if (node.name.toLowerCase() !== "import") continue;
+
+    const target = node.params.match(/^(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s)]+))/i);
+    const path = (target?.[1] ?? target?.[2] ?? target?.[3])?.split(/[?#]/, 1)[0];
+    if (path === "tailwindcss") tailwind ??= node;
+    if (path === THEME_FILE || path === `./${THEME_FILE}`) {
+      if (!pastImports || !tailwind) return null;
+      tailwind.after(node);
+      return root.toString();
+    }
+  }
+
+  if (!tailwind) {
+    tailwind = atRule({ name: "import", params: '"tailwindcss"' });
+    if (root.first?.type === "atrule" && root.first.name.toLowerCase() === "charset") {
+      root.first.after(tailwind);
+    } else {
+      root.prepend(tailwind);
+    }
+  }
+  const theme = atRule({ name: "import", params: `"./${THEME_FILE}"`, raws: { before: "\n" } });
+  tailwind.after(theme);
+  if (theme === root.last) root.raws.semicolon = true;
+  return root.toString();
 }
 
 export const abs = (cwd: string, rel: string) => join(cwd, rel);
