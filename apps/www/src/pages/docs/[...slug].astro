@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from "astro:content";
 import Docs from "../../layouts/Docs.astro";
+import PageActions from "../../components/PageActions.astro";
 import TableCell from "../../components/TableCell.astro";
+import { markdownPathForDoc } from "../../lib/markdown";
 import Kbd from "@/components/ui/kbd/Kbd.astro";
 
 export async function getStaticPaths() {
@@ -15,17 +17,21 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const { title, description, seoTitle, seoDescription, status } = entry.data;
+const markdownHref = markdownPathForDoc(entry.id);
 ---
 
 <Docs title={title} seoTitle={seoTitle} description={seoDescription ?? description} headings={headings}>
   <header slot="intro" class="not-prose mb-5 flex flex-col gap-2 md:mb-7">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <h1 class="text-4xl leading-tight font-semibold tracking-[-0.04em] text-foreground md:text-5xl">{title}</h1>
-      {status === "beta" && (
-        <span class="eris-curve rounded-pill border border-border px-2.5 py-0.5 text-xs text-muted">
-          Beta
-        </span>
-      )}
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h1 class="text-4xl leading-tight font-semibold tracking-[-0.04em] text-foreground md:text-5xl">{title}</h1>
+        {status === "beta" && (
+          <span class="eris-curve rounded-pill border border-border px-2.5 py-0.5 text-xs text-muted">
+            Beta
+          </span>
+        )}
+      </div>
+      <PageActions title={title} markdownHref={markdownHref} />
     </div>
     <p class="max-w-[60ch] text-base leading-relaxed text-ghost md:text-lg">{description}</p>
   </header>

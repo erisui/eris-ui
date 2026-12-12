@@ -25,6 +25,8 @@ import alertSrc from "../../../demos/dialog/Alert.astro?raw";
 
 For a decision the user must make before going on, use `role="alertdialog"`. Outside-click dismissal is off by default for `alertdialog`, and `DialogDescription` is required so assistive technology can announce the message (omitting it logs a warning in development). Mark the least destructive `DialogClose` with `initialFocus` so focus lands on it regardless of button order. Escape still closes it unless you set `closeOnEscape={false}`.
 
+To run a confirmation action when the user clicks a `DialogClose` button, give it a `class` (Zag manages `id` on close triggers) and bind a click listener inside `[data-eris-id="..."]`.
+
 <Demo id="dialog-alert" source={alertSrc}>
   <Alert />
 </Demo>

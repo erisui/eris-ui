@@ -4,6 +4,7 @@ import Base from "./Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { docsNav, normalizePath } from "../nav";
+import { markdownPathForPathname } from "../lib/markdown";
 import { buildDocsBreadcrumbs, buildDocsJsonLd } from "../seo";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import DocsNavigation from "../components/DocsNavigation.astro";
@@ -19,6 +20,7 @@ interface Props {
 const { title, seoTitle, description, headings } = Astro.props;
 const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const path = normalizePath(Astro.url.pathname);
+const markdownHref = markdownPathForPathname(path);
 const flat = docsNav.flatMap((s) => s.items);
 const index = flat.findIndex((i) => i.href === path);
 const prev = index > 0 ? flat[index - 1] : undefined;
@@ -32,7 +34,7 @@ const jsonLd = buildDocsJsonLd({
 });
 ---
 
-<Base title={seoTitle ?? title} description={description} jsonLd={jsonLd}>
+<Base title={seoTitle ?? title} description={description} jsonLd={jsonLd} markdownHref={markdownHref}>
   <Header />
   <div class="site-container grid items-start gap-x-8 pt-6 pb-16 md:grid-cols-[10rem_minmax(0,1fr)] md:pt-10 md:pb-24 lg:gap-x-10 xl:grid-cols-[10.5rem_minmax(0,1fr)_10rem]">
     <aside class="docs-rail hidden md:block">

@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { docsNav } from "../src/nav";
+import { markdownPathForPathname } from "../src/lib/markdown";
+// @ts-expect-error worker.mjs is a standalone zero-dep Cloudflare Worker module without a .d.ts file.
+import edgeWorker from "../worker.mjs";
 
 // Every docs page in the sidebar, so a new component page is covered without editing this list.
 const pages = ["/", ...docsNav.flatMap((group) => group.items.map((item) => item.href))];
@@ -304,4 +307,203 @@ test("the theme toggle switches, and the choice survives navigation and a reload
   await expect(html).not.toHaveAttribute("data-theme", "light");
   await page.reload();
   await expect(html).not.toHaveAttribute("data-theme", "light");
+});
+
+/** Strip fenced and inline code so JSX/import leak assertions only inspect rendered Markdown prose. */
+function stripCode(md: string): string {
+  return md.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]+`/g, "");
+}
+
+test("serves /llms.txt, /llms-full.txt and clean per-page Markdown for every docs page", async ({ request }) => {
+  const llmsRes = await request.get("/llms.txt");
+  expect(llmsRes.status()).toBe(200);
+  expect(llmsRes.headers()["content-type"]).toContain("text/plain");
+  const llmsTxt = await llmsRes.text();
+  expect(llmsTxt).toMatch(/^# Eris UI\n/);
+
+  const registry = await (await request.get("/r/registry.json")).json();
+  const componentNames: string[] = registry.items
+    .map((i: { name: string }) => i.name)
+    .filter((name: string) => name !== "eris-core");
+
+  const docPaths = docsNav.flatMap((group) => group.items.map((item) => item.href));
+  for (const href of docPaths) {
+    const mdPath = markdownPathForPathname(href);
+    expect(llmsTxt).toContain(`https://erisui.dev${mdPath}`);
+  }
+  for (const name of componentNames) {
+    expect(llmsTxt).toContain(`https://erisui.dev/docs/components/${name}.md`);
+    expect(llmsTxt).toContain(`https://erisui.dev/r/${name}.json`);
+  }
+
+  // Every internal Markdown link listed in /llms.txt must return 200 with clean Markdown and zero leaked JSX.
+  const mdLinks = [...llmsTxt.matchAll(/https:\/\/erisui\.dev(\/docs[^\s)]+\.md)/g)].map((m) => m[1]);
+  expect(mdLinks.length).toBe(docPaths.length);
+
+  for (const mdPath of [...mdLinks, "/docs.md"]) {
+    const res = await request.get(mdPath);
+    expect(res.status(), mdPath).toBe(200);
+    expect(res.headers()["content-type"], mdPath).toMatch(/^text\/markdown\b/i);
+    const body = await res.text();
+    expect(body, mdPath).toMatch(/^# .+/);
+    const prose = stripCode(body);
+    expect(prose, `${mdPath} leaked MDX import`).not.toMatch(/^import\s+.+\s+from\s+/m);
+    expect(prose, `${mdPath} leaked JSX tag`).not.toMatch(/<(Demo|Install|CodeBlock|Toaster|kbd)\b/);
+  }
+
+  const dialogMd = await (await request.get("/docs/components/dialog.md")).text();
+  expect(dialogMd).toContain("npx eris-ui@latest add dialog");
+  expect(dialogMd).toContain("https://erisui.dev/r/dialog.json");
+  expect(dialogMd).toContain('import Dialog from "@/components/ui/dialog/Dialog.astro";');
+  expect(dialogMd).toContain("## Source & Imports");
+
+  const fullRes = await request.get("/llms-full.txt");
+  expect(fullRes.status()).toBe(200);
+  expect(fullRes.headers()["content-type"]).toContain("text/plain");
+  const fullTxt = await fullRes.text();
+  for (const name of componentNames) {
+    expect(fullTxt).toContain(`https://erisui.dev/r/${name}.json`);
+  }
+  expect(stripCode(fullTxt)).not.toMatch(/<(Demo|Install|CodeBlock|Toaster|kbd)\b/);
+});
+
+test("docs pages advertise Markdown alternates in <head> and support Copy Markdown + Open in AI menu", async ({
+  page,
+  context,
+  request,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs/components/dialog/");
+
+  await expect(page.locator('head link[rel="alternate"][type="text/markdown"]')).toHaveAttribute(
+    "href",
+    "https://erisui.dev/docs/components/dialog.md",
+  );
+  await expect(page.locator('head link[rel="alternate"][type="text/plain"]')).toHaveAttribute(
+    "href",
+    "https://erisui.dev/llms.txt",
+  );
+
+  const expectedDialogMd = await (await request.get("/docs/components/dialog.md")).text();
+  const copyBtn = page.getByRole("button", { name: "Copy Markdown" });
+  await copyBtn.click();
+  await expect(copyBtn).toHaveAttribute("data-copied", "");
+  await expect(copyBtn).toHaveText("Copy Markdown");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedDialogMd);
+
+  const aiTrigger = page.getByRole("button", { name: "More AI options" });
+  await aiTrigger.click();
+  const menu = page.getByRole("menu", { name: "More AI options" });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "View as Markdown" })).toHaveAttribute(
+    "href",
+    "/docs/components/dialog.md",
+  );
+  await expect(menu.getByRole("menuitem", { name: "Open in Claude" })).toHaveAttribute(
+    "href",
+    /https:\/\/claude\.ai\/new\?q=.*dialog\.md/,
+  );
+  await expect(menu.getByRole("menuitem", { name: "Open in ChatGPT" })).toHaveAttribute(
+    "href",
+    /https:\/\/chatgpt\.com\/\?hints=search&q=.*dialog\.md/,
+  );
+
+  // Regression: highlighting a menu item must keep the positioner's z-index above page controls.
+  await page.keyboard.press("ArrowDown");
+  const viewItem = menu.getByRole("menuitem", { name: "View as Markdown" });
+  const itemBox = await viewItem.boundingBox();
+  if (!itemBox) throw new Error("Expected View as Markdown item to be visible");
+  const menuLayer = await page.evaluate(
+    ([x, y]) => {
+      const pos = document.querySelector('[data-eris-id="page-ai-menu"] [data-part="positioner"]');
+      const content = document.querySelector('[data-eris-id="page-ai-menu"] [data-part="content"]');
+      const hit = document.elementFromPoint(x, y);
+      return {
+        zIndex: pos ? getComputedStyle(pos).zIndex : null,
+        hitInMenu: Boolean(hit && content?.contains(hit)),
+      };
+    },
+    [itemBox.x + itemBox.width / 2, itemBox.y + itemBox.height / 2],
+  );
+  expect(menuLayer).toEqual({ zIndex: "50", hitInMenu: true });
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+
+  // Client-side navigation via ClientRouter must bind Copy Markdown to the new page.
+  await page.getByRole("link", { name: "Tabs", exact: true }).click();
+  await expect(page).toHaveURL(/\/docs\/components\/tabs\/$/);
+  const expectedTabsMd = await (await request.get("/docs/components/tabs.md")).text();
+  const tabsCopyBtn = page.getByRole("button", { name: "Copy Markdown" });
+  await tabsCopyBtn.click();
+  await expect(tabsCopyBtn).toHaveAttribute("data-copied", "");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedTabsMd);
+});
+
+test("edge worker negotiates Accept: text/markdown and emits discovery Link headers", async () => {
+  const assets = new Map<string, { body: string; type: string }>([
+    ["/", { body: "<html><body>Home</body></html>", type: "text/html; charset=utf-8" }],
+    ["/llms.txt", { body: "# Eris UI\n", type: "text/plain; charset=utf-8" }],
+    ["/docs/components/dialog/", { body: "<html><body>Dialog</body></html>", type: "text/html; charset=utf-8" }],
+    ["/docs/components/dialog.md", { body: "# Dialog\n\n> Modal\n", type: "text/markdown; charset=utf-8" }],
+  ]);
+
+  const env = {
+    ASSETS: {
+      async fetch(req: Request) {
+        const pathname = new URL(req.url).pathname;
+        const hit = assets.get(pathname);
+        if (!hit) return new Response("Not found", { status: 404 });
+        return new Response(hit.body, {
+          status: 200,
+          headers: {
+            "Content-Type": hit.type,
+            "Content-Length": String(Buffer.byteLength(hit.body)),
+          },
+        });
+      },
+    },
+  };
+
+  // Accept: text/markdown on a docs page serves Markdown with Vary, canonical Link and token estimate.
+  const mdRes: Response = await edgeWorker.fetch(
+    new Request("https://erisui.dev/docs/components/dialog/", { headers: { Accept: "text/markdown" } }),
+    env,
+  );
+  expect(mdRes.status).toBe(200);
+  expect(mdRes.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+  expect(mdRes.headers.get("Vary")).toBe("Accept");
+  expect(mdRes.headers.get("Link")).toContain('</docs/components/dialog/>; rel="canonical"');
+  expect(mdRes.headers.get("x-markdown-tokens")).toBeTruthy();
+  expect(await mdRes.text()).toBe("# Dialog\n\n> Modal\n");
+
+  // Accept: text/markdown on `/` serves /llms.txt as Markdown.
+  const homeMdRes: Response = await edgeWorker.fetch(
+    new Request("https://erisui.dev/", { headers: { Accept: "text/markdown, text/html;q=0.9" } }),
+    env,
+  );
+  expect(homeMdRes.status).toBe(200);
+  expect(homeMdRes.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+  expect(await homeMdRes.text()).toBe("# Eris UI\n");
+
+  // Browser Accept header gets HTML with Vary: Accept and rel="alternate" Markdown discovery.
+  const htmlRes: Response = await edgeWorker.fetch(
+    new Request("https://erisui.dev/docs/components/dialog/", {
+      headers: { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
+    }),
+    env,
+  );
+  expect(htmlRes.status).toBe(200);
+  expect(htmlRes.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+  expect(htmlRes.headers.get("Vary")).toBe("Accept");
+  expect(htmlRes.headers.get("Link")).toContain('</docs/components/dialog.md>; rel="alternate"; type="text/markdown"');
+
+  // Direct .md request returns a single clean Content-Type and canonical Link header.
+  const directMdRes: Response = await edgeWorker.fetch(
+    new Request("https://erisui.dev/docs/components/dialog.md"),
+    env,
+  );
+  expect(directMdRes.status).toBe(200);
+  expect(directMdRes.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+  expect(directMdRes.headers.get("Link")).toContain('</docs/components/dialog/>; rel="canonical"');
 });

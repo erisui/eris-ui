@@ -46,7 +46,8 @@ const {
   class="contents"
 >
   <slot />
-  <span data-tooltip-part="positioner">
+  <!-- Keep Zag's stacking order on the positioner when a Tooltip update clears its inline z-index. -->
+  <span data-tooltip-part="positioner" class="z-(--z-index)">
     <span
       data-tooltip-part="content"
       data-state="closed"

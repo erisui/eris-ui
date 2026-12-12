@@ -85,9 +85,24 @@ for (const name of names) {
   const doc = read(`apps/www/src/content/docs/components/${name}.mdx`);
   if (!doc) fail("has no docs page");
   else {
+    const fm = doc.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+    if (!/^title:\s*.+/m.test(fm)) fail("docs page frontmatter is missing title (needed by /llms.txt)");
+    if (!/^description:\s*.+/m.test(fm)) fail("docs page frontmatter is missing description (needed by /llms.txt)");
     if (!doc.includes(`<Install name="${name}"`)) fail(`docs page has no <Install name="${name}" />`);
     if (doc.includes("TODO")) fail("docs page still has TODO");
     if (!doc.includes("## Parts") && !doc.includes("## Props")) fail("docs page has no Parts or Props table");
+    // Every <Demo source={ident}> must bind a ?raw import that exists on disk so Markdown endpoints can inline it.
+    const rawImports = new Map(
+      [...doc.matchAll(/^import\s+([A-Za-z_$][\w$]*)\s+from\s+"([^"]+)\?raw";/gm)].map((m) => [m[1], m[2]]),
+    );
+    for (const demoMatch of doc.matchAll(/<Demo\b[^>]*\bsource=\{([A-Za-z_$][\w$]*)\}[^>]*>/g)) {
+      const ident = demoMatch[1];
+      const rel = rawImports.get(ident);
+      if (!rel) fail(`docs page <Demo source={${ident}}> has no matching ?raw import`);
+      else if (!existsSync(join(root, "apps/www/src/content/docs/components", rel))) {
+        fail(`docs page ?raw import ${rel} does not exist`);
+      }
+    }
   }
   if (!nav.includes(`"/docs/components/${name}/"`)) fail("is not in the docs nav (apps/www/src/nav.ts)");
   const demos = `apps/www/src/demos/${name}`;
@@ -95,9 +110,31 @@ for (const name of names) {
     fail("has no demo");
   }
 
-  for (const file of onDisk)
-    if ((read(`${src}/${file}`) ?? "").includes("TODO")) fail(`${file} still has TODO`);
+  for (const file of onDisk) {
+    const content = read(`${src}/${file}`) ?? "";
+    if (content.includes("TODO")) fail(`${file} still has TODO`);
+    if (file.endsWith(".astro")) {
+      for (const tag of content.matchAll(/<[a-z][^>]*\bdata-(?:tooltip-)?part="positioner"[^>]*>/g)) {
+        if (!/(?:^|[\s"'`])z-(?:\(--z-index\)|\d+)(?=$|[\s"'`])/.test(tag[0])) {
+          fail(`${file} positioner is missing a z-index class (add class="z-(--z-index)")`);
+        }
+      }
+    }
+  }
   if (meta.includes("TODO")) fail("meta.ts still has TODO");
+}
+
+for (const requiredAgentFile of [
+  "apps/www/src/lib/markdown.ts",
+  "apps/www/src/pages/llms.txt.ts",
+  "apps/www/src/pages/llms-full.txt.ts",
+  "apps/www/src/pages/docs/[...slug].md.ts",
+  "apps/www/src/pages/docs.md.ts",
+  "apps/www/worker.mjs",
+]) {
+  if (!existsSync(join(root, requiredAgentFile))) {
+    problems.push(`agent-docs: missing ${requiredAgentFile}`);
+  }
 }
 
 if (problems.length) {
