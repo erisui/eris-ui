@@ -76,6 +76,7 @@ npx eris-ui@latest diff dialog
 | [Switch](https://erisui.dev/docs/components/switch)           | An on and off toggle that submits with forms like a checkbox.                       |
 | [Tabs](https://erisui.dev/docs/components/tabs)               | Panels of content shown one at a time, with arrow-key navigation.                   |
 | [Textarea](https://erisui.dev/docs/components/textarea)       | A multi-line text field with its label, hint and error wired up for screen readers. |
+| [Toast](https://erisui.dev/docs/components/toast)             | Brief notifications that stack in a corner, with actions and a focus shortcut.      |
 | [Tooltip](https://erisui.dev/docs/components/tooltip)         | A short hint shown when an element is hovered or focused.                           |
 
 ## Contributing

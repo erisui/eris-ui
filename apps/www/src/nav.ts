@@ -30,6 +30,7 @@ export const docsNav: { title: string; items: NavItem[] }[] = [
       { href: "/docs/components/switch", label: "Switch" },
       { href: "/docs/components/tabs", label: "Tabs" },
       { href: "/docs/components/textarea", label: "Textarea" },
+      { href: "/docs/components/toast", label: "Toast" },
       { href: "/docs/components/tooltip", label: "Tooltip" },
     ],
   },

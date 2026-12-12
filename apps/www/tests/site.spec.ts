@@ -70,6 +70,31 @@ test("demos on docs pages work, including after client-side navigation", async (
   await expect(demo.getByRole("tab", { name: "Password" })).toHaveAttribute("aria-selected", "true");
 });
 
+test("toast demos work after client-side navigation and when Basic shows the Code tab", async ({ page }) => {
+  await page.goto("/docs/components/toast");
+  await page.getByRole("link", { name: "Dialog", exact: true }).click();
+  await expect(page).toHaveURL(/\/docs\/components\/dialog/);
+  await page.getByRole("link", { name: "Toast", exact: true }).click();
+  await expect(page).toHaveURL(/\/docs\/components\/toast/);
+
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  const defaultToasts = page.locator('[data-eris-id="default"] [data-part="root"][data-state="open"]');
+  await expect(defaultToasts).toHaveCount(1);
+  await expect(defaultToasts.first()).toBeVisible();
+
+  // Switching the Basic demo to Code must not hide notifications for the rest of the page.
+  await page.locator('[data-eris-id="demo-toast-basic"]').getByRole("tab", { name: "Code" }).click();
+  await page.getByRole("button", { name: "Error", exact: true }).click();
+  await expect(defaultToasts).toHaveCount(2);
+  await expect(defaultToasts.first()).toBeVisible();
+  await expect(defaultToasts.first()).toContainText("Could not save");
+
+  await page.getByRole("button", { name: "Add expanded toast", exact: true }).click();
+  const stackedToasts = page.locator('[data-eris-id="stacked-demo"] [data-part="root"][data-state="open"]');
+  await expect(stackedToasts).toHaveCount(1);
+  await expect(stackedToasts.first()).toBeVisible();
+});
+
 test("the Code tab shows the demo source", async ({ page }) => {
   await page.goto("/docs/components/dialog");
   const demo = page.locator('[data-eris-id="demo-dialog-basic"]');

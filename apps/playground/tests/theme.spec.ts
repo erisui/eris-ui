@@ -58,6 +58,15 @@ const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> =
       await page.keyboard.press("ArrowDown");
     },
   },
+  "/toast": {
+    open: async (page) => {
+      await page.getByRole("button", { name: "Show error", exact: true }).click();
+      await page.getByRole("button", { name: "With action", exact: true }).click();
+      await expect(
+        page.locator('[data-eris-id="default"] [data-part="root"][data-state="open"]'),
+      ).toHaveCount(2);
+    },
+  },
 };
 
 const OUT = "test-results/theme";

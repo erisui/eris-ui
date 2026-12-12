@@ -1,0 +1,177 @@
+---
+title: Toast
+description: Brief notifications that stack in a corner, with actions and a focus shortcut.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Toaster from "@/components/ui/toast/Toaster.astro";
+import Basic from "../../../demos/toast/Basic.astro";
+import basicSrc from "../../../demos/toast/Basic.astro?raw";
+import Types from "../../../demos/toast/Types.astro";
+import typesSrc from "../../../demos/toast/Types.astro?raw";
+import Action from "../../../demos/toast/Action.astro";
+import actionSrc from "../../../demos/toast/Action.astro?raw";
+import Position from "../../../demos/toast/Position.astro";
+import positionSrc from "../../../demos/toast/Position.astro?raw";
+import PromiseDemo from "../../../demos/toast/Promise.astro";
+import promiseSrc from "../../../demos/toast/Promise.astro?raw";
+import Stacked from "../../../demos/toast/Stacked.astro";
+import stackedSrc from "../../../demos/toast/Stacked.astro?raw";
+
+<Toaster />
+<Toaster
+  id="stacked-demo"
+  position="top-right"
+  overlap={false}
+  hotkey={["altKey", "KeyS"]}
+  label="Expanded notifications"
+/>
+
+<Demo id="toast-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="toast" />
+
+## Usage
+
+Put `<Toaster />` once in your layout, then call `toast("Saved")` from any `<script>`. Multiple toasts tuck behind the newest one and fan out on hover or focus. Up to `visibleToasts` cards show at once, and older toasts stay in the stack to drop into view as newer ones close.
+
+### With `<ClientRouter />`
+
+Astro's `<ClientRouter />` swaps the page DOM without re-running bundled `<script>` tags. `<Toaster />` handles this itself: it cleans up on `astro:before-swap` and remounts on `astro:page-load`.
+
+Your own button listeners in a page `<script>` do not re-run on navigation. A top-level `document.getElementById(...)?.addEventListener(...)` only binds on the first visit and stops working after you navigate away and come back, because Astro replaces the button element. Wrap your listeners in `astro:page-load` so they attach on initial load and after every transition:
+
+```astro
+<Button id="save-btn">Save changes</Button>
+
+<script>
+  import { toast } from "@/components/ui/toast";
+
+  document.addEventListener("astro:page-load", () => {
+    document.getElementById("save-btn")?.addEventListener("click", () => {
+      toast.success("Changes saved");
+    });
+  });
+</script>
+```
+
+`astro:page-load` only fires when `<ClientRouter />` is on the page. If your site does not use `<ClientRouter />`, every navigation reloads the page and re-runs `<script>`, so bind listeners directly without the `astro:page-load` wrapper.
+
+## Types
+
+Call `toast.info`, `toast.success`, `toast.warning`, `toast.error` or `toast.loading`. Loading toasts stay open until you update or dismiss them.
+
+<Demo id="toast-types" source={typesSrc}>
+  <Types />
+</Demo>
+
+## Action
+
+Pass `action: { label, onClick }` to add a button. Activating it runs `onClick` and dismisses the toast.
+
+<Demo id="toast-action" source={actionSrc}>
+  <Action />
+</Demo>
+
+## Position
+
+Pass `position` to `<Toaster />` to pick which corner or edge notifications appear in: `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` or `bottom-right` (the default).
+
+```astro
+<Toaster position="bottom-right" />
+```
+
+To move it later, call `toast.setPosition("top-center")`. Open toasts move with it and stay in the same queue.
+
+<Demo id="toast-position" source={positionSrc}>
+  <Position />
+</Demo>
+
+## Promises
+
+`toast.promise` shows a loading toast while a promise runs, then updates the toast in place once it settles.
+
+<Demo id="toast-promise" source={promiseSrc}>
+  <PromiseDemo />
+</Demo>
+
+## Expanded stack
+
+Pass `overlap={false}` to keep toasts expanded without hovering or focusing. For a second toaster on the same page, give it its own `id`, `position`, `label` and `hotkey`, then target it with `toast.for(id)`.
+
+```astro
+<Toaster
+  id="stacked-demo"
+  position="top-right"
+  overlap={false}
+  hotkey={["altKey", "KeyS"]}
+  label="Expanded notifications"
+/>
+```
+
+<Demo id="toast-stacked" source={stackedSrc}>
+  <Stacked />
+</Demo>
+
+## Keyboard
+
+| Key                                              | Does                                                                                    |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| <kbd>Alt</kbd> <kbd>T</kbd>                      | Focuses the newest toast, pauses timers and expands the stack                           |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Tab</kbd> | Moves between toasts and their action and dismiss buttons                               |
+| <kbd>Enter</kbd> or <kbd>Space</kbd>             | Activates the focused action or dismiss button                                          |
+| <kbd>Esc</kbd>                                   | Dismisses the focused toast and moves focus to the next one, or back to where focus was |
+
+## Props
+
+### Toaster
+
+| Prop              | Default                  | Does                                                                                           |
+| ----------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| `position`        | `"bottom-right"`         | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center` or `bottom-right`        |
+| `overlap`         | `true`                   | Tucks older toasts behind the newest; `false` keeps them expanded                              |
+| `visibleToasts`   | `3`                      | Number of toasts shown at once; older toasts stay in the stack and drop in as newer ones close |
+| `max`             | `24`                     | Maximum open toasts kept at once; extra toasts queue until a slot opens                        |
+| `duration`        | `5000`                   | Milliseconds before auto-dismissing (`loading` and `Infinity` stay open)                       |
+| `pauseOnPageIdle` | `true`                   | Pauses auto-dismiss timers while the browser tab is hidden                                     |
+| `hotkey`          | `["altKey", "KeyT"]`     | Shortcut that moves focus to the toast region                                                  |
+| `label`           | `"Notifications"`        | Accessible name for the notifications region                                                   |
+| `closeLabel`      | `"Dismiss notification"` | Accessible name for each dismiss button                                                        |
+| `id`              | `"default"`              | Names this toaster for `toast.for(id)`                                                         |
+| `gap`             | `12`                     | Gap between stacked toasts, in pixels                                                          |
+| `offsets`         | `"1rem"`                 | Distance from the viewport edge                                                                |
+| `class`           | none                     | Classes for the region container                                                               |
+
+### `toast(title, options)`
+
+| Option        | Default  | Does                                                                |
+| ------------- | -------- | ------------------------------------------------------------------- |
+| `description` | none     | Supporting text below the title                                     |
+| `type`        | `"info"` | `"info"`, `"success"`, `"warning"`, `"error"` or `"loading"`        |
+| `duration`    | toaster  | Overrides the toaster's `duration` for this toast                   |
+| `action`      | none     | `{ label, onClick }` button inside the toast                        |
+| `closable`    | `true`   | Set `false` to hide the dismiss button (<kbd>Esc</kbd> still works) |
+| `id`          | random   | Reuse an id to update an existing toast in place                    |
+
+### Methods
+
+`toast(title, options)` (or `toast(options)`) returns the toast `id`.
+
+| Method                                                         | Does                                                                     |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `toast.info` / `.success` / `.warning` / `.error` / `.loading` | Creates a typed toast and returns its `id`                               |
+| `toast.promise(promise, opts)`                                 | Shows a loading toast, then updates it in place on resolve or reject     |
+| `toast.update(id, data)`                                       | Updates an open or queued toast in place                                 |
+| `toast.dismiss(id?)`                                           | Dismisses one toast, or all open toasts when `id` is omitted             |
+| `toast.remove(id?)`                                            | Removes one or all toasts immediately without exit delay                 |
+| `toast.pause(id?)` / `toast.resume(id?)`                       | Pauses or resumes auto-dismiss timers for one toast or all toasts        |
+| `toast.expand()` / `toast.collapse()`                          | Expands or collapses an overlapping stack                                |
+| `toast.setPosition(position)`                                  | Moves the toaster and its open toasts to another viewport corner or edge |
+| `toast.for(id)`                                                | Returns a controller scoped to `<Toaster id="..." />`                    |
+| `getToaster(id?)`                                              | Returns the underlying Zag toast store for a mounted toaster, if present |

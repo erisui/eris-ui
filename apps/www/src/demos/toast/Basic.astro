@@ -1,0 +1,17 @@
+---
+import Button from "@/components/ui/button/Button.astro";
+---
+
+<Button id="toast-basic" variant="primary">
+  Save changes
+</Button>
+
+<script>
+  import { toast } from "@/components/ui/toast";
+
+  document.addEventListener("astro:page-load", () => {
+    document.getElementById("toast-basic")?.addEventListener("click", () => {
+      toast.success("Changes saved", { description: "Your deployment is live." });
+    });
+  });
+</script>
