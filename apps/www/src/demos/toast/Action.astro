@@ -1,0 +1,23 @@
+---
+import Button from "@/components/ui/button/Button.astro";
+---
+
+<Button id="toast-action" variant="secondary">
+  Archive project
+</Button>
+
+<script>
+  import { toast } from "@/components/ui/toast";
+
+  document.addEventListener("astro:page-load", () => {
+    document.getElementById("toast-action")?.addEventListener("click", () => {
+      toast("Project archived", {
+        description: "You can restore it for the next 30 days.",
+        action: {
+          label: "Undo",
+          onClick: () => toast.success("Project restored"),
+        },
+      });
+    });
+  });
+</script>
