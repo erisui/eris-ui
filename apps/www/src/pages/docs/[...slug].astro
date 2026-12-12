@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from "astro:content";
 import Docs from "../../layouts/Docs.astro";
+import PageActions from "../../components/PageActions.astro";
 import TableCell from "../../components/TableCell.astro";
+import { markdownPathForDoc } from "../../lib/markdown";
 import Kbd from "@/components/ui/kbd/Kbd.astro";
 
 export async function getStaticPaths() {
@@ -15,6 +17,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const { title, description, seoTitle, seoDescription, status } = entry.data;
+const markdownHref = markdownPathForDoc(entry.id);
 ---
 
 <Docs title={title} seoTitle={seoTitle} description={seoDescription ?? description} headings={headings}>
@@ -28,6 +31,7 @@ const { title, description, seoTitle, seoDescription, status } = entry.data;
       )}
     </div>
     <p class="max-w-[60ch] text-base leading-relaxed text-ghost md:text-lg">{description}</p>
+    <PageActions title={title} markdownHref={markdownHref} />
   </header>
   {/* Every <kbd> in the docs renders as the Kbd component, so the docs show the real keycap. */}
   <Content components={{ td: TableCell, kbd: Kbd }} />

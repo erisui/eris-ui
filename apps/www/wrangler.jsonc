@@ -4,10 +4,13 @@
   // (plain `pnpm deploy` is a pnpm built-in).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "erisui-www",
+  "main": "./worker.mjs",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/docs", "/docs.md", "/docs/*"],
   },
   // The site is served only on erisui.dev and www.erisui.dev, attached as custom domains in the Cloudflare
   // dashboard (the CI token can't manage them). Without these two lines, every deploy turns the

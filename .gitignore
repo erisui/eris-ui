@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 .turbo/
+.wrangler/
 test-results/
 playwright-report/
 apps/www/public/r/

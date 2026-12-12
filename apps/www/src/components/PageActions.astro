@@ -1,0 +1,200 @@
+---
+import Menu from "@/components/ui/menu/Menu.astro";
+import MenuContent from "@/components/ui/menu/MenuContent.astro";
+import MenuItem from "@/components/ui/menu/MenuItem.astro";
+import MenuSeparator from "@/components/ui/menu/MenuSeparator.astro";
+import MenuTrigger from "@/components/ui/menu/MenuTrigger.astro";
+import { SITE } from "../const";
+
+interface Props {
+  title: string;
+  markdownHref: string;
+}
+
+const { title, markdownHref } = Astro.props;
+const markdownUrl = new URL(markdownHref, SITE.url).href;
+const aiPrompt = `Read ${markdownUrl} and help me use Eris UI's ${title} documentation in my Astro project.`;
+const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(aiPrompt)}`;
+const chatgptUrl = `https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiPrompt)}`;
+---
+
+<div class="not-prose mt-2 flex items-center" data-page-actions data-markdown-href={markdownHref}>
+  <div
+    class="eris-curve inline-flex items-stretch rounded-pill border border-border bg-raised shadow-[inset_0_1px_0_var(--eris-raised-highlight),0_1px_2px_var(--eris-button-shadow)]"
+  >
+    <button
+      type="button"
+      data-copy-markdown
+      class="group inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-s-pill rounded-e-none ps-3.5 pe-2.5 text-[13px] font-medium tracking-[-0.01em] text-foreground transition-[background-color,color] duration-(--eris-duration-state) ease-eris outline-none select-none hover:bg-(--eris-raised-hover) focus-visible:z-10 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:min-h-11"
+    >
+      <svg
+        class="size-3.5 shrink-0 text-muted group-data-[copied]:hidden"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+      </svg>
+      <svg
+        class="hidden size-3.5 shrink-0 text-foreground group-data-[copied]:block"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5"></path>
+      </svg>
+      <span data-copy-label>Copy Markdown</span>
+    </button>
+
+    <span aria-hidden="true" class="w-px self-stretch bg-border"></span>
+
+    <Menu id="page-ai-menu" placement="bottom-end">
+      <MenuTrigger
+        variant="ghost"
+        size="sm"
+        aria-label="More AI options"
+        class="min-h-8 border-0 px-2.5 text-muted shadow-none [border-end-end-radius:var(--eris-radius-pill)] [border-end-start-radius:0] [border-start-end-radius:var(--eris-radius-pill)] [border-start-start-radius:0] hover:bg-(--eris-raised-hover) hover:text-foreground focus-visible:z-10 pointer-coarse:min-h-11 pointer-coarse:px-3"
+      >
+        <svg
+          class="size-3.5"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </MenuTrigger>
+      <MenuContent class="min-w-44">
+        <MenuItem value="view-markdown" href={markdownHref}>
+          <svg
+            class="size-3.5 text-muted"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          View as Markdown
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem value="open-claude" href={claudeUrl}>
+          <svg
+            class="size-3.5 text-muted"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 3h6v6"></path>
+            <path d="M10 14 21 3"></path>
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          </svg>
+          Open in Claude
+        </MenuItem>
+        <MenuItem value="open-chatgpt" href={chatgptUrl}>
+          <svg
+            class="size-3.5 text-muted"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15 3h6v6"></path>
+            <path d="M10 14 21 3"></path>
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          </svg>
+          Open in ChatGPT
+        </MenuItem>
+      </MenuContent>
+    </Menu>
+  </div>
+
+  <p data-page-actions-status role="status" class="sr-only"></p>
+</div>
+
+<script>
+  const markdownCache = new Map<string, string>();
+
+  async function fetchMarkdown(href: string): Promise<string> {
+    const cached = markdownCache.get(href);
+    if (cached !== undefined) return cached;
+    const res = await fetch(href, { headers: { Accept: "text/markdown" } });
+    if (!res.ok) throw new Error(`Failed to fetch ${href}: ${res.status}`);
+    const text = await res.text();
+    markdownCache.set(href, text);
+    return text;
+  }
+
+  function wirePageActions() {
+    document.querySelectorAll<HTMLElement>("[data-page-actions]").forEach((root) => {
+      if (root.dataset.wired) return;
+      root.dataset.wired = "";
+
+      const href = root.dataset.markdownHref;
+      const copyBtn = root.querySelector<HTMLButtonElement>("[data-copy-markdown]");
+      const copyLabel = root.querySelector<HTMLElement>("[data-copy-label]");
+      const status = root.querySelector<HTMLElement>("[data-page-actions-status]");
+      if (!href || !copyBtn) return;
+
+      // Open external AI links in a new tab while keeping real <a> semantics inside Zag Menu.
+      root
+        .querySelectorAll<HTMLAnchorElement>('a[data-value="open-claude"], a[data-value="open-chatgpt"]')
+        .forEach((link) => {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        });
+
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const setCopied = (copied: boolean, message = "") => {
+        copyBtn.toggleAttribute("data-copied", copied);
+        if (copyLabel) copyLabel.textContent = copied ? "Copied" : "Copy Markdown";
+        if (status) status.textContent = message;
+      };
+
+      copyBtn.addEventListener("click", async () => {
+        clearTimeout(timer);
+        try {
+          const text = await fetchMarkdown(href);
+          await navigator.clipboard.writeText(text);
+          setCopied(true, "Copied Markdown to clipboard");
+          timer = setTimeout(() => setCopied(false), 1500);
+        } catch {
+          setCopied(false, "Could not copy Markdown. Use View as Markdown instead.");
+        }
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", wirePageActions);
+  wirePageActions();
+</script>

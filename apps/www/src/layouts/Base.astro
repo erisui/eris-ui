@@ -8,16 +8,20 @@ interface Props {
   title?: string;
   description?: string;
   jsonLd?: JsonLdDocument;
+  markdownHref?: string;
 }
 
 const {
   title,
   description = SITE.description,
   jsonLd,
+  markdownHref,
 } = Astro.props;
 const fullTitle = title ? `${title} - ${SITE.name}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(SITE.ogImage.path, Astro.site);
+const markdownUrl = markdownHref ? new URL(markdownHref, Astro.site) : undefined;
+const llmsUrl = new URL("/llms.txt", Astro.site);
 ---
 
 <!doctype html>
@@ -33,6 +37,8 @@ const ogImage = new URL(SITE.ogImage.path, Astro.site);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} title={`${title ?? SITE.name} (Markdown)`} />}
+    <link rel="alternate" type="text/plain" href={llmsUrl} title={`${SITE.name} llms.txt`} />
     <meta name="theme-color" content={SITE.themeColor.dark} />
     <!-- Sets the theme before first paint, and again after each client-side navigation (which resets <html>).
          Dark unless the visitor chose light with the header toggle. -->
