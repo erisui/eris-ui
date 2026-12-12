@@ -1,0 +1,85 @@
+---
+import { cn } from "@/lib/eris/utils";
+
+interface Props {
+  /** Shown while the input is empty. */
+  placeholder?: string;
+  /** Show a button to clear the chosen option. */
+  clearable?: boolean;
+  /** Accessible name for a combobox with no ComboboxLabel. */
+  "aria-label"?: string;
+  class?: string;
+}
+
+const { placeholder, clearable = false, "aria-label": ariaLabel, class: className } = Astro.props;
+---
+
+<div
+  data-part="control"
+  data-state="closed"
+  class={cn(
+    "[anchor-name:--eris-combobox]",
+    "eris-curve flex h-11 w-full items-center gap-1 rounded-field border border-border bg-field pr-1.5 pl-3.5 text-[15px] text-foreground",
+    "transition-[color,background-color,border-color] duration-(--eris-duration-state) ease-eris hover:border-border-strong data-[state=open]:border-border-strong",
+    "outline-none has-focus-visible:outline-solid has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+    "data-invalid:border-danger data-disabled:cursor-default data-disabled:opacity-40 data-disabled:hover:border-border",
+    className,
+  )}
+>
+  <input
+    type="text"
+    role="combobox"
+    data-part="input"
+    autocomplete="off"
+    aria-expanded="false"
+    aria-autocomplete="list"
+    aria-label={ariaLabel}
+    placeholder={placeholder}
+    class="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-foreground outline-none placeholder:text-muted group-[[data-default-value]:not([data-ready])]/combobox:placeholder:text-transparent disabled:cursor-default"
+  />
+  {clearable && (
+    <button
+      type="button"
+      data-part="clear-trigger"
+      tabindex="-1"
+      hidden
+      aria-label="Clear value"
+      class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-muted transition-[color,background-color] duration-(--eris-duration-state) ease-eris hover:bg-(--eris-highlight) hover:text-foreground disabled:cursor-default disabled:hover:bg-transparent"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="size-3.5"
+      >
+        <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"></path>
+      </svg>
+    </button>
+  )}
+  <button
+    type="button"
+    data-part="trigger"
+    tabindex="-1"
+    aria-label="Toggle suggestions"
+    aria-expanded="false"
+    data-state="closed"
+    class="group/trigger flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-muted transition-[color,background-color] duration-(--eris-duration-state) ease-eris hover:bg-(--eris-highlight) hover:text-foreground disabled:cursor-default disabled:hover:bg-transparent data-readonly:cursor-default data-readonly:hover:bg-transparent data-readonly:hover:text-muted"
+  >
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="size-4 shrink-0 transition-transform duration-(--eris-duration-open) ease-eris motion-reduce:transition-none group-data-[state=open]/trigger:rotate-180"
+    >
+      <path d="m4 6 4 4 4-4"></path>
+    </svg>
+  </button>
+</div>

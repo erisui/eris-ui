@@ -1,0 +1,30 @@
+---
+import Combobox from "@/components/ui/combobox/Combobox.astro";
+import ComboboxInput from "@/components/ui/combobox/ComboboxInput.astro";
+import ComboboxContent from "@/components/ui/combobox/ComboboxContent.astro";
+import ComboboxItem from "@/components/ui/combobox/ComboboxItem.astro";
+---
+
+<div class="flex w-64 flex-col gap-3">
+  <Combobox id="demo-combobox-sort" value="name">
+    <ComboboxInput aria-label="Sort by" placeholder="Sort by" />
+    <ComboboxContent>
+      <ComboboxItem value="name">Name</ComboboxItem>
+      <ComboboxItem value="date">Date modified</ComboboxItem>
+      <ComboboxItem value="size">Size</ComboboxItem>
+    </ComboboxContent>
+  </Combobox>
+  <p class="text-sm text-muted">
+    Sorting by: <output id="demo-combobox-sort-output">name</output>
+  </p>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const input = document.querySelector('[data-eris-id="demo-combobox-sort"] input[type="hidden"]');
+    const output = document.querySelector("#demo-combobox-sort-output");
+    input?.addEventListener("change", (event) => {
+      if (output) output.textContent = (event.target as HTMLInputElement).value;
+    });
+  });
+</script>

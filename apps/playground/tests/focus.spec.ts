@@ -65,6 +65,9 @@ test.describe("Focus ring", () => {
     await expectRingAtOnce(page, page.locator('[data-eris-id="faq"]').getByRole("button").first());
     await page.goto("/select");
     await expectRingAtOnce(page, page.locator('[data-eris-id="framework"]').getByRole("combobox"));
+    await page.goto("/combobox");
+    const combobox = page.locator('[data-eris-id="framework"]');
+    await expectRingAtOnce(page, combobox.getByRole("combobox"), combobox.locator('[data-part="control"]'));
     for (const name of ["checkbox", "switch"]) {
       await page.goto(`/${name}`);
       const root = page.locator('[data-eris-id="basic"]');

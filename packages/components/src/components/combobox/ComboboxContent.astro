@@ -1,0 +1,43 @@
+---
+import { cn } from "@/lib/eris/utils";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<!-- Keep Zag's stacking order on the positioner when a Combobox update clears its inline z-index. -->
+<!-- data-pinned is set by the script where CSS anchor positioning works. It overrides Zag's inline position. -->
+<div
+  data-part="positioner"
+  class={cn(
+    "z-(--z-index) [position-anchor:--eris-combobox] [position-visibility:always]",
+    "data-pinned:top-[anchor(top)]! data-pinned:left-[anchor(left)]! data-pinned:[transform:translate3d(var(--pin-x),var(--pin-y),0)]!",
+  )}
+>
+  <div
+    data-part="content"
+    data-state="closed"
+    hidden
+    role="listbox"
+    class={cn(
+      "eris-curve z-50 flex max-h-[min(var(--available-height),20rem)] min-w-(--reference-width) origin-(--transform-origin) flex-col overflow-y-auto rounded-menu border border-border bg-surface p-1.5 text-foreground",
+      "shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)] outline-none",
+      "data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
+      className,
+    )}
+  >
+    <slot />
+    <div
+      data-part="empty-fallback"
+      role="option"
+      aria-disabled="true"
+      hidden
+      class="px-2.5 py-6 text-center text-sm text-muted"
+    >
+      No results found.
+    </div>
+  </div>
+</div>

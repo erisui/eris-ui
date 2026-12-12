@@ -1,0 +1,98 @@
+---
+title: Combobox
+description: An editable select that filters options as you type and submits the chosen value with forms.
+seoTitle: Astro Combobox
+seoDescription: Accessible combobox component for Astro. Editable autocomplete powered by Zag with live filtering, keyboard navigation, empty state and hidden input form submission.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/combobox/Basic.astro";
+import basicSrc from "../../../demos/combobox/Basic.astro?raw";
+import Groups from "../../../demos/combobox/Groups.astro";
+import groupsSrc from "../../../demos/combobox/Groups.astro?raw";
+import Form from "../../../demos/combobox/Form.astro";
+import formSrc from "../../../demos/combobox/Form.astro?raw";
+import Change from "../../../demos/combobox/Change.astro";
+import changeSrc from "../../../demos/combobox/Change.astro?raw";
+import States from "../../../demos/combobox/States.astro";
+import statesSrc from "../../../demos/combobox/States.astro?raw";
+
+<Demo id="combobox-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="combobox" />
+
+## Starting value, groups and clear button
+
+Set `value` on `Combobox` to the `value` of the item chosen on load. Without it, the input stays empty and shows its `placeholder`.
+
+`ComboboxGroup` takes a `label`, shown above its options and read out as the group's name. Groups whose options are all filtered out hide automatically. Add `clearable` to `ComboboxInput` to show a clear button when an option is chosen.
+
+<Demo id="combobox-groups" source={groupsSrc}>
+  <Groups />
+</Demo>
+
+## Empty results
+
+Add `ComboboxEmpty` inside `ComboboxContent` to customize the message shown when no options match the filter. Without `ComboboxEmpty`, the list shows `No results found.` when nothing matches.
+
+## In a form
+
+Give `Combobox` a `name`. A hidden input holds the chosen option's `value`, not its display label, so the form submits the item value. Setting `required` blocks submission until an option is chosen, and a form reset restores the starting value and text.
+
+<Demo id="combobox-form" source={formSrc}>
+  <Form />
+</Demo>
+
+## Reacting to a change
+
+The hidden `<input type="hidden">` fires a `change` event whenever the chosen option changes or clears, so you can listen to it directly.
+
+<Demo id="combobox-change" source={changeSrc}>
+  <Change />
+</Demo>
+
+## Naming the combobox
+
+`ComboboxLabel` names the combobox, and clicking it focuses the input. With no visible label, give `ComboboxInput` an `aria-label`, as in the demo above.
+
+## States
+
+<Demo id="combobox-states" source={statesSrc}>
+  <States />
+</Demo>
+
+`readOnly` keeps the input focusable and submits its value, while blocking edits and keeping the list closed. A `disabled` `ComboboxItem` is skipped by the arrow keys.
+
+`description` on `Combobox` adds a hint under the input and `error` adds an error, which also marks it invalid. Both are linked to the input with `aria-describedby` once the script mounts.
+
+## Placement
+
+`placement` and `gutter` work as on [Popover](/docs/components/popover/#placement). The default is `bottom-start`, 6 pixels from the input. The list is at least as wide as the input and scrolls when it is long.
+
+## Keyboard
+
+| Key                              | Does                                                  |
+| -------------------------------- | ----------------------------------------------------- |
+| Typing                           | Opens the list and filters matching options           |
+| <kbd>↓</kbd> / <kbd>↑</kbd>      | Opens the list, then moves through matching options   |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Moves to the first or last matching option while open |
+| <kbd>Enter</kbd>                 | Chooses the highlighted option and closes the list    |
+| <kbd>Esc</kbd>                   | Closes the list and restores the chosen option's text |
+
+## Parts
+
+| Component         | Renders                                                                                                                                                                                   |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Combobox`        | The root. Props: `id`, `name`, `value`, `disabled`, `required`, `readOnly`, `invalid`, `description`, `error`, `form`, `placement`, `gutter`, `loopFocus`, `openOnClick`, `inputBehavior` |
+| `ComboboxLabel`   | The visible label                                                                                                                                                                         |
+| `ComboboxInput`   | The editable text field and toggle button. Props: `placeholder`, `clearable`, `aria-label`                                                                                                |
+| `ComboboxContent` | The floating list                                                                                                                                                                         |
+| `ComboboxItem`    | One option. Props: `value`, `disabled`                                                                                                                                                    |
+| `ComboboxGroup`   | A labelled set of options. Prop: `label`                                                                                                                                                  |
+| `ComboboxEmpty`   | The message shown when filtering leaves no matching options                                                                                                                               |

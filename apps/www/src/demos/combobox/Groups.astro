@@ -1,0 +1,25 @@
+---
+import Combobox from "@/components/ui/combobox/Combobox.astro";
+import ComboboxLabel from "@/components/ui/combobox/ComboboxLabel.astro";
+import ComboboxInput from "@/components/ui/combobox/ComboboxInput.astro";
+import ComboboxContent from "@/components/ui/combobox/ComboboxContent.astro";
+import ComboboxItem from "@/components/ui/combobox/ComboboxItem.astro";
+import ComboboxGroup from "@/components/ui/combobox/ComboboxGroup.astro";
+import ComboboxEmpty from "@/components/ui/combobox/ComboboxEmpty.astro";
+---
+
+<Combobox value="carrot" class="w-64">
+  <ComboboxLabel>Food</ComboboxLabel>
+  <ComboboxInput clearable placeholder="Search food" />
+  <ComboboxContent>
+    <ComboboxEmpty>No food found.</ComboboxEmpty>
+    <ComboboxGroup label="Fruit">
+      <ComboboxItem value="apple">Apple</ComboboxItem>
+      <ComboboxItem value="banana">Banana</ComboboxItem>
+    </ComboboxGroup>
+    <ComboboxGroup label="Vegetables">
+      <ComboboxItem value="carrot">Carrot</ComboboxItem>
+      <ComboboxItem value="leek">Leek</ComboboxItem>
+    </ComboboxGroup>
+  </ComboboxContent>
+</Combobox>

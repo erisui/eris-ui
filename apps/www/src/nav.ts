@@ -18,6 +18,7 @@ export const docsNav: { title: string; items: NavItem[] }[] = [
       { href: "/docs/components/accordion/", label: "Accordion" },
       { href: "/docs/components/button/", label: "Button" },
       { href: "/docs/components/checkbox/", label: "Checkbox" },
+      { href: "/docs/components/combobox/", label: "Combobox" },
       { href: "/docs/components/dialog/", label: "Dialog" },
       { href: "/docs/components/heatmap/", label: "Heatmap" },
       { href: "/docs/components/input/", label: "Input" },

@@ -99,6 +99,16 @@
   }
 }
 
+/* Keep demo lists below the sticky header and its search dialog, but above the install tabs. */
+[data-scope="combobox"][data-part="content"] {
+  z-index: 30;
+}
+
+/* Zag measures to the viewport edge. Reserve the sticky header when opening upward. */
+[data-scope="combobox"][data-part="content"][data-placement^="top"] {
+  max-height: min(calc(var(--available-height) - var(--site-sticky-top)), 20rem);
+}
+
 /* Docs prose. Kept small on purpose: headings, paragraphs, lists, tables, code. */
 .prose {
   font-size: 15px;

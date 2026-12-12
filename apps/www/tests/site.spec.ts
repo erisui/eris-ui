@@ -137,6 +137,41 @@ test("the Select demo stays clickable over the install tabs after hovering an op
   await expect(trigger).toHaveText("SvelteKit");
 });
 
+test("the Combobox demo filters, shows empty results, selects over the install tabs and shows Code", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 950 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/components/combobox/");
+
+  const box = page.getByRole("combobox", { name: "Framework" });
+  await box.fill("zzzz");
+  await expect(page.getByText("No framework found.", { exact: true })).toBeVisible();
+  await box.fill("");
+  const list = page.getByRole("listbox", { name: "Framework" });
+  await list.getByRole("option", { name: "Astro", exact: true }).hover();
+
+  const option = await list.getByRole("option", { name: "SvelteKit" }).boundingBox();
+  const tab = await page.getByRole("tab", { name: "yarn" }).boundingBox();
+  if (!option || !tab) throw new Error("Expected the SvelteKit option and yarn tab to be visible");
+
+  const left = Math.max(option.x, tab.x);
+  const right = Math.min(option.x + option.width, tab.x + tab.width);
+  const top = Math.max(option.y, tab.y);
+  const bottom = Math.min(option.y + option.height, tab.y + tab.height);
+  expect(right).toBeGreaterThan(left);
+  expect(bottom).toBeGreaterThan(top);
+
+  await page.mouse.click((left + right) / 2, (top + bottom) / 2);
+  await expect(box).toHaveValue("SvelteKit");
+
+  const demo = page.locator('[data-eris-id="demo-combobox-basic"]');
+  await demo.getByRole("tab", { name: "Code" }).click();
+  await expect(demo.locator("pre")).toContainText(
+    'import Combobox from "@/components/ui/combobox/Combobox.astro";',
+  );
+});
+
 test("install commands come from the registry", async ({ page }) => {
   await page.goto("/docs/components/tabs/");
   await expect(page.locator('[data-eris-id="install-tabs"]').locator("pre").first()).toContainText(
@@ -314,7 +349,9 @@ function stripCode(md: string): string {
   return md.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]+`/g, "");
 }
 
-test("serves /llms.txt, /llms-full.txt and clean per-page Markdown for every docs page", async ({ request }) => {
+test("serves /llms.txt, /llms-full.txt and clean per-page Markdown for every docs page", async ({
+  request,
+}) => {
   const llmsRes = await request.get("/llms.txt");
   expect(llmsRes.status()).toBe(200);
   expect(llmsRes.headers()["content-type"]).toContain("text/plain");
@@ -444,7 +481,10 @@ test("edge worker negotiates Accept: text/markdown and emits discovery Link head
   const assets = new Map<string, { body: string; type: string }>([
     ["/", { body: "<html><body>Home</body></html>", type: "text/html; charset=utf-8" }],
     ["/llms.txt", { body: "# Eris UI\n", type: "text/plain; charset=utf-8" }],
-    ["/docs/components/dialog/", { body: "<html><body>Dialog</body></html>", type: "text/html; charset=utf-8" }],
+    [
+      "/docs/components/dialog/",
+      { body: "<html><body>Dialog</body></html>", type: "text/html; charset=utf-8" },
+    ],
     ["/docs/components/dialog.md", { body: "# Dialog\n\n> Modal\n", type: "text/markdown; charset=utf-8" }],
   ]);
 
@@ -496,7 +536,9 @@ test("edge worker negotiates Accept: text/markdown and emits discovery Link head
   expect(htmlRes.status).toBe(200);
   expect(htmlRes.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
   expect(htmlRes.headers.get("Vary")).toBe("Accept");
-  expect(htmlRes.headers.get("Link")).toContain('</docs/components/dialog.md>; rel="alternate"; type="text/markdown"');
+  expect(htmlRes.headers.get("Link")).toContain(
+    '</docs/components/dialog.md>; rel="alternate"; type="text/markdown"',
+  );
 
   // Direct .md request returns a single clean Content-Type and canonical Link header.
   const directMdRes: Response = await edgeWorker.fetch(

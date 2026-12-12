@@ -1,0 +1,205 @@
+---
+import Base from "../layouts/Base.astro";
+import Combobox from "@eris/components/combobox/Combobox.astro";
+import ComboboxLabel from "@eris/components/combobox/ComboboxLabel.astro";
+import ComboboxInput from "@eris/components/combobox/ComboboxInput.astro";
+import ComboboxContent from "@eris/components/combobox/ComboboxContent.astro";
+import ComboboxItem from "@eris/components/combobox/ComboboxItem.astro";
+import ComboboxGroup from "@eris/components/combobox/ComboboxGroup.astro";
+import ComboboxEmpty from "@eris/components/combobox/ComboboxEmpty.astro";
+import Button from "@eris/components/button/Button.astro";
+import Dialog from "@eris/components/dialog/Dialog.astro";
+import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
+import DialogContent from "@eris/components/dialog/DialogContent.astro";
+import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
+import DialogClose from "@eris/components/dialog/DialogClose.astro";
+
+const countries = [
+  "Austria",
+  "Belgium",
+  "Canada",
+  "Denmark",
+  "Estonia",
+  "Finland",
+  "Germany",
+  "Hungary",
+  "Iceland",
+  "Japan",
+  "Kenya",
+  "Latvia",
+  "Mexico",
+  "Norway",
+];
+---
+
+<Base title="Combobox">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Combobox</h1>
+    <p class="text-muted">Type to filter options, arrow keys move, Enter chooses, Escape closes.</p>
+  </section>
+
+  <section class="flex max-w-xs flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Basic</h2>
+    <Combobox id="framework">
+      <ComboboxLabel>Framework</ComboboxLabel>
+      <ComboboxInput placeholder="Search frameworks" />
+      <ComboboxContent>
+        <ComboboxEmpty>No framework found.</ComboboxEmpty>
+        <ComboboxItem value="astro">Astro</ComboboxItem>
+        <ComboboxItem value="next">Next.js</ComboboxItem>
+        <ComboboxItem value="nuxt" disabled>
+          Nuxt
+        </ComboboxItem>
+        <ComboboxItem value="remix">Remix</ComboboxItem>
+        <ComboboxItem value="sveltekit">SvelteKit</ComboboxItem>
+      </ComboboxContent>
+    </Combobox>
+    <output id="changed" class="text-sm text-muted"></output>
+  </section>
+
+  <section class="flex max-w-xs flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+      Starting value, groups and clearable
+    </h2>
+    <Combobox id="food" value="carrot" loopFocus>
+      <ComboboxLabel>Food</ComboboxLabel>
+      <ComboboxInput clearable placeholder="Search food" />
+      <ComboboxContent>
+        <ComboboxEmpty>No food found.</ComboboxEmpty>
+        <ComboboxGroup label="Fruit">
+          <ComboboxItem value="apple">Apple</ComboboxItem>
+          <ComboboxItem value="banana">Banana</ComboboxItem>
+        </ComboboxGroup>
+        <ComboboxGroup label="Vegetables">
+          <ComboboxItem value="carrot">Carrot</ComboboxItem>
+          <ComboboxItem value="leek">Leek</ComboboxItem>
+        </ComboboxGroup>
+      </ComboboxContent>
+    </Combobox>
+  </section>
+
+  <section class="flex max-w-xs flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">States</h2>
+    <Combobox id="disabled" disabled value="a">
+      <ComboboxLabel>Disabled</ComboboxLabel>
+      <ComboboxInput clearable />
+      <ComboboxContent>
+        <ComboboxItem value="a">Option A</ComboboxItem>
+      </ComboboxContent>
+    </Combobox>
+    <Combobox id="read-only" readOnly value="a">
+      <ComboboxLabel>Read only</ComboboxLabel>
+      <ComboboxInput clearable />
+      <ComboboxContent>
+        <ComboboxItem value="a">Option A</ComboboxItem>
+        <ComboboxItem value="b">Option B</ComboboxItem>
+      </ComboboxContent>
+    </Combobox>
+    <Combobox id="invalid" invalid>
+      <ComboboxLabel>Invalid</ComboboxLabel>
+      <ComboboxInput placeholder="Search options" />
+      <ComboboxContent>
+        <ComboboxItem value="a">Option A</ComboboxItem>
+      </ComboboxContent>
+    </Combobox>
+    <Combobox id="no-label">
+      <ComboboxInput aria-label="Sort order" placeholder="Sort" />
+      <ComboboxContent>
+        <ComboboxItem value="asc">Ascending</ComboboxItem>
+        <ComboboxItem value="desc">Descending</ComboboxItem>
+      </ComboboxContent>
+    </Combobox>
+  </section>
+
+  <section class="flex max-w-xs flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Long list</h2>
+    <Combobox id="country">
+      <ComboboxLabel>Country</ComboboxLabel>
+      <ComboboxInput placeholder="Search countries" />
+      <ComboboxContent>
+        {countries.map((name) => (
+          <ComboboxItem value={name.toLowerCase()}>{name}</ComboboxItem>
+        ))}
+      </ComboboxContent>
+    </Combobox>
+  </section>
+
+  <section class="flex max-w-xs flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">In a form</h2>
+    <form id="plan-form" class="flex flex-col items-start gap-4">
+      <Combobox id="plan" name="plan" value="pro" required class="w-full">
+        <ComboboxLabel>Plan</ComboboxLabel>
+        <ComboboxInput placeholder="Search plans" />
+        <ComboboxContent>
+          <ComboboxItem value="free">Free</ComboboxItem>
+          <ComboboxItem value="pro">Pro</ComboboxItem>
+          <ComboboxItem value="team">Team</ComboboxItem>
+        </ComboboxContent>
+      </Combobox>
+      <Combobox id="region" name="region" required class="w-full">
+        <ComboboxLabel>Region</ComboboxLabel>
+        <ComboboxInput placeholder="Search regions" />
+        <ComboboxContent>
+          <ComboboxItem value="eu">Europe</ComboboxItem>
+          <ComboboxItem value="us">United States</ComboboxItem>
+        </ComboboxContent>
+      </Combobox>
+      <div class="flex gap-3">
+        <Button type="submit">Save</Button>
+        <Button type="reset" variant="secondary">
+          Reset
+        </Button>
+      </div>
+      <output id="submitted" class="text-sm text-muted"></output>
+    </form>
+  </section>
+
+  <section class="flex flex-col items-start gap-4 pb-64">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Inside a dialog</h2>
+    <Dialog id="host">
+      <DialogTrigger>Open dialog</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Invite</DialogTitle>
+        <Combobox id="role" description="Editors can change settings.">
+          <ComboboxLabel>Role</ComboboxLabel>
+          <ComboboxInput placeholder="Search roles" />
+          <ComboboxContent>
+            <ComboboxItem value="viewer">Viewer</ComboboxItem>
+            <ComboboxItem value="editor">Editor</ComboboxItem>
+          </ComboboxContent>
+        </Combobox>
+        <DialogClose>Close dialog</DialogClose>
+      </DialogContent>
+    </Dialog>
+  </section>
+
+  <section class="flex max-w-xs flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Hints and errors</h2>
+    <Combobox id="with-error" description="Used for invoices." error="Choose a billing country.">
+      <ComboboxLabel>Billing country</ComboboxLabel>
+      <ComboboxInput placeholder="Choose" />
+      <ComboboxContent>
+        <ComboboxItem value="lk">Sri Lanka</ComboboxItem>
+        <ComboboxItem value="nz">New Zealand</ComboboxItem>
+      </ComboboxContent>
+    </Combobox>
+  </section>
+</Base>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const changed = document.querySelector("#changed");
+    document
+      .querySelector('[data-eris-id="framework"] input[type="hidden"]')
+      ?.addEventListener("change", (event) => {
+        if (changed) changed.textContent = (event.target as HTMLInputElement).value;
+      });
+
+    const form = document.querySelector<HTMLFormElement>("#plan-form");
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+      form.querySelector("output")!.textContent = data.toString() || "(nothing)";
+    });
+  });
+</script>

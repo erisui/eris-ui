@@ -58,6 +58,17 @@ const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> =
       await page.keyboard.press("ArrowDown");
     },
   },
+  "/combobox": {
+    open: async (page) => {
+      await page.getByRole("combobox", { name: "Framework", exact: true }).click();
+      await page.keyboard.press("ArrowDown");
+    },
+    empty: async (page) => {
+      const box = page.getByRole("combobox", { name: "Framework", exact: true });
+      await box.fill("zzzz");
+      await expect(page.getByText("No framework found.")).toBeVisible();
+    },
+  },
   "/toast": {
     open: async (page) => {
       await page.getByRole("button", { name: "Show error", exact: true }).click();
