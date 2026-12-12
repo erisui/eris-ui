@@ -1,0 +1,52 @@
+---
+import Combobox from "@/components/ui/combobox/Combobox.astro";
+import ComboboxLabel from "@/components/ui/combobox/ComboboxLabel.astro";
+import ComboboxInput from "@/components/ui/combobox/ComboboxInput.astro";
+import ComboboxContent from "@/components/ui/combobox/ComboboxContent.astro";
+import ComboboxItem from "@/components/ui/combobox/ComboboxItem.astro";
+import Button from "@/components/ui/button/Button.astro";
+---
+
+<form id="demo-combobox-form" class="flex w-64 flex-col items-start gap-4">
+  <Combobox name="plan" value="pro" class="w-full">
+    <ComboboxLabel>Plan</ComboboxLabel>
+    <ComboboxInput placeholder="Search plans" />
+    <ComboboxContent>
+      <ComboboxItem value="free">Free</ComboboxItem>
+      <ComboboxItem value="pro">Pro</ComboboxItem>
+      <ComboboxItem value="team">Team</ComboboxItem>
+    </ComboboxContent>
+  </Combobox>
+  <Combobox name="region" required class="w-full">
+    <ComboboxLabel>Region</ComboboxLabel>
+    <ComboboxInput placeholder="Search regions" />
+    <ComboboxContent>
+      <ComboboxItem value="eu">Europe</ComboboxItem>
+      <ComboboxItem value="us">United States</ComboboxItem>
+    </ComboboxContent>
+  </Combobox>
+  <div class="flex gap-3">
+    <Button type="submit" size="sm">
+      Save
+    </Button>
+    <Button type="reset" size="sm" variant="secondary">
+      Reset
+    </Button>
+  </div>
+  <output class="text-sm text-muted"></output>
+</form>
+
+<script>
+  // Shows what the form would send, instead of reloading the page.
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>("#demo-combobox-form");
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+      form.querySelector("output")!.textContent = `Sent: ${data.toString() || "(nothing)"}`;
+    });
+    form?.addEventListener("reset", () => {
+      form.querySelector("output")!.textContent = "";
+    });
+  });
+</script>

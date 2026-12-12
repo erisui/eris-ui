@@ -1,0 +1,100 @@
+---
+import { fieldMessages } from "@/lib/eris/field";
+import { cn, uid } from "@/lib/eris/utils";
+import type { Placement } from "@/lib/eris/positioning";
+
+interface Props {
+  id?: string;
+  /** Field name sent with the form. */
+  name?: string;
+  /** Value of the ComboboxItem chosen when the page loads. */
+  value?: string;
+  disabled?: boolean;
+  required?: boolean;
+  /** Focusable and sent with the form, but cannot be changed. */
+  readOnly?: boolean;
+  invalid?: boolean;
+  /** Id of a form elsewhere on the page that this combobox belongs to. */
+  form?: string;
+  /** Side of the input the list opens on. It flips when there is no room. */
+  placement?: Placement;
+  /** Gap between the input and the list, in pixels. */
+  gutter?: number;
+  /** Arrow keys wrap from the last option to the first. */
+  loopFocus?: boolean;
+  /** Open the list when clicking the input. */
+  openOnClick?: boolean;
+  /** Auto-completion mode while typing: "autohighlight", "autocomplete" or "none". */
+  inputBehavior?: "autohighlight" | "autocomplete" | "none";
+  /** Hint shown under the combobox, read out after its name. */
+  description?: string;
+  /** Error shown under the combobox. Setting it marks the combobox invalid. */
+  error?: string;
+  class?: string;
+}
+
+const {
+  id = uid("combobox"),
+  name,
+  value,
+  disabled = false,
+  required = false,
+  readOnly = false,
+  invalid = false,
+  form,
+  placement = "bottom-start",
+  gutter = 6,
+  loopFocus = false,
+  openOnClick = true,
+  inputBehavior = "autohighlight",
+  description,
+  error,
+  class: className,
+} = Astro.props;
+const { isInvalid, descriptionId, errorId } = fieldMessages(id, { description, error, invalid });
+---
+
+<div
+  data-eris="combobox"
+  data-eris-id={id}
+  data-default-value={value}
+  data-placement={placement}
+  data-gutter={gutter}
+  data-disabled={disabled ? "" : undefined}
+  data-required={required ? "" : undefined}
+  data-read-only={String(readOnly)}
+  data-invalid-field={String(isInvalid)}
+  data-loop-focus={String(loopFocus)}
+  data-open-on-click={String(openOnClick)}
+  data-input-behavior={inputBehavior}
+  data-form={form}
+  class={cn("group/combobox flex flex-col gap-2 [anchor-scope:--combobox-control]", className)}
+>
+  {/* The form control. The script keeps its value in step with the chosen ComboboxItem. */}
+  <input
+    type="hidden"
+    data-part="hidden-input"
+    name={name}
+    form={form}
+    disabled={disabled}
+    value={value ?? ""}
+  />
+  <slot />
+  {/* The script points the input at these, since ComboboxInput is rendered on its own. */}
+  {description && (
+    <p id={descriptionId} data-part="description" class="text-sm text-muted">
+      {description}
+    </p>
+  )}
+  {error && (
+    <p id={errorId} data-part="error" class="text-sm text-danger">
+      {error}
+    </p>
+  )}
+</div>
+
+<script>
+  import { mountAll } from "@/lib/eris/mount";
+  import { createCombobox } from "./combobox";
+  mountAll("combobox", createCombobox);
+</script>

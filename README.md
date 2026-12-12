@@ -64,6 +64,7 @@ npx eris-ui@latest diff dialog
 | [Accordion](https://erisui.dev/docs/components/accordion/)     | Stacked sections that expand and collapse, one or several at a time.                |
 | [Button](https://erisui.dev/docs/components/button/)           | A pill button with five variants and four sizes.                                    |
 | [Checkbox](https://erisui.dev/docs/components/checkbox/)       | A box that is checked, unchecked or mixed, and submits with forms.                  |
+| [Combobox](https://erisui.dev/docs/components/combobox/)       | An editable select that filters options as you type and submits the chosen value.   |
 | [Dialog](https://erisui.dev/docs/components/dialog/)           | A modal window that traps focus until it closes.                                    |
 | [Heatmap](https://erisui.dev/docs/components/heatmap/)         | A grid of small squares, each shaded by its value, such as activity per day.        |
 | [Input](https://erisui.dev/docs/components/input/)             | A text field with its label, hint and error wired up for screen readers.            |

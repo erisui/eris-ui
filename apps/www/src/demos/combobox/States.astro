@@ -1,0 +1,25 @@
+---
+import Combobox from "@/components/ui/combobox/Combobox.astro";
+import ComboboxLabel from "@/components/ui/combobox/ComboboxLabel.astro";
+import ComboboxInput from "@/components/ui/combobox/ComboboxInput.astro";
+import ComboboxContent from "@/components/ui/combobox/ComboboxContent.astro";
+import ComboboxItem from "@/components/ui/combobox/ComboboxItem.astro";
+---
+
+<div class="flex w-64 flex-col gap-4">
+  <Combobox disabled value="a">
+    <ComboboxLabel>Disabled</ComboboxLabel>
+    <ComboboxInput />
+    <ComboboxContent>
+      <ComboboxItem value="a">Option A</ComboboxItem>
+    </ComboboxContent>
+  </Combobox>
+  <Combobox description="Used for invoices." error="Choose a billing country.">
+    <ComboboxLabel>Billing country</ComboboxLabel>
+    <ComboboxInput placeholder="Search countries" />
+    <ComboboxContent>
+      <ComboboxItem value="lk">Sri Lanka</ComboboxItem>
+      <ComboboxItem value="nz">New Zealand</ComboboxItem>
+    </ComboboxContent>
+  </Combobox>
+</div>

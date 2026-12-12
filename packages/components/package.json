@@ -16,6 +16,7 @@
     "@zag-js/accordion": "^1.47.0",
     "@zag-js/checkbox": "^1.47.0",
     "@zag-js/clipboard": "^1.47.0",
+    "@zag-js/combobox": "^1.47.0",
     "@zag-js/dialog": "^1.47.0",
     "@zag-js/menu": "^1.47.0",
     "@zag-js/popover": "^1.47.0",

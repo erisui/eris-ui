@@ -16,6 +16,7 @@ import input from "./components/input/meta";
 import textarea from "./components/textarea/meta";
 import radioGroup from "./components/radio-group/meta";
 import toast from "./components/toast/meta";
+import combobox from "./components/combobox/meta";
 
 /** Every free registry item. Input to packages/registry-build. */
 export const core: RegistryMeta = {
@@ -53,4 +54,5 @@ export const registry: RegistryMeta[] = [
   textarea,
   radioGroup,
   toast,
+  combobox,
 ];
