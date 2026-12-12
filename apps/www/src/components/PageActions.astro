@@ -54,7 +54,7 @@ const chatgptUrl = `https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiP
       >
         <path d="M20 6 9 17l-5-5"></path>
       </svg>
-      <span data-copy-label>Copy Markdown</span>
+      <span>Copy Markdown</span>
     </button>
 
     <span aria-hidden="true" class="w-px self-stretch bg-border"></span>
@@ -162,7 +162,6 @@ const chatgptUrl = `https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiP
 
       const href = root.dataset.markdownHref;
       const copyBtn = root.querySelector<HTMLButtonElement>("[data-copy-markdown]");
-      const copyLabel = root.querySelector<HTMLElement>("[data-copy-label]");
       const status = root.querySelector<HTMLElement>("[data-page-actions-status]");
       if (!href || !copyBtn) return;
 
@@ -177,7 +176,6 @@ const chatgptUrl = `https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiP
       let timer: ReturnType<typeof setTimeout> | undefined;
       const setCopied = (copied: boolean, message = "") => {
         copyBtn.toggleAttribute("data-copied", copied);
-        if (copyLabel) copyLabel.textContent = copied ? "Copied" : "Copy Markdown";
         if (status) status.textContent = message;
       };
 

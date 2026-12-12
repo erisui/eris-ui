@@ -387,7 +387,8 @@ test("docs pages advertise Markdown alternates in <head> and support Copy Markdo
   const expectedDialogMd = await (await request.get("/docs/components/dialog.md")).text();
   const copyBtn = page.getByRole("button", { name: "Copy Markdown" });
   await copyBtn.click();
-  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  await expect(copyBtn).toHaveAttribute("data-copied", "");
+  await expect(copyBtn).toHaveText("Copy Markdown");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedDialogMd);
 
   const aiTrigger = page.getByRole("button", { name: "More AI options" });
@@ -433,8 +434,9 @@ test("docs pages advertise Markdown alternates in <head> and support Copy Markdo
   await page.getByRole("link", { name: "Tabs", exact: true }).click();
   await expect(page).toHaveURL(/\/docs\/components\/tabs\/$/);
   const expectedTabsMd = await (await request.get("/docs/components/tabs.md")).text();
-  await page.getByRole("button", { name: "Copy Markdown" }).click();
-  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const tabsCopyBtn = page.getByRole("button", { name: "Copy Markdown" });
+  await tabsCopyBtn.click();
+  await expect(tabsCopyBtn).toHaveAttribute("data-copied", "");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedTabsMd);
 });
 
