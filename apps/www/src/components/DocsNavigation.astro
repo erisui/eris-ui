@@ -13,7 +13,19 @@ const path = normalizePath(Astro.url.pathname);
   <nav aria-label="Docs" class="flex flex-col gap-5 pt-4 pb-2">
     {docsNav.map((section) => (
       <section class="flex min-w-0 flex-col gap-2">
-        <h2 class="text-[11px] font-medium tracking-[0.06em] text-ghost uppercase">{section.title}</h2>
+        <h2 class="text-[11px] font-medium tracking-[0.06em] text-ghost uppercase">
+          {section.href ? (
+            <a
+              href={section.href}
+              aria-current={section.href === path ? "page" : undefined}
+              class="inline-flex min-h-11 items-center text-ghost underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring aria-[current=page]:text-foreground"
+            >
+              {section.title}
+            </a>
+          ) : (
+            section.title
+          )}
+        </h2>
         <ul class="ms-0.5 flex flex-col ps-3">
           {section.items.map((item) => (
             <li>

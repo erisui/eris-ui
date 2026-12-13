@@ -1,28 +1,42 @@
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
 import { docsNav } from "../src/nav";
 import { markdownPathForPathname } from "../src/lib/markdown";
+import { capturePageErrors, expectNoSeriousA11yIssues } from "./helpers";
 // @ts-expect-error worker.mjs is a standalone zero-dep Cloudflare Worker module without a .d.ts file.
 import edgeWorker from "../worker.mjs";
 
 // Every docs page in the sidebar, so a new component page is covered without editing this list.
-const pages = ["/", ...docsNav.flatMap((group) => group.items.map((item) => item.href))];
+const docPaths = docsNav.flatMap((group) => [
+  ...(group.href ? [group.href] : []),
+  ...group.items.map((item) => item.href),
+]);
+const pages = ["/", ...docPaths];
 
 for (const path of pages) {
   test(`${path} loads without errors or serious a11y issues`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    const errors = capturePageErrors(page);
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page).toHaveTitle(/Eris UI/);
-    const results = await new AxeBuilder({ page }).analyze();
-    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.map((n) => n.target)]))).toEqual([]);
+    await expectNoSeriousA11yIssues(page);
     expect(errors).toEqual([]);
   });
 }
+
+test("guides are discoverable in docs search and the full Markdown export", async ({ request }) => {
+  const guides = docsNav.find((section) => section.title === "Guides")!.items;
+  const search = await (await request.get("/search.json")).json();
+  const full = await (await request.get("/llms-full.txt")).text();
+  const intro = await (await request.get("/docs/index.md")).text();
+  for (const { href } of guides) {
+    expect(search).toContainEqual(expect.objectContaining({ href, parent: "Guides", kind: "page" }));
+    expect(full).toContain(`URL: https://erisui.dev${href}`);
+    expect(intro).toContain(href);
+    const html = await (await request.get(href)).text();
+    expect(html).toContain(`rel="canonical" href="https://erisui.dev${href}"`);
+  }
+});
 
 test("serves the registry as JSON", async ({ request }) => {
   const index = await request.get("/r/registry.json");
@@ -135,6 +149,8 @@ test("the Select demo stays clickable over the install tabs after hovering an op
 
   await page.mouse.click((left + right) / 2, (top + bottom) / 2);
   await expect(trigger).toHaveText("SvelteKit");
+  const form = page.locator("form").filter({ has: trigger });
+  await expect.poll(() => form.evaluate((el) => new FormData(el as HTMLFormElement).get("framework"))).toBe("sveltekit");
 });
 
 test("the Combobox demo filters, shows empty results, selects over the install tabs and shows Code", async ({
@@ -210,7 +226,8 @@ test("⌘K opens search, finds a heading and goes to it", async ({ page }) => {
   await expect(dialog).toBeVisible();
   const input = dialog.getByRole("combobox", { name: "Search docs" });
   await expect(input).toBeFocused();
-  await expect(dialog.getByRole("option")).toHaveCount(pages.length - 1);
+  await expect(dialog.getByRole("option")).toHaveCount(docPaths.length);
+  await expect(dialog.locator('[role="option"][href="/docs/components/"]')).toHaveCount(1);
 
   await input.fill("activation");
   const first = dialog.getByRole("option").first();
@@ -249,15 +266,23 @@ test("search arrow keys move the selection and clicking a result navigates", asy
   await expect(page.locator("h1")).toHaveText("Dialog");
 });
 
-test("SEO metadata, structured data, breadcrumbs and homepage component links", async ({ page }) => {
-  const componentItems = docsNav.find((group) => group.title === "Components")!.items;
-
+test("SEO metadata, structured data, breadcrumbs and homepage showcase links", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Eris UI - Accessible Astro Components (Zag + Tailwind v4)");
-  for (const item of componentItems) {
-    await expect(page.locator(`a[href="${item.href}"]`).first()).toBeVisible();
-  }
-  await expect(page.locator('a[href="/docs/theming/"]').first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Browse components", exact: true })).toHaveAttribute(
+    "href",
+    "/docs/components/",
+  );
+  await expect(page.locator('a[href="/docs/components/button/"]').first()).toBeVisible();
+  const brokenAnchors = await page.locator('a[href^="#"]').evaluateAll((anchors) =>
+    anchors
+      .map((anchor) => anchor.getAttribute("href"))
+      .filter(
+        (href): href is string =>
+          Boolean(href && href.length > 1 && !document.getElementById(decodeURIComponent(href.slice(1)))),
+      ),
+  );
+  expect(brokenAnchors).toEqual([]);
 
   const homeJsonLd = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}",
@@ -301,9 +326,7 @@ test.describe("light theme", () => {
     test(`${path} has no serious a11y issues in light`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-      const results = await new AxeBuilder({ page }).analyze();
-      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(serious, JSON.stringify(serious.map((v) => [v.id, v.nodes.map((n) => n.target)]))).toEqual([]);
+      await expectNoSeriousA11yIssues(page);
       await page.screenshot({
         path: `test-results/theme/light${path === "/" ? "/index" : path.replace(/\/$/, "")}.png`,
         fullPage: true,
@@ -363,7 +386,6 @@ test("serves /llms.txt, /llms-full.txt and clean per-page Markdown for every doc
     .map((i: { name: string }) => i.name)
     .filter((name: string) => name !== "eris-core");
 
-  const docPaths = docsNav.flatMap((group) => group.items.map((item) => item.href));
   for (const href of docPaths) {
     const mdPath = markdownPathForPathname(href);
     expect(llmsTxt).toContain(`https://erisui.dev${mdPath}`);
@@ -398,6 +420,8 @@ test("serves /llms.txt, /llms-full.txt and clean per-page Markdown for every doc
   expect(fullRes.status()).toBe(200);
   expect(fullRes.headers()["content-type"]).toContain("text/plain");
   const fullTxt = await fullRes.text();
+  const directory = await request.get("/docs/components.md");
+  expect(fullTxt).toContain((await directory.text()).trim());
   for (const name of componentNames) {
     expect(fullTxt).toContain(`https://erisui.dev/r/${name}.json`);
   }

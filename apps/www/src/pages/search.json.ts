@@ -1,5 +1,11 @@
 import type { APIRoute } from "astro";
 import { getCollection, render } from "astro:content";
+import { getComponentDirectoryItems } from "../lib/components-directory";
+import {
+  COMPONENTS_DIRECTORY_PATH,
+  COMPONENTS_DIRECTORY_TITLE,
+  componentsDirectorySearchText,
+} from "../lib/components-directory-markdown";
 import { docsNav } from "../nav";
 import type { SearchRecord } from "../search";
 
@@ -23,12 +29,26 @@ function toPlainText(mdx: string) {
     .trim();
 }
 
-const groupOf = new Map(docsNav.flatMap((s) => s.items.map((i) => [i.href, s.title] as const)));
-const order = docsNav.flatMap((s) => s.items.map((i) => i.href));
+const groupOf = new Map(
+  docsNav.flatMap((s) => [
+    ...(s.href ? [[s.href, s.title] as const] : []),
+    ...s.items.map((i) => [i.href, s.title] as const),
+  ]),
+);
+const order = docsNav.flatMap((s) => [...(s.href ? [s.href] : []), ...s.items.map((i) => i.href)]);
 
 export const GET: APIRoute = async () => {
   const entries = await getCollection("docs");
-  const records: SearchRecord[] = [];
+  const components = getComponentDirectoryItems(entries);
+  const records: SearchRecord[] = [
+    {
+      href: COMPONENTS_DIRECTORY_PATH,
+      title: COMPONENTS_DIRECTORY_TITLE,
+      parent: groupOf.get(COMPONENTS_DIRECTORY_PATH) ?? "Docs",
+      text: componentsDirectorySearchText(components),
+      kind: "page",
+    },
+  ];
 
   for (const entry of entries) {
     const href = entry.id === "index" ? "/docs/" : `/docs/${entry.id}/`;

@@ -2,7 +2,7 @@
 
 Accessible UI components you can drop into any Astro project. Plain `.astro` files, behaviour from [Zag](https://zagjs.com) state machines, styled with Tailwind v4. **No framework islands.**
 
-[Documentation](https://erisui.dev/docs/) · [Installation](https://erisui.dev/docs/installation/) · [Components](https://erisui.dev/docs/components/button/) · [Live Dialog demo](https://erisui.dev/docs/components/dialog/)
+[Documentation](https://erisui.dev/docs/) · [Installation](https://erisui.dev/docs/installation/) · [Components](https://erisui.dev/docs/components/) · [Live Dialog demo](https://erisui.dev/docs/components/dialog/)
 
 <a href="https://erisui.dev/">
   <img src="./.github/assets/readme-hero.png" alt="Eris UI components: Button, Tabs, Kbd, Dialog, Accordion, Switch, Checkbox, Popover, Tooltip and Snippet" width="100%">

@@ -1,6 +1,6 @@
 ---
 title: Dialog
-description: A modal window that traps focus until it closes.
+description: Use Dialog in Astro to ask for confirmation or show a modal form. It traps focus while open and returns focus to the trigger on close without a framework island.
 seoTitle: Astro Dialog (Accessible Modal)
 seoDescription: Accessible modal dialog for Astro. A plain .astro file with focus trap, Escape to close and alertdialog support, no framework islands.
 status: beta
@@ -67,6 +67,10 @@ The target must be focusable, so give a heading or container `tabindex="-1"`.
 
 If the trigger is removed, hidden or disabled when the dialog closes and `finalFocus` is not set, focus moves to the nearest focusable ancestor of the dialog, or to the page's `<main>`. It does not fall to `<body>`. This only covers changes made before the dialog closes. If you remove the trigger later, after a request finishes for example, set `finalFocus`.
 
+## Dialog or Popover
+
+Use Dialog when the task should block interaction with the page. Use a non-modal [Popover](/docs/components/popover/) for a quick edit beside the trigger while the rest of the page stays available.
+
 ## Keyboard
 
 | Key                                                 | Does                                                        |
@@ -87,3 +91,8 @@ While the dialog is open, the page behind it does not scroll and screen readers 
 | `DialogTitle`       | The heading; becomes the dialog's accessible name                                                                     |
 | `DialogDescription` | Supporting text; becomes its accessible description (required for `alertdialog`)                                      |
 | `DialogClose`       | A button that closes it. Takes Button's `variant` and `size`, plus `initialFocus`                                     |
+
+## Guides
+
+- Follow [Build an accessible modal in Astro without React](/docs/guides/astro-modal/) for a full setup walkthrough, client script details and keyboard focus tests.
+- Follow [Use Eris UI with Astro view transitions](/docs/guides/view-transitions/) if your layout uses `<ClientRouter />` and you want to verify round trips without duplicated listeners.

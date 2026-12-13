@@ -1,6 +1,6 @@
 ---
 title: Popover
-description: A floating panel that opens next to its trigger.
+description: Use Popover in Astro to open a small panel beside a button. Users can interact with the panel and press Escape to close it.
 seoTitle: Astro Popover (Floating Panel)
 seoDescription: Accessible popover component for Astro. Floating panel powered by Zag with auto-flip placement, Escape and outside-click close, and optional modal mode.
 status: beta
@@ -48,6 +48,10 @@ A click outside closes the popover. Set `closeOnInteractOutside={false}` to keep
 ## Naming the panel
 
 The panel is announced as a dialog. `PopoverTitle` gives it its name and `PopoverDescription` its description. If you leave the title out, give `PopoverContent` an `aria-label`.
+
+## Popover, Dialog or Tooltip
+
+Use Popover for controls such as filters beside a button. Choose [Dialog](/docs/components/dialog/) when the task should block the rest of the page. Choose [Tooltip](/docs/components/tooltip/) for a short hint on hover or focus.
 
 ## Keyboard
 

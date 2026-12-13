@@ -6,7 +6,6 @@ import CodeBlock from "../components/CodeBlock.astro";
 import ShowcaseTile from "../components/ShowcaseTile.astro";
 import ProShowcase from "../components/ProShowcase.astro";
 import { cliCommand } from "../const";
-import { docsNav } from "../nav";
 import { buildHomeJsonLd, type FaqItem } from "../seo";
 import Button from "@/components/ui/button/Button.astro";
 import Dialog from "@/components/ui/dialog/Dialog.astro";
@@ -76,7 +75,6 @@ const faqs: (FaqItem & { value: string; open?: boolean })[] = [
   },
 ];
 
-const componentItems = docsNav.find((group) => group.title === "Components")?.items ?? [];
 const jsonLd = buildHomeJsonLd(faqs);
 ---
 
@@ -95,7 +93,7 @@ const jsonLd = buildHomeJsonLd(faqs);
         <Button href="/docs/installation/" size="lg" class="max-sm:px-4">
           Get started
         </Button>
-        <Button href="/docs/components/button/" size="lg" variant="secondary" class="max-sm:px-4">
+        <Button href="/docs/components/" size="lg" variant="secondary" class="max-sm:px-4">
           Browse components
         </Button>
       </div>
@@ -218,27 +216,6 @@ const jsonLd = buildHomeJsonLd(faqs);
             <Button variant="secondary">Copy link</Button>
           </Tooltip>
         </ShowcaseTile>
-      </div>
-
-      <div id="components" class="mt-8 flex flex-col gap-3">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 class="text-sm font-medium text-foreground">All {componentItems.length} components</h2>
-          <a href="/docs/theming/" class="site-demo-link">
-            Theming &amp; tokens
-          </a>
-        </div>
-        <ul class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {componentItems.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class="eris-curve flex min-h-11 items-center rounded-field border border-border bg-tile px-3.5 py-2 text-sm text-ghost hover:border-border-strong hover:bg-(--eris-highlight) hover:text-foreground"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
 

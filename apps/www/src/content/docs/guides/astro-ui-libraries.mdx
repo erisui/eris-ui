@@ -1,0 +1,61 @@
+---
+title: Astro UI libraries
+description: Compare Eris UI, shadcn/ui and Accessible Astro Components for an Astro site that needs a modal dialog.
+seoTitle: Astro UI libraries compared
+seoDescription: Compare Eris UI, shadcn/ui and Accessible Astro Components for Astro. See which needs React, how to style a dialog and who maintains the source.
+---
+
+import Install from "../../../components/Install.astro";
+
+Choose **Eris UI** if you want to edit plain Astro files styled with Tailwind. Choose **shadcn/ui** if you already share React components between projects. Choose **Accessible Astro Components** if you prefer an npm package with its own CSS.
+
+## What ships to the browser?
+
+A dialog needs code to move focus when it opens and return it when it closes. The library you choose determines which code runs in the browser.
+
+| Library | Dialog behaviour | Styling | Where you make changes |
+| --- | --- | --- | --- |
+| Eris UI | An Astro script connects HTML to Zag | Tailwind v4 and CSS variables | Local `.astro` and `.ts` files |
+| shadcn/ui | A React island handles interaction | Tailwind and CSS variables | Local `.tsx` files |
+| Accessible Astro Components | A native dialog with a browser script | Scoped CSS and custom properties | Component props and CSS overrides |
+
+For a disclosure that only needs to expand and collapse, try the HTML `<details>` element before adding a library.
+
+## Eris UI
+
+Initialise Eris UI in an Astro project, add `dialog`, then [import the global stylesheet](/docs/installation/) in your layout.
+
+<Install />
+
+<Install name="dialog" />
+
+Open [the Dialog demo](/docs/components/dialog/) and select **Code** to see the imports. The CLI copies the files into `src/components/ui/dialog/`. You can change the markup directly. Zag remains an npm dependency.
+
+The [modal guide](/docs/guides/astro-modal/) shows how to check keyboard focus without a React island. Static components such as [Input](/docs/components/input/) need no browser script.
+
+Eris UI is in beta. Run `npx eris-ui@latest diff dialog` to review upstream changes before updating your copy.
+
+## shadcn/ui
+
+Follow the [Astro setup guide](https://ui.shadcn.com/docs/installation/astro) to configure React, Tailwind and the import alias. In an existing project, initialise the CLI and add the dialog.
+
+```sh
+npx shadcn@latest init
+npx shadcn@latest add dialog
+```
+
+Compose the trigger and dialog in one React component. Import that component into an Astro page and use `client:load` so it can respond to clicks. Without a [client directive](https://docs.astro.build/en/guides/framework-components/), Astro renders the React component as static HTML.
+
+You own the [copied component code](https://ui.shadcn.com/docs). If your team already maintains a React dialog with form validation, you can reuse that dialog in Astro.
+
+## Accessible Astro Components
+
+Install the package and follow the [installation guide](https://accessible-astro.incluud.dev/getting-started/installation/) to import the components you need.
+
+```sh
+npm install accessible-astro-components
+```
+
+The package supplies its own [component styles](https://accessible-astro.incluud.dev/components/overview/). You can use it in a site that has no Tailwind setup. An npm update brings changes to every page that imports the package. Check the available props before choosing it if you need to change the dialog's internal markup.
+
+Sources checked on 12 December 2026.

@@ -1,6 +1,6 @@
 ---
 title: Select
-description: A styled list of options that submits with forms like a native select.
+description: Use Select in Astro to choose one option from a dropdown. Give it a name to submit the chosen value through a hidden native select.
 seoTitle: Astro Select
 seoDescription: Accessible select component for Astro. Custom dropdown powered by Zag with arrow keys, typeahead, option groups and a hidden native select for forms.
 status: beta
@@ -27,16 +27,6 @@ import statesSrc from "../../../demos/select/States.astro?raw";
 
 <Install name="select" />
 
-## Starting value and groups
-
-Set `value` on the `Select` to the `value` of the item chosen on load. Without it, the trigger shows its `placeholder`.
-
-`SelectGroup` takes a `label`, shown above its options and read out as the group's name.
-
-<Demo id="select-groups" source={groupsSrc}>
-  <Groups />
-</Demo>
-
 ## In a form
 
 Give the select a `name`. It keeps a hidden native `<select>` in step with the list, so the form sends the chosen `value`, `required` stops the form while nothing is chosen, and a form reset goes back to the starting value.
@@ -46,6 +36,16 @@ Give the select a `name`. It keeps a hidden native `<select>` in step with the l
 </Demo>
 
 The hidden select is filled in by the script, so unlike Switch and Checkbox, Select needs JavaScript. If the field must work without it, use a native `<select>`.
+
+## Starting value and groups
+
+Set `value` on the `Select` to the `value` of the item chosen on load. Without it, the trigger shows its `placeholder`.
+
+`SelectGroup` takes a `label`, shown above its options and read out as the group's name.
+
+<Demo id="select-groups" source={groupsSrc}>
+  <Groups />
+</Demo>
 
 ## Reacting to a change
 
@@ -72,6 +72,10 @@ The hidden `<select>` fires a normal `change` event and has the chosen `value`, 
 ## Placement
 
 `placement` and `gutter` work as on [Popover](/docs/components/popover/#placement). The default is `bottom-start`, 6 pixels from the trigger. The list is at least as wide as the trigger and scrolls when it is long.
+
+## Select or Menu
+
+Use Select for a form value such as a country. Use [Menu](/docs/components/menu/) for actions that take effect immediately, such as duplicating a file.
 
 ## Keyboard
 

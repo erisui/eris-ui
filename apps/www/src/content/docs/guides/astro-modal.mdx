@@ -1,0 +1,171 @@
+---
+title: Build an accessible modal in Astro without React
+description: Add a focus-trapped modal dialog to an Astro project using plain .astro files, Zag state machines and Tailwind v4, with no framework islands.
+seoTitle: Accessible Modal in Astro Without React
+seoDescription: Build a WAI-ARIA modal dialog in Astro without React or client islands. Covers CLI setup, trigger, title, content, close, client JS details and keyboard focus tests.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import Basic from "../../../demos/dialog/Basic.astro";
+import basicSrc from "../../../demos/dialog/Basic.astro?raw";
+
+Open the [Dialog](/docs/components/dialog/) demo with Enter. Press Tab to move between controls, then Escape to return focus to Create project.
+
+<Demo id="guide-astro-modal-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Before you start
+
+Use Node 22.23.4 or newer and an Astro project with Tailwind CSS v4. This example uses Astro 7.4.8, Tailwind CSS 4.3.5 and Zag 1.47.0.
+
+## 1. Initialise Eris UI and add Dialog
+
+If your project does not have Eris UI configured yet, run `init` in the project root:
+
+<Install />
+
+Then add the `dialog` component:
+
+<Install name="dialog" />
+
+`add dialog` installs `@zag-js/dialog` and `@zag-js/vanilla`, adds the shared `button` variants if missing, and copies seven files into `src/components/ui/dialog/`:
+
+- `Dialog.astro`, `DialogTrigger.astro`, `DialogContent.astro`, `DialogTitle.astro`, `DialogDescription.astro`, `DialogClose.astro`
+- `dialog.ts`, the browser script that connects the Zag dialog machine to the rendered HTML
+
+If you have not imported the global stylesheet in your layout yet, follow step 2 of [Installation](/docs/installation/).
+
+## 2. Build the modal page
+
+Import the six parts from `@/components/ui/dialog/` and compose them in any `.astro` page or component. You do not need `client:load` or a framework wrapper.
+
+<CodeBlock
+  lang="astro"
+  title="src/pages/projects.astro"
+  code={`---
+import Layout from "../layouts/Layout.astro";
+import Dialog from "@/components/ui/dialog/Dialog.astro";
+import DialogTrigger from "@/components/ui/dialog/DialogTrigger.astro";
+import DialogContent from "@/components/ui/dialog/DialogContent.astro";
+import DialogTitle from "@/components/ui/dialog/DialogTitle.astro";
+import DialogDescription from "@/components/ui/dialog/DialogDescription.astro";
+import DialogClose from "@/components/ui/dialog/DialogClose.astro";
+---
+
+<Layout title="Projects">
+  <main id="main" class="p-8">
+    <h1 class="mb-6 text-2xl font-semibold">Projects</h1>
+
+    <Dialog id="create-project">
+      <DialogTrigger variant="primary">Create project</DialogTrigger>
+      <DialogContent>
+        <div class="flex flex-col gap-1.5">
+          <DialogTitle>Create project</DialogTitle>
+          <DialogDescription>Deploy your new project in one click.</DialogDescription>
+        </div>
+        <label class="flex flex-col gap-2 text-[15px] font-medium">
+          Name
+          <input
+            name="name"
+            placeholder="Name of your project"
+            class="eris-curve h-11 rounded-field border border-border bg-field px-3.5 font-normal text-foreground placeholder:text-placeholder focus-visible:border-ring focus-visible:outline-none"
+          />
+        </label>
+        <div class="flex justify-end gap-2">
+          <DialogClose>Cancel</DialogClose>
+          <DialogClose variant="primary" class="js-deploy">Deploy</DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </main>
+</Layout>`}
+/>
+
+Each part has one role in the accessible tree:
+
+- `Dialog` renders the root `<div data-eris="dialog">` wrapper and carries configuration props (`id`, `role`, `closeOnEscape`, `closeOnInteractOutside`, `initialFocus`, `finalFocus`).
+- `DialogTrigger` renders a `<button type="button">` with `aria-haspopup="dialog"` and `aria-expanded`.
+- `DialogContent` renders the backdrop, viewport positioner and `role="dialog"` panel. Both the backdrop and panel start `hidden` in server HTML so the modal never flashes open before JavaScript runs.
+- `DialogTitle` renders an `<h2>` linked to the dialog via `aria-labelledby`.
+- `DialogDescription` renders a `<p>` linked via `aria-describedby`. It is optional on a standard `dialog` and required on `role="alertdialog"`.
+- `DialogClose` renders a `<button type="button">` that closes the modal when activated.
+
+To run your own action when a user clicks a `DialogClose` button, add a `class` (Zag manages `id` on close triggers) and bind a click listener scoped to `[data-eris-id="create-project"]`. If your layout uses `<ClientRouter />`, read [Use Eris UI with Astro view transitions](/docs/guides/view-transitions/) for the lifecycle pattern that keeps that listener from duplicating across navigations.
+
+## What runs in the browser
+
+No framework runtime or virtual DOM ships to the client. `Dialog.astro` includes one bundled Astro module `<script>`:
+
+```ts
+import { mountAll } from "@/lib/eris/mount";
+import { createDialog } from "./dialog";
+mountAll("dialog", createDialog);
+```
+
+Astro bundles and deduplicates that script once per page, even when a page renders several `<Dialog>` components.
+
+When the module runs in the browser, `mountAll` finds every `[data-eris="dialog"]` root and calls `createDialog(root)` from `src/components/ui/dialog/dialog.ts`. `createDialog` starts a `VanillaMachine` from `@zag-js/vanilla` running `dialog.machine` from `@zag-js/dialog`, then applies the computed ARIA attributes and event listeners directly to the server-rendered DOM nodes with `spreadProps`.
+
+While the dialog is open, the Zag dialog machine handles four browser behaviours:
+
+- **Focus containment.** `@zag-js/focus-trap` keeps <kbd>Tab</kbd> and <kbd>Shift</kbd> <kbd>Tab</kbd> cycling inside `DialogContent`.
+- **Background hiding.** `@zag-js/aria-hidden` marks sibling content outside the dialog hidden from assistive technology.
+- **Scroll lock.** `@zag-js/remove-scroll` prevents the page behind the backdrop from scrolling.
+- **Dismissal.** `@zag-js/dismissable` closes the dialog on <kbd>Esc</kbd> and outside pointer clicks unless disabled via `closeOnEscape={false}` or `closeOnInteractOutside={false}`.
+
+## Keyboard focus containment and return
+
+A modal fails accessibility if focus leaks onto background links or disappears onto `<body>` after closing. `dialog.ts` coordinates three focus stages:
+
+1. **On open.** Activating `DialogTrigger` with a click, <kbd>Enter</kbd> or <kbd>Space</kbd> moves focus to the first focusable element inside `DialogContent`. Pass `initialFocus="#selector"` on `Dialog`, or add `initialFocus` to a `DialogClose` button, to pick a specific element instead. On `role="alertdialog"`, focus falls back to the first usable `DialogClose` when no `initialFocus` is set.
+2. **While open.** Pressing <kbd>Tab</kbd> from the last focusable element wraps back to the first focusable element inside `DialogContent`. Pressing <kbd>Shift</kbd> <kbd>Tab</kbd> from the first wraps to the last.
+3. **On close.** Pressing <kbd>Esc</kbd>, clicking a `DialogClose` button or clicking the backdrop returns focus to the trigger that opened the dialog.
+
+If the trigger is removed, hidden or disabled before the dialog closes, pass a CSS selector to `finalFocus` (add `tabindex="-1"` if the target is a heading or container). When `finalFocus` is omitted and the trigger can no longer receive focus, `fallbackFocus` in `dialog.ts` moves focus to the nearest focusable ancestor or to `<main>` instead of dropping focus to `<body>`. `settleFocus` also checks `document.activeElement` on the next animation frame so closing a dialog during its opening frame still restores focus cleanly.
+
+## Verify keyboard behaviour with Playwright
+
+Test the modal in a real browser to confirm focus entry, containment and return. This Playwright test targets the `Create project` dialog above:
+
+```ts
+import { expect, test } from "@playwright/test";
+
+test("modal opens with keyboard, traps focus and returns focus to trigger", async ({ page }) => {
+  await page.goto("/projects/");
+
+  const trigger = page.getByRole("button", { name: "Create project", exact: true });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+
+  const dialog = page.getByRole("dialog", { name: "Create project" });
+  await expect(dialog).toBeVisible();
+
+  const nameInput = dialog.getByLabel("Name");
+  const cancelButton = dialog.getByRole("button", { name: "Cancel", exact: true });
+  const deployButton = dialog.getByRole("button", { name: "Deploy", exact: true });
+
+  // Focus enters the dialog and wraps inside it on Tab and Shift+Tab.
+  await expect(nameInput).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(cancelButton).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(deployButton).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(nameInput).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(deployButton).toBeFocused();
+
+  // Escape closes the dialog and restores focus to the trigger.
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+```
+
+## Next steps
+
+- Read the [Dialog reference](/docs/components/dialog/) for `role="alertdialog"`, `initialFocus`, `finalFocus` and the full props table.
+- Using Astro `<ClientRouter />`? Read [Use Eris UI with Astro view transitions](/docs/guides/view-transitions/) to verify clean teardown and remounting across navigations.
