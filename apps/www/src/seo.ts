@@ -32,10 +32,16 @@ export function buildDocsBreadcrumbs(pathname: string, title: string): Breadcrum
       { name: "Docs", href: "/docs/" },
     ];
   }
+  if (path === "/docs/components/") {
+    return [
+      { name: "Docs", href: "/docs/" },
+      { name: "Components", href: "/docs/components/" },
+    ];
+  }
   if (path.startsWith("/docs/components/")) {
     return [
       { name: "Docs", href: "/docs/" },
-      { name: "Components", href: "/docs/components/button/" },
+      { name: "Components", href: "/docs/components/" },
       { name: title, href: path },
     ];
   }

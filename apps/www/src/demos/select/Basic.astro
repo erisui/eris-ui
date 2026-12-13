@@ -6,16 +6,18 @@ import SelectContent from "@/components/ui/select/SelectContent.astro";
 import SelectItem from "@/components/ui/select/SelectItem.astro";
 ---
 
-<Select class="w-64">
-  <SelectLabel>Framework</SelectLabel>
-  <SelectTrigger placeholder="Pick a framework" />
-  <SelectContent>
-    <SelectItem value="astro">Astro</SelectItem>
-    <SelectItem value="next">Next.js</SelectItem>
-    <SelectItem value="nuxt" disabled>
-      Nuxt
-    </SelectItem>
-    <SelectItem value="remix">Remix</SelectItem>
-    <SelectItem value="sveltekit">SvelteKit</SelectItem>
-  </SelectContent>
-</Select>
+<form>
+  <Select name="framework" class="w-64">
+    <SelectLabel>Framework</SelectLabel>
+    <SelectTrigger placeholder="Pick a framework" />
+    <SelectContent>
+      <SelectItem value="astro">Astro</SelectItem>
+      <SelectItem value="next">Next.js</SelectItem>
+      <SelectItem value="nuxt" disabled>
+        Nuxt
+      </SelectItem>
+      <SelectItem value="remix">Remix</SelectItem>
+      <SelectItem value="sveltekit">SvelteKit</SelectItem>
+    </SelectContent>
+  </Select>
+</form>

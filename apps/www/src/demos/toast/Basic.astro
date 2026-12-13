@@ -1,4 +1,6 @@
 ---
+// Mount <Toaster /> once in your layout:
+// import Toaster from "@/components/ui/toast/Toaster.astro";
 import Button from "@/components/ui/button/Button.astro";
 ---
 
@@ -9,9 +11,17 @@ import Button from "@/components/ui/button/Button.astro";
 <script>
   import { toast } from "@/components/ui/toast";
 
-  document.addEventListener("astro:page-load", () => {
-    document.getElementById("toast-basic")?.addEventListener("click", () => {
+  const bound = new WeakSet<HTMLElement>();
+
+  function setup() {
+    const button = document.getElementById("toast-basic");
+    if (!button || bound.has(button)) return;
+    bound.add(button);
+    button.addEventListener("click", () => {
       toast.success("Changes saved", { description: "Your deployment is live." });
     });
-  });
+  }
+
+  setup();
+  document.addEventListener("astro:page-load", setup);
 </script>

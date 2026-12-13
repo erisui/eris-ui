@@ -1,6 +1,6 @@
 ---
 title: Toast
-description: Brief notifications that stack in a corner, with actions and a focus shortcut.
+description: Use Toast in Astro to confirm an action without moving focus. Mount Toaster once in your layout and call toast() to show a message.
 seoTitle: Astro Toast Component
 seoDescription: Accessible toast notification component for Astro. Powered by Zag with stacking, hover and focus pause, actions, promises, Alt+T focus and Escape.
 status: beta
@@ -8,6 +8,7 @@ status: beta
 
 import Demo from "../../../components/Demo.astro";
 import Install from "../../../components/Install.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
 import Toaster from "@/components/ui/toast/Toaster.astro";
 import Basic from "../../../demos/toast/Basic.astro";
 import basicSrc from "../../../demos/toast/Basic.astro?raw";
@@ -41,29 +42,28 @@ import stackedSrc from "../../../demos/toast/Stacked.astro?raw";
 
 ## Usage
 
-Put `<Toaster />` once in your layout, then call `toast("Saved")` from any `<script>`. Multiple toasts tuck behind the newest one and fan out on hover or focus. Up to `visibleToasts` cards show at once, and older toasts stay in the stack to drop into view as newer ones close.
+Mount `<Toaster />` once in your layout, then call `toast("Saved")` from any `<script>`. Multiple toasts tuck behind the newest one and fan out on hover or focus. Up to `visibleToasts` cards show at once, and older toasts stay in the stack to drop into view as newer ones close.
+
+<CodeBlock
+  lang="astro"
+  title="src/layouts/Layout.astro"
+  code={`---
+import Toaster from "@/components/ui/toast/Toaster.astro";
+---
+
+<html lang="en">
+  <body>
+    <slot />
+    <Toaster />
+  </body>
+</html>`}
+/>
 
 ### With `<ClientRouter />`
 
 Astro's `<ClientRouter />` swaps the page DOM without re-running bundled `<script>` tags. `<Toaster />` handles this itself: it cleans up on `astro:before-swap` and remounts on `astro:page-load`.
 
-Your own button listeners in a page `<script>` do not re-run on navigation. A top-level `document.getElementById(...)?.addEventListener(...)` only binds on the first visit and stops working after you navigate away and come back, because Astro replaces the button element. Wrap your listeners in `astro:page-load` so they attach on initial load and after every transition:
-
-```astro
-<Button id="save-btn">Save changes</Button>
-
-<script>
-  import { toast } from "@/components/ui/toast";
-
-  document.addEventListener("astro:page-load", () => {
-    document.getElementById("save-btn")?.addEventListener("click", () => {
-      toast.success("Changes saved");
-    });
-  });
-</script>
-```
-
-`astro:page-load` only fires when `<ClientRouter />` is on the page. If your site does not use `<ClientRouter />`, every navigation reloads the page and re-runs `<script>`, so bind listeners directly without the `astro:page-load` wrapper.
+The first example calls `setup()` immediately so the button works without a router. It also calls `setup()` on `astro:page-load` to bind new buttons after navigation. The `WeakSet` keeps track of buttons that already have a listener. See [Astro view transitions](/docs/guides/view-transitions/) for a two-page example.
 
 ## Types
 

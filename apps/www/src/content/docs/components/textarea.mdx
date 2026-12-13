@@ -1,6 +1,6 @@
 ---
 title: Textarea
-description: A multi-line text field with its label, hint and error wired up for screen readers.
+description: Use Textarea in Astro for a message or other multi-line input. A native label names the field, and aria-describedby connects it to the hint and error message without JavaScript.
 seoTitle: Astro Textarea Component
 seoDescription: Accessible multi-line textarea component for Astro. Plain .astro field with label, hint and error linked via aria-describedby and zero client scripts.
 status: beta
@@ -23,9 +23,27 @@ import statesSrc from "../../../demos/textarea/States.astro?raw";
 
 ## How it works
 
-Textarea works like [Input](/docs/components/input/) with a `<textarea>` in place of the `<input>`. It renders a `<label>`, the field and, when you pass them, a description and an error, all linked with `aria-describedby`. It has no script, so it works with JavaScript turned off.
+Pressing Enter in a `<textarea>` starts a new line. When the form submits, the browser sends the text, including line breaks, under the field’s `name`.
 
 Pass the starting text as `value`. Every attribute Textarea doesn't use itself, such as `name`, `rows`, `maxlength` or `required`, goes on the `<textarea>`.
+
+## Limit the length of a message
+
+Use `rows` to set the initial height and `maxlength` to limit how much someone can enter. A four-row field still accepts more than four lines. For a single line such as a subject, use [Input](/docs/components/input/).
+
+```astro
+---
+import Textarea from "@/components/ui/textarea/Textarea.astro";
+---
+
+<Textarea
+  label="Delivery instructions"
+  name="instructions"
+  rows={4}
+  maxlength={250}
+  description="Up to 250 characters."
+/>
+```
 
 ## Hints and errors
 

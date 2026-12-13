@@ -3,7 +3,13 @@ export interface NavItem {
   label: string;
 }
 
-export const docsNav: { title: string; items: NavItem[] }[] = [
+export interface NavSection {
+  title: string;
+  href?: string;
+  items: NavItem[];
+}
+
+export const docsNav: NavSection[] = [
   {
     title: "Getting started",
     items: [
@@ -14,6 +20,7 @@ export const docsNav: { title: string; items: NavItem[] }[] = [
   },
   {
     title: "Components",
+    href: "/docs/components/",
     items: [
       { href: "/docs/components/accordion/", label: "Accordion" },
       { href: "/docs/components/button/", label: "Button" },
@@ -33,6 +40,14 @@ export const docsNav: { title: string; items: NavItem[] }[] = [
       { href: "/docs/components/textarea/", label: "Textarea" },
       { href: "/docs/components/toast/", label: "Toast" },
       { href: "/docs/components/tooltip/", label: "Tooltip" },
+    ],
+  },
+  {
+    title: "Guides",
+    items: [
+      { href: "/docs/guides/astro-ui-libraries/", label: "Compare Astro UI libraries" },
+      { href: "/docs/guides/astro-modal/", label: "Accessible modal" },
+      { href: "/docs/guides/view-transitions/", label: "View transitions" },
     ],
   },
 ];

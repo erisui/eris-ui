@@ -1,6 +1,6 @@
 ---
 title: Input
-description: A text field with its label, hint and error wired up for screen readers.
+description: Use Input in Astro for a single line of text. A native label names the field, and aria-describedby connects it to the hint and error message without JavaScript.
 seoTitle: Astro Input (Accessible Text Field)
 seoDescription: Accessible text input component for Astro. Plain .astro field with label, hint and error wired via aria-describedby, native validation and zero scripts.
 status: beta
@@ -28,6 +28,28 @@ import formSrc from "../../../demos/input/Form.astro?raw";
 Input renders a `<label>`, a real `<input>` and, when you pass them, a description and an error underneath. It has no script. The label names the field, and the description and error are linked with `aria-describedby`, so a screen reader reads the label, then the hint, then the error. All of it works with JavaScript turned off.
 
 Every attribute you pass that Input doesn't use itself, such as `type`, `name`, `value`, `placeholder`, `autocomplete` or `required`, goes on the `<input>`.
+
+## Collect a postal code
+
+Use a text field for a US ZIP code so a leading zero survives submission. Set `inputmode="numeric"` to request a numeric keyboard and `pattern` to check the five digits. Try `02139` as the value.
+
+```astro
+---
+import Input from "@/components/ui/input/Input.astro";
+---
+
+<Input
+  label="US ZIP code"
+  name="zip"
+  autocomplete="postal-code"
+  inputmode="numeric"
+  pattern="[0-9]{5}"
+  description="Enter five digits."
+  required
+/>
+```
+
+For delivery instructions that span several lines, use [Textarea](/docs/components/textarea/).
 
 ## Hints and errors
 

@@ -10,7 +10,15 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { registry } from "@eris/registry";
 import { LINKS, SITE, cliCommand } from "../const";
+import type { ComponentDirectoryItem } from "./components-directory";
 import { docsNav } from "../nav";
+import {
+  COMPONENTS_DIRECTORY_PATH,
+  COMPONENTS_DIRECTORY_TITLE,
+  componentsDirectoryDescription,
+  getComponentRegistryMetadata,
+  renderComponentsDirectoryMarkdown,
+} from "./components-directory-markdown";
 
 function findWwwRoot(): string {
   for (const start of [process.cwd(), dirname(fileURLToPath(import.meta.url))]) {
@@ -83,14 +91,18 @@ export function markdownPathForPathname(pathname: string): string {
   return `${clean}.md`;
 }
 
+const docsNavOrder = docsNav.flatMap((group) => [
+  ...(group.href ? [group.href] : []),
+  ...group.items.map((item) => item.href),
+]);
+
 /** Sort docs collection entries in canonical `docsNav` order. */
 export function sortDocsEntries(entries: CollectionEntry<"docs">[]): CollectionEntry<"docs">[] {
-  const order = docsNav.flatMap((group) => group.items.map((item) => item.href));
   return [...entries].sort((a, b) => {
-    const ai = order.indexOf(canonicalPathForDoc(a.id));
-    const bi = order.indexOf(canonicalPathForDoc(b.id));
-    const ra = ai === -1 ? order.length : ai;
-    const rb = bi === -1 ? order.length : bi;
+    const ai = docsNavOrder.indexOf(canonicalPathForDoc(a.id));
+    const bi = docsNavOrder.indexOf(canonicalPathForDoc(b.id));
+    const ra = ai === -1 ? docsNavOrder.length : ai;
+    const rb = bi === -1 ? docsNavOrder.length : bi;
     return ra - rb || a.id.localeCompare(b.id);
   });
 }
@@ -396,13 +408,16 @@ export function compileDocToMarkdown(entry: CollectionEntry<"docs">): string {
 
   const canonicalUrl = `${SITE.url}${canonicalPathForDoc(entry.id)}`;
   const markdownUrl = `${SITE.url}${markdownPathForDoc(entry.id)}`;
-  const componentName = entry.id.startsWith("components/") ? entry.id.slice("components/".length) : undefined;
+  const componentSlug = entry.id.startsWith("components/") ? entry.id.slice("components/".length) : undefined;
+  const componentMeta = componentSlug
+    ? getComponentRegistryMetadata(componentSlug, `markdown compiler (${entry.id}.mdx)`)
+    : undefined;
 
   const metaLines = [
     `URL: ${canonicalUrl}`,
     `Markdown: ${markdownUrl}`,
     ...(entry.data.status ? [`Status: ${entry.data.status}`] : []),
-    ...(componentName ? [`Registry: ${SITE.url}/r/${componentName}.json`] : []),
+    ...(componentMeta ? [`Registry: ${componentMeta.registryUrl}`] : []),
   ];
 
   const sections = [
@@ -412,8 +427,8 @@ export function compileDocToMarkdown(entry: CollectionEntry<"docs">): string {
     renderedBody,
   ];
 
-  if (componentName) {
-    const apiSection = buildComponentSourceApiSection(componentName);
+  if (componentMeta) {
+    const apiSection = buildComponentSourceApiSection(componentMeta.item.name);
     if (apiSection) sections.push(apiSection);
   }
 
@@ -421,7 +436,10 @@ export function compileDocToMarkdown(entry: CollectionEntry<"docs">): string {
 }
 
 /** Generate `/llms.txt` following the llmstxt.org specification. */
-export function renderLlmsTxt(entries: CollectionEntry<"docs">[]): string {
+export function renderLlmsTxt(
+  entries: CollectionEntry<"docs">[],
+  directoryItems: readonly ComponentDirectoryItem[],
+): string {
   const byCanonical = new Map(entries.map((entry) => [canonicalPathForDoc(entry.id), entry]));
 
   const lines: string[] = [
@@ -429,7 +447,7 @@ export function renderLlmsTxt(entries: CollectionEntry<"docs">[]): string {
     "",
     `> ${SITE.description}`,
     "",
-    "Eris UI components are plain `.astro` files backed by Zag.js state machines and Tailwind CSS v4. Install them into your project with the CLI (`npx eris-ui@latest init`, `npx eris-ui@latest add <component>`), or fetch component source files directly from the shadcn-compatible JSON registry.",
+    `Eris UI components are plain \`.astro\` files backed by Zag.js state machines and Tailwind CSS v4. Install them into your project with the CLI (\`${cliCommand("init")}\`, \`${cliCommand("add <component>")}\`), or fetch component source files directly from the shadcn-compatible JSON registry.`,
     "",
     `Every docs page is available as clean Markdown at its \`.md\` URL or by requesting the canonical page with \`Accept: text/markdown\`. For a single concatenated corpus of all documentation, fetch [${SITE.url}/llms-full.txt](${SITE.url}/llms-full.txt).`,
     "",
@@ -437,12 +455,19 @@ export function renderLlmsTxt(entries: CollectionEntry<"docs">[]): string {
 
   for (const group of docsNav) {
     lines.push(`## ${group.title}`, "");
+    if (group.href === COMPONENTS_DIRECTORY_PATH) {
+      const dirMdUrl = `${SITE.url}${markdownPathForPathname(group.href)}`;
+      lines.push(
+        `- [${COMPONENTS_DIRECTORY_TITLE}](${dirMdUrl}): ${componentsDirectoryDescription(directoryItems.length)}`,
+      );
+    }
     for (const item of group.items) {
       const entry = byCanonical.get(item.href);
       if (!entry) continue;
       const mdUrl = `${SITE.url}${markdownPathForDoc(entry.id)}`;
       const componentName = entry.id.startsWith("components/") ? entry.id.slice("components/".length) : undefined;
-      const suffix = componentName ? ` (CLI: \`npx eris-ui@latest add ${componentName}\`, Registry: ${SITE.url}/r/${componentName}.json)` : "";
+      const meta = componentName ? getComponentRegistryMetadata(componentName, "llms.txt") : undefined;
+      const suffix = meta ? ` (CLI: \`${meta.cli}\`, Registry: ${meta.registryUrl})` : "";
       lines.push(`- [${entry.data.title}](${mdUrl}): ${entry.data.description}${suffix}`);
     }
     lines.push("");
@@ -462,8 +487,10 @@ export function renderLlmsTxt(entries: CollectionEntry<"docs">[]): string {
 }
 
 /** Generate `/llms-full.txt` containing every docs page compiled in nav order. */
-export function renderLlmsFullTxt(entries: CollectionEntry<"docs">[]): string {
-  const ordered = sortDocsEntries(entries);
+export function renderLlmsFullTxt(
+  entries: CollectionEntry<"docs">[],
+  directoryItems: readonly ComponentDirectoryItem[],
+): string {
   const header = [
     `# ${SITE.name} — Full Documentation`,
     "",
@@ -472,7 +499,26 @@ export function renderLlmsFullTxt(entries: CollectionEntry<"docs">[]): string {
     `Index: ${SITE.url}/llms.txt | Registry: ${SITE.url}/r/registry.json | Site: ${SITE.url}/`,
   ].join("\n");
 
-  const body = ordered.map((entry) => compileDocToMarkdown(entry).trim()).join("\n\n---\n\n");
+  const docs = [
+    ...entries.map((entry) => ({
+      href: canonicalPathForDoc(entry.id),
+      sortKey: entry.id,
+      markdown: compileDocToMarkdown(entry).trim(),
+    })),
+    {
+      href: COMPONENTS_DIRECTORY_PATH,
+      sortKey: "components",
+      markdown: renderComponentsDirectoryMarkdown(directoryItems).trim(),
+    },
+  ];
+
+  const rank = (href: string) => {
+    const i = docsNavOrder.indexOf(href);
+    return i === -1 ? docsNavOrder.length : i;
+  };
+  docs.sort((a, b) => rank(a.href) - rank(b.href) || a.sortKey.localeCompare(b.sortKey));
+
+  const body = docs.map((doc) => doc.markdown).join("\n\n---\n\n");
   return `${header}\n\n---\n\n${body}\n`;
 }
 

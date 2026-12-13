@@ -1,0 +1,295 @@
+---
+title: Use Eris UI with Astro view transitions
+description: Keep interactive Astro components working across ClientRouter navigations without duplicated listeners or broken keyboard behaviour.
+seoTitle: Astro View Transitions and ClientRouter Guide
+seoDescription: Use Eris UI components with Astro ClientRouter view transitions. Includes a two-page example, lifecycle hooks and a two-round-trip Playwright verification test.
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import CodeBlock from "../../../components/CodeBlock.astro";
+import TabsBasic from "../../../demos/tabs/Basic.astro";
+import tabsSrc from "../../../demos/tabs/Basic.astro?raw";
+
+When you add Astro's `<ClientRouter />` to a layout, page links swap the DOM in place instead of reloading the document. Eris UI components handle that lifecycle automatically, and this guide shows how to pair them with your own scripts and verify two full round trips without duplicated handlers or lost keyboard behaviour.
+
+<Demo id="guide-vt-tabs" source={tabsSrc}>
+  <TabsBasic />
+</Demo>
+
+This documentation site runs `<ClientRouter />` on every page. You can test the behaviour live by switching tabs above with the arrow keys, opening [Build an accessible modal in Astro without React](/docs/guides/astro-modal/) and navigating back here.
+
+## How navigation affects scripts
+
+This example uses Astro 7.4.8, Tailwind CSS 4.3.5 and Zag 1.47.0. Follow the [installation guide](/docs/installation/) before you start.
+
+With [Astro's client router](https://docs.astro.build/en/guides/view-transitions/), a bundled script runs once, but the elements it found on the first visit can disappear. If you attach a listener only when the module loads, the replacement button has no listener. If you attach a new listener to `document` on every visit, one click can run the same action twice.
+
+Eris UI handles this for Dialog and Tabs through `mountAll` in `src/lib/eris/mount.ts`. It cleans up the old components on `astro:before-swap` and mounts the new ones on `astro:page-load`. For your own event handlers, follow the same pattern.
+
+## Build a two-page example with `<ClientRouter />`
+
+Install `dialog` and `tabs` into an initialised Eris UI project (see [Installation](/docs/installation/) if you have not run `init` yet):
+
+<Install name="dialog" />
+
+<Install name="tabs" />
+
+### 1. Create the shared layout
+
+Import `ClientRouter` from `astro:transitions` and place `<ClientRouter />` inside `<head>`.
+
+<CodeBlock
+  lang="astro"
+  title="src/layouts/Base.astro"
+  code={`---
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body class="bg-background text-foreground">
+    <header class="border-b border-border p-4">
+      <nav aria-label="Main" class="flex gap-4 text-sm">
+        <a href="/">Overview</a>
+        <a href="/settings/">Settings</a>
+      </nav>
+    </header>
+    <main id="main" class="p-8">
+      <slot />
+    </main>
+  </body>
+</html>`}
+/>
+
+### 2. Create page 1 with Dialog and a custom page listener
+
+Eris UI's `Dialog` cleans up and remounts on its own. When you attach your own page script (such as counting deployments when a user activates the confirm button), pair `astro:page-load` with an `AbortController` aborted on `astro:before-swap` so listeners never accumulate across round trips.
+
+<CodeBlock
+  lang="astro"
+  title="src/pages/index.astro"
+  code={`---
+import Base from "../layouts/Base.astro";
+import Dialog from "@/components/ui/dialog/Dialog.astro";
+import DialogTrigger from "@/components/ui/dialog/DialogTrigger.astro";
+import DialogContent from "@/components/ui/dialog/DialogContent.astro";
+import DialogTitle from "@/components/ui/dialog/DialogTitle.astro";
+import DialogDescription from "@/components/ui/dialog/DialogDescription.astro";
+import DialogClose from "@/components/ui/dialog/DialogClose.astro";
+---
+
+<Base title="Overview">
+  <h1 class="mb-4 text-2xl font-semibold">Overview</h1>
+  <p class="mb-6 text-sm text-muted">
+    Deployments triggered: <span data-deploy-count>0</span>
+  </p>
+
+  <Dialog id="deploy-modal">
+    <DialogTrigger variant="primary">Create project</DialogTrigger>
+    <DialogContent>
+      <div class="flex flex-col gap-1.5">
+        <DialogTitle>Create project</DialogTitle>
+        <DialogDescription>Deploy your new project in one click.</DialogDescription>
+      </div>
+      <div class="flex justify-end gap-2">
+        <DialogClose>Cancel</DialogClose>
+        <DialogClose variant="primary" class="js-deploy">Deploy</DialogClose>
+      </div>
+    </DialogContent>
+  </Dialog>
+
+  <p class="mt-6 text-sm">
+    <a href="/settings/">Go to settings</a>
+  </p>
+</Base>
+
+<script>
+  let pageController: AbortController | undefined;
+
+  function teardown() {
+    pageController?.abort();
+    pageController = undefined;
+  }
+
+  function setup() {
+    teardown();
+    const root = document.querySelector('[data-eris-id="deploy-modal"]');
+    const counter = document.querySelector("[data-deploy-count]");
+    if (!root || !counter) return;
+
+    pageController = new AbortController();
+    const { signal } = pageController;
+
+    root.querySelector(".js-deploy")?.addEventListener(
+      "click",
+      () => {
+        counter.textContent = String(Number(counter.textContent) + 1);
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener("astro:before-swap", teardown);
+  document.addEventListener("astro:page-load", setup);
+</script>`}
+/>
+
+Notice two details in that `<script>`:
+
+- `teardown()` runs both on `astro:before-swap` and at the start of `setup()`, so the previous `AbortController` is always aborted before new listeners attach.
+- The script does not call `setup()` at top level because `astro:page-load` also fires on initial load whenever `<ClientRouter />` is present. If you share a script across pages with and without `<ClientRouter />`, track mounted roots in a `WeakSet` or `Map` the way `src/lib/eris/mount.ts` does.
+
+### 3. Create page 2 with Tabs
+
+Page 2 renders Eris UI's [Tabs](/docs/components/tabs/) component with a link back to `/`.
+
+<CodeBlock
+  lang="astro"
+  title="src/pages/settings.astro"
+  code={`---
+import Base from "../layouts/Base.astro";
+import Tabs from "@/components/ui/tabs/Tabs.astro";
+import TabsList from "@/components/ui/tabs/TabsList.astro";
+import TabsTrigger from "@/components/ui/tabs/TabsTrigger.astro";
+import TabsContent from "@/components/ui/tabs/TabsContent.astro";
+---
+
+<Base title="Settings">
+  <h1 class="mb-6 text-2xl font-semibold">Settings</h1>
+
+  <Tabs id="settings" class="w-full max-w-md">
+    <TabsList aria-label="Settings">
+      <TabsTrigger value="account">Account</TabsTrigger>
+      <TabsTrigger value="password">Password</TabsTrigger>
+      <TabsTrigger value="billing" disabled>Billing</TabsTrigger>
+      <TabsTrigger value="notifications">Notifications</TabsTrigger>
+    </TabsList>
+    <TabsContent value="account">Change your name and avatar.</TabsContent>
+    <TabsContent value="password">Change your password.</TabsContent>
+    <TabsContent value="billing">Billing is coming soon.</TabsContent>
+    <TabsContent value="notifications">Choose what we email you about.</TabsContent>
+  </Tabs>
+
+  <p class="mt-6 text-sm">
+    <a href="/">Back to overview</a>
+  </p>
+</Base>`}
+/>
+
+## What to check after navigation
+
+Visit Settings and return to Overview twice. Each time, a single arrow press should move one enabled tab and a single click on Deploy should increase the counter by one. The test also checks that a marker on `window` survives. A full reload would reset the marker and could hide a listener leak.
+
+## Verify two round trips with Playwright
+
+The test below stamps a `window` marker on first load to prove no full-page reload happened, exercises keyboard behaviour on both pages across two full round trips, and confirms the custom **Deploy** handler runs exactly once per click on every visit.
+
+```ts
+import { expect, test } from "@playwright/test";
+
+test("two ClientRouter round trips keep keyboard behaviour and avoid duplicated handlers", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+
+  await page.goto("/");
+
+  // Marker survives only across soft ClientRouter swaps, never a full document reload.
+  await page.evaluate(() => {
+    (window as unknown as { __vtSession?: string }).__vtSession = "active";
+  });
+
+  async function verifyOverview() {
+    const trigger = page.getByRole("button", { name: "Create project", exact: true });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: "Create project" });
+    await expect(dialog).toBeVisible();
+
+    // Close with Escape and verify focus returns to the trigger.
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    // Open again and activate the custom Deploy handler once.
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Deploy", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("[data-deploy-count]")).toHaveText("1");
+  }
+
+  async function verifySettings() {
+    const tabs = page.locator('[data-eris-id="settings"]');
+    const account = tabs.getByRole("tab", { name: "Account" });
+    const password = tabs.getByRole("tab", { name: "Password" });
+    const notifications = tabs.getByRole("tab", { name: "Notifications" });
+
+    await account.click();
+    await expect(account).toHaveAttribute("aria-selected", "true");
+
+    // One ArrowRight must advance by one tab, not skip ahead from a duplicated listener.
+    await page.keyboard.press("ArrowRight");
+    await expect(password).toHaveAttribute("aria-selected", "true");
+    await expect(password).toBeFocused();
+
+    // Next ArrowRight skips disabled Billing and lands on Notifications.
+    await page.keyboard.press("ArrowRight");
+    await expect(notifications).toHaveAttribute("aria-selected", "true");
+  }
+
+  // Initial load on Overview.
+  await verifyOverview();
+
+  for (let trip = 1; trip <= 2; trip += 1) {
+    await page.getByRole("link", { name: "Settings", exact: true }).click();
+    await expect(page).toHaveURL(/\/settings\/$/);
+    await verifySettings();
+
+    await page.getByRole("link", { name: "Overview", exact: true }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await verifyOverview();
+
+    const marker = await page.evaluate(
+      () => (window as unknown as { __vtSession?: string }).__vtSession,
+    );
+    expect(marker).toBe("active");
+  }
+
+  expect(errors).toEqual([]);
+});
+```
+
+### Quick manual check in DevTools
+
+If you want to sanity-check a route without running Playwright:
+
+1. Open DevTools Console on `/` and run `window.__vtCheck = 1`.
+2. Open the dialog with <kbd>Enter</kbd>, press <kbd>Esc</kbd> and confirm focus returns to the trigger.
+3. Click **Settings**, focus **Account** and press <kbd>→</kbd> once. Confirm **Password** is selected.
+4. Navigate back to **Overview**, repeat step 2, return to **Settings**, repeat step 3 and navigate back to **Overview** once more.
+5. Run `window.__vtCheck` in the console. Seeing `1` confirms every navigation was a soft `ClientRouter` swap.
+
+## Next steps
+
+- Follow [Build an accessible modal in Astro without React](/docs/guides/astro-modal/) for a full walkthrough of `Dialog` parts, client JavaScript and focus traps.
+- See [Dialog](/docs/components/dialog/), [Tabs](/docs/components/tabs/) and [Toast](/docs/components/toast/) for component-specific props and `<ClientRouter />` notes.

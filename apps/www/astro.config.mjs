@@ -20,6 +20,7 @@ function sourceFileForUrl(url) {
   const pathname = new URL(url).pathname.replace(/^\/|\/$/g, "");
   if (!pathname) return "src/pages/index.astro";
   if (pathname === "docs") return "src/content/docs/index.mdx";
+  if (pathname === "docs/components") return "src/pages/docs/components/index.astro";
   if (pathname.startsWith("docs/")) return `src/content/${pathname}.mdx`;
   return undefined;
 }
