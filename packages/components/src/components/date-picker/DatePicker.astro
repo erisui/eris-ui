@@ -71,7 +71,7 @@ const iconButton =
       aria-labelledby={id + "-label " + id + "-value"}
       aria-describedby={describedBy}
       aria-invalid={isInvalid || undefined}
-      class="eris-curve flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-field border border-border bg-field px-3.5 text-[15px] text-foreground hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-default disabled:opacity-40"
+      class="eris-curve flex min-h-11 py-2 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-field border border-border bg-field px-3.5 text-[15px] text-foreground hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-default disabled:opacity-40"
     >
       <span
         id={id + "-value"}
@@ -118,11 +118,29 @@ const iconButton =
     >
       <div class="mb-2 flex items-center justify-between">
         <button type="button" data-part="prev-trigger" class={iconButton}>
-          &lsaquo;
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="m10 3-5 5 5 5"></path>
+          </svg>
         </button>
         <span data-part="month" class="font-medium"></span>
         <button type="button" data-part="next-trigger" class={iconButton}>
-          &rsaquo;
+          <svg
+            aria-hidden="true"
+            class="size-4"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="m6 3 5 5-5 5"></path>
+          </svg>
         </button>
       </div>
       <table
@@ -138,7 +156,7 @@ const iconButton =
         </thead>
         <tbody>
           {Array.from({ length: 6 }, () => (
-            <tr>
+            <tr class="not-has-[button:not([data-outside-range])]:hidden">
               {Array.from({ length: 7 }, () => (
                 <td class="p-0 has-[[data-in-range]:not([data-outside-range])]:bg-ring/30 has-[[data-range-start]]:rounded-l-full has-[[data-range-end]]:rounded-r-full first:rounded-l-full last:rounded-r-full">
                   <button
