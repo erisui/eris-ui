@@ -194,3 +194,26 @@ test("restarts a range by click and continues from that day by keyboard", async 
   });
   expect(values).toEqual({ arrival: "2028-02-27", checkout: "2028-02-29" });
 });
+
+test("jumps to a birth year and month and submits a leap day", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 4, 15, 12));
+  await page.reload();
+  const picker = erisRoot(page, "dob");
+  const trigger = picker.getByRole("button", { name: /^Date of birth/ });
+  await trigger.click();
+  const year = picker.getByRole("combobox", { name: /year/i });
+  const month = picker.getByRole("combobox", { name: /month/i });
+  await expect(year.locator("option").first()).toHaveText("2026");
+  await expect(month.locator('option[value="6"]')).toBeDisabled();
+  await expect(picker.getByRole("grid").getByRole("button").filter({ hasText: /^16$/ })).toBeDisabled();
+  await year.selectOption("2000");
+  await month.selectOption("2");
+  const grid = picker.getByRole("grid", { name: "February 2000" });
+  await expect(grid).toBeVisible();
+  await expectNoSeriousViolations(page);
+  await grid.getByRole("button").filter({ hasText: /^29$/ }).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveText("02/29/2000");
+  await page.getByRole("button", { name: "Save birthday" }).click();
+  await expect(page).toHaveURL(/\?birthday=2000-02-29$/);
+});

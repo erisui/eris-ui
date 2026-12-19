@@ -16,8 +16,13 @@ interface FieldProps {
 
 type Props = FieldProps &
   (
-    | { selectionMode?: "single"; value?: string; name?: string }
-    | { selectionMode: "range"; value?: [string, string]; name?: string | [string, string] }
+    | { selectionMode?: "single"; birthDate?: boolean; value?: string; name?: string }
+    | {
+        selectionMode: "range";
+        birthDate?: never;
+        value?: [string, string];
+        name?: string | [string, string];
+      }
   );
 
 const {
@@ -27,6 +32,7 @@ const {
   form,
   value: initial,
   selectionMode = "single",
+  birthDate = false,
   placeholder = selectionMode === "range" ? "Choose a date range" : "Choose a date",
   disabled,
   description,
@@ -38,6 +44,8 @@ const dates = (Array.isArray(initial) ? initial : initial ? [initial] : [])
   .sort();
 const names = Array.isArray(name) ? name : selectionMode === "range" ? [name, name] : [name];
 const { descriptionId, errorId, describedBy, isInvalid } = fieldMessages(id, { description, error });
+const selectClass =
+  "h-9 min-w-0 cursor-pointer rounded-lg border border-border bg-field px-2 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 const iconButton =
   "grid size-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40";
 ---
@@ -140,7 +148,14 @@ const iconButton =
             <path d="m10 3-5 5 5 5"></path>
           </svg>
         </button>
-        <span data-part="month" class="font-medium"></span>
+        {birthDate ? (
+          <div class="flex min-w-0 gap-1.5">
+            <select data-part="month-select" aria-label="Month" class={selectClass}></select>
+            <select data-part="year-select" aria-label="Year" class={cn(selectClass, "shrink-0")}></select>
+          </div>
+        ) : (
+          <span data-part="month" class="font-medium"></span>
+        )}
         <button type="button" data-part="next-trigger" class={iconButton}>
           <svg
             aria-hidden="true"
@@ -172,7 +187,7 @@ const iconButton =
                 <td class="p-0 has-[[data-in-range]:not([data-outside-range])]:bg-ring/30 has-[[data-range-start]:not([data-hover-range-end]),[data-hover-range-start]]:rounded-l-full has-[[data-range-end],[data-hover-range-end]]:rounded-r-full first:rounded-l-full last:rounded-r-full">
                   <button
                     type="button"
-                    class="mx-auto grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full hover:bg-ring/20 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring data-today:font-bold data-outside-range:invisible data-selected:bg-foreground data-selected:text-surface data-selected:hover:bg-foreground"
+                    class="mx-auto grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full hover:bg-ring/20 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring data-today:font-bold data-disabled:cursor-default data-disabled:opacity-40 data-outside-range:invisible data-selected:bg-foreground data-selected:text-surface data-selected:hover:bg-foreground"
                   ></button>
                 </td>
               ))}

@@ -18,17 +18,22 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   const content = part(root, "content")!;
   const prev = part(root, "prev-trigger")!;
   const next = part(root, "next-trigger")!;
-  const month = part(root, "month")!;
+  const month = part(root, "month");
+  const monthSelect = part<HTMLSelectElement>(root, "month-select");
+  const yearSelect = part<HTMLSelectElement>(root, "year-select");
   const table = part<HTMLTableElement>(root, "table")!;
   const headers = table.querySelectorAll("th");
   const cells = table.querySelectorAll("td");
   const readDates = () => fields.flatMap((field) => (field.value ? [parseDate(field.value)] : []));
   const timeZone = getLocalTimeZone();
+  const latest = yearSelect ? today(timeZone) : undefined;
   const machine = new VanillaMachine(datePicker.machine, {
     id: data.erisId!,
     ids: { trigger: trigger.id },
     defaultValue: readDates(),
     timeZone,
+    min: yearSelect ? parseDate("1900-01-01") : undefined,
+    max: latest,
     disabled: fields[0]!.disabled,
     selectionMode: range ? "range" : "single",
     fixedWeeks: true,
@@ -98,7 +103,23 @@ export function createDatePicker(root: HTMLElement): Cleanup {
 
     spreadProps(prev, api.getPrevTriggerProps());
     spreadProps(next, api.getNextTriggerProps());
-    month.textContent = api.visibleRangeText.start;
+    if (month) month.textContent = api.visibleRangeText.start;
+    if (monthSelect && yearSelect && latest) {
+      const { start } = api.visibleRange;
+      if (!yearSelect.length) {
+        for (const { label, value } of api.getYears().reverse())
+          yearSelect.add(new Option(label, String(value)));
+        for (const { label, value } of api.getMonths({ format: "long" }))
+          monthSelect.add(new Option(label, String(value)));
+      }
+      spreadProps(monthSelect, api.getMonthSelectProps());
+      spreadProps(yearSelect, api.getYearSelectProps());
+      monthSelect.value = String(start.month);
+      yearSelect.value = String(start.year);
+      for (const option of Array.from(monthSelect.options)) {
+        option.disabled = start.year === latest.year && Number(option.value) > latest.month;
+      }
+    }
     spreadProps(table, api.getTableProps());
     api.weekDays.forEach((day, index) => {
       headers[index]!.textContent = day.short;

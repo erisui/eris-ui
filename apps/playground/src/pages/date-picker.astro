@@ -5,6 +5,19 @@ import DatePicker from "@eris/components/date-picker/DatePicker.astro";
 
 <Base title="Date Picker">
   <h1 class="text-[28px] font-semibold">Date Picker</h1>
+  <form id="trip" class="flex w-72 flex-col gap-4">
+    <DatePicker
+      id="basic"
+      label="Departure"
+      name="departure"
+      value="2028-02-28"
+      description="Choose a travel date."
+    />
+    <div class="flex gap-4">
+      <button type="submit">Submit</button>
+      <button type="reset">Reset</button>
+    </div>
+  </form>
   <form id="stay" class="flex w-80 max-w-full flex-col gap-4">
     <DatePicker
       id="range"
@@ -16,20 +29,18 @@ import DatePicker from "@eris/components/date-picker/DatePicker.astro";
     <button type="submit">Book stay</button>
     <button type="reset">Reset stay</button>
   </form>
-  <form id="trip" class="flex w-72 flex-col gap-4">
-    <DatePicker
-      id="basic"
-      label="Departure"
-      name="departure"
-      value="2028-02-28"
-      description="Choose a travel date."
-    />
-    <DatePicker label="Booking date" name="booking" disabled value="2028-01-01" />
-    <div class="flex gap-4">
-      <button type="submit">Submit</button>
-      <button type="reset">Reset</button>
-    </div>
+  <form class="flex w-72 max-w-full flex-col gap-4">
+    <DatePicker id="dob" label="Date of birth" name="birthday" birthDate />
+    <button type="submit">Save birthday</button>
   </form>
+  <DatePicker
+    label="Booking date"
+    name="booking"
+    form="trip"
+    disabled
+    value="2028-01-01"
+    class="w-72 max-w-full"
+  />
   <DatePicker
     id="linked"
     form="trip"

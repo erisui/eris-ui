@@ -12,13 +12,13 @@ import Basic from "../../../demos/date-picker/Basic.astro";
 import basicSrc from "../../../demos/date-picker/Basic.astro?raw";
 import Range from "../../../demos/date-picker/Range.astro";
 import rangeSrc from "../../../demos/date-picker/Range.astro?raw";
+import BirthDate from "../../../demos/date-picker/BirthDate.astro";
+import birthDateSrc from "../../../demos/date-picker/BirthDate.astro?raw";
 import Form from "../../../demos/date-picker/Form.astro";
 import formSrc from "../../../demos/date-picker/Form.astro?raw";
 
-Pick the 10th, then the 20th in the same calendar. The band connects the dates across each week. Press **Done** to close the picker.
-
-<Demo id="date-picker-range" source={rangeSrc}>
-  <Range />
+<Demo id="date-picker-basic" source={basicSrc}>
+  <Basic />
 </Demo>
 
 ## Installation
@@ -29,14 +29,18 @@ Pick the 10th, then the 20th in the same calendar. The band connects the dates a
 
 Set `selectionMode="range"`. Pick the first day, then hover over another day or use the arrow keys to preview the range. Select the second day to keep the range highlighted. You can choose the dates in either order.
 
-Pass two field names to submit the earlier and later dates separately. With a single name like `name="stay"`, read both values with `formData.getAll("stay")`. The form keeps the previous range until you finish the new one. Press Escape to cancel.
+<Demo id="date-picker-range" source={rangeSrc}>
+  <Range />
+</Demo>
 
-## Single date
+Press **Done** to close the calendar. Pass two field names to submit the earlier and later dates separately. With a single name like `name="stay"`, read both values with `formData.getAll("stay")`. The form keeps the previous range until you finish the new one. Press Escape to cancel.
 
-Omit `selectionMode` to close the calendar as soon as you select one date.
+## Date of birth
 
-<Demo id="date-picker-basic" source={basicSrc}>
-  <Basic />
+Use `birthDate` to jump to a year and month before choosing the day. The calendar accepts dates from January 1, 1900 through today in the visitor's time zone.
+
+<Demo id="date-picker-birth-date" source={birthDateSrc}>
+  <BirthDate />
 </Demo>
 
 ## Forms
@@ -70,6 +74,7 @@ Each hidden input whose value changes fires a bubbling `change` event when you c
 | Prop            | Type                           | Purpose                                                                          |
 | --------------- | ------------------------------ | -------------------------------------------------------------------------------- |
 | `label`         | `string`                       | Required visible field label.                                                    |
+| `birthDate`     | `boolean`                      | Show month and year menus for a single birth date.                               |
 | `selectionMode` | `"single"` or `"range"`        | Defaults to `"single"`.                                                          |
 | `value`         | `string` or `[string, string]` | One initial date or a pair in range mode. Use `YYYY-MM-DD`. Omit to start empty. |
 | `name`          | `string` or `[string, string]` | Field name or a pair of start and end names in range mode.                       |
