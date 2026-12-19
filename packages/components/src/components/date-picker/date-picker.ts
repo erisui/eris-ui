@@ -23,12 +23,11 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   const headers = table.querySelectorAll("th");
   const cells = table.querySelectorAll("td");
   const readDates = () => fields.flatMap((field) => (field.value ? [parseDate(field.value)] : []));
-  const initial = readDates();
   const timeZone = getLocalTimeZone();
   const machine = new VanillaMachine(datePicker.machine, {
     id: data.erisId!,
     ids: { trigger: trigger.id },
-    defaultValue: initial,
+    defaultValue: readDates(),
     timeZone,
     disabled: fields[0]!.disabled,
     selectionMode: range ? "range" : "single",
@@ -123,9 +122,11 @@ export function createDatePicker(root: HTMLElement): Cleanup {
       const api = connect();
       if (api.open) api.setOpen(false);
 
-      if (initial.length) api.setValue(initial);
+      // Back navigation can restore a selection different from the native reset defaults.
+      const defaults = readDates();
+      if (defaults.length) api.setValue(defaults);
       else api.clearValue({ focus: false });
-      api.setFocusedValue(initial[0] ?? today(timeZone));
+      api.setFocusedValue(defaults[0] ?? today(timeZone));
     });
   };
 
