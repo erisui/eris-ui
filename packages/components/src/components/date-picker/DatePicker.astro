@@ -1,0 +1,143 @@
+---
+import { parseDate } from "@internationalized/date";
+import { fieldMessages } from "@/lib/eris/field";
+import { cn, uid } from "@/lib/eris/utils";
+
+interface Props {
+  id?: string;
+  label: string;
+  name?: string;
+  form?: string;
+  /** Initial calendar date in YYYY-MM-DD format. */
+  value?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  description?: string;
+  error?: string;
+  class?: string;
+}
+
+const {
+  id = uid("date-picker"),
+  label,
+  name,
+  form,
+  value: initial,
+  placeholder = "Choose a date",
+  disabled,
+  description,
+  error,
+  class: className,
+} = Astro.props;
+const value = initial ? parseDate(initial).toString() : "";
+const { descriptionId, errorId, describedBy, isInvalid } = fieldMessages(id, { description, error });
+const iconButton =
+  "grid size-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40";
+---
+
+<div
+  data-eris="date-picker"
+  data-eris-id={id}
+  data-label={label}
+  data-default-value={value}
+  class={cn("flex flex-col gap-2", className)}
+>
+  <input type="hidden" data-part="hidden-input" name={name} form={form} value={value} disabled={disabled} />
+  <label id={id + "-label"} for={id + "-trigger"} class="text-sm font-medium">
+    {label}
+  </label>
+  <div data-part="control" class="flex items-center gap-1">
+    <button
+      type="button"
+      id={id + "-trigger"}
+      data-part="trigger"
+      disabled={disabled}
+      aria-labelledby={id + "-label " + id + "-value"}
+      aria-describedby={describedBy}
+      aria-invalid={isInvalid || undefined}
+      class="eris-curve flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-field border border-border bg-field px-3.5 text-[15px] text-foreground hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-default disabled:opacity-40"
+    >
+      <span
+        id={id + "-value"}
+        data-part="value-text"
+        data-placeholder={placeholder}
+        class="truncate data-placeholder-shown:text-muted"
+      >
+        {value || placeholder}
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        class="size-5 shrink-0 text-muted"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      >
+        <rect x="2.5" y="4" width="15" height="13.5" rx="3"></rect>
+        <path d="M6 2v4m8-4v4M3 9h14"></path>
+      </svg>
+    </button>
+    <button type="button" data-part="clear-trigger" hidden disabled={disabled} class={iconButton}>
+      <svg aria-hidden="true" class="size-4" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
+        <path d="m4 4 8 8m0-8-8 8"></path>
+      </svg>
+    </button>
+  </div>
+  {description && (
+    <p id={descriptionId} class="text-sm text-muted">
+      {description}
+    </p>
+  )}
+  {error && (
+    <p id={errorId} class="text-sm text-danger">
+      {error}
+    </p>
+  )}
+  <div data-part="positioner" class="z-(--z-index)">
+    <div
+      data-part="content"
+      hidden
+      class="eris-curve z-50 w-[min(19rem,calc(100vw-2rem))] rounded-menu border border-border bg-surface p-3 text-sm text-foreground shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)]"
+    >
+      <div class="mb-2 flex items-center justify-between">
+        <button type="button" data-part="prev-trigger" class={iconButton}>
+          &lsaquo;
+        </button>
+        <span data-part="month" class="font-medium"></span>
+        <button type="button" data-part="next-trigger" class={iconButton}>
+          &rsaquo;
+        </button>
+      </div>
+      <table data-part="table" class="w-full table-fixed text-center tabular-nums">
+        <thead>
+          <tr>
+            {Array.from({ length: 7 }, () => (
+              <th scope="col" class="h-8 text-xs font-normal text-muted"></th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 6 }, () => (
+            <tr>
+              {Array.from({ length: 7 }, () => (
+                <td>
+                  <button
+                    type="button"
+                    class="mx-auto grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring data-today:font-bold data-outside-range:invisible data-selected:bg-foreground data-selected:text-surface data-selected:hover:bg-foreground"
+                  ></button>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountAll } from "@/lib/eris/mount";
+  import { createDatePicker } from "./date-picker";
+  mountAll("date-picker", createDatePicker);
+</script>

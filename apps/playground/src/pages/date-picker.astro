@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+import DatePicker from "@eris/components/date-picker/DatePicker.astro";
+---
+
+<Base title="Date Picker">
+  <h1 class="text-[28px] font-semibold">Date Picker</h1>
+  <form id="trip" class="flex w-72 flex-col gap-4">
+    <DatePicker
+      id="basic"
+      label="Departure"
+      name="departure"
+      value="2028-02-28"
+      description="Choose a travel date."
+    />
+    <DatePicker label="Booking date" name="booking" disabled value="2028-01-01" />
+    <div class="flex gap-4">
+      <button type="submit">Submit</button>
+      <button type="reset">Reset</button>
+    </div>
+  </form>
+  <DatePicker
+    id="linked"
+    form="trip"
+    name="return"
+    label="Return"
+    class="w-72"
+    error="Choose a return date."
+  />
+</Base>

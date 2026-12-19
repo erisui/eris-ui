@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+import { capturePageErrors, expectNoSeriousA11yIssues } from "./helpers";
+
+test("the Date Picker demo selects a day above the install tabs", async ({ page }) => {
+  const errors = capturePageErrors(page);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/docs/components/date-picker/");
+  const demo = page.locator('[data-eris-id="demo-date-picker-basic"]');
+  const trigger = demo.getByRole("button", { name: /^Departure/ });
+  await trigger.click();
+  const grid = demo.getByRole("grid");
+  await expect(grid).toBeInViewport({ ratio: 1 });
+  await expectNoSeriousA11yIssues(page);
+  await grid.getByRole("button").filter({ hasText: /^25$/ }).click();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveText(/\/25\//);
+  await demo.getByRole("tab", { name: "Code" }).click();
+  await expect(demo.getByRole("tabpanel")).toContainText(
+    'import DatePicker from "@/components/ui/date-picker/DatePicker.astro"',
+  );
+  expect(errors).toEqual([]);
+});
+
+test("the form example displays the submitted date and resets", async ({ page }) => {
+  await page.goto("/docs/components/date-picker/");
+  const form = page.locator("#trip-dates");
+  await form.getByRole("button", { name: /^Departure/ }).click();
+  await form.getByRole("grid").getByRole("button").filter({ hasText: /^29$/ }).click();
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(form.locator("output")).toHaveText("departure=2028-02-29");
+  await form.getByRole("button", { name: "Reset" }).click();
+  await expect(form.getByRole("button", { name: /^Departure/ })).toHaveText("02/28/2028");
+});

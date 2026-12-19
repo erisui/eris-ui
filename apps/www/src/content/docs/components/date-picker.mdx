@@ -1,0 +1,63 @@
+---
+title: Date Picker
+description: Choose a single date in a calendar and submit it as YYYY-MM-DD.
+seoTitle: Astro Date Picker
+seoDescription: Add a keyboard-accessible calendar to an Astro form. Select a date, clear it or reset it to the initial value.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/date-picker/Basic.astro";
+import basicSrc from "../../../demos/date-picker/Basic.astro?raw";
+import Form from "../../../demos/date-picker/Form.astro";
+import formSrc from "../../../demos/date-picker/Form.astro?raw";
+
+<Demo id="date-picker-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="date-picker" />
+
+## Forms
+
+Set `name` to include the date in a form. The button shows the date as month/day/year.
+The hidden input sends `YYYY-MM-DD` without a time or time zone.
+
+Pick a day and press **Save** to see the value. Clear the date to send an empty string.
+Press **Reset** to restore the initial date.
+
+<Demo id="date-picker-form" source={formSrc}>
+  <Form />
+</Demo>
+
+The hidden input fires a bubbling `change` event when you select a different date or clear the field.
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Enter or Space on the button | Open the calendar and focus the selected date or today. |
+| Left or Right | Move one day. |
+| Up or Down | Move one week. |
+| Home or End | Move to the first or last day of the month. |
+| Page Up or Page Down | Move one month. Hold Shift to move one year. |
+| Enter or Space on a day | Choose the date and return focus to the button. |
+| Escape | Close the calendar without changing the date and return focus to the button. |
+
+## Props
+
+| Prop | Type | Purpose |
+| --- | --- | --- |
+| `label` | `string` | Required visible field label. |
+| `value` | `string` | Initial date in `YYYY-MM-DD` format. Omit it to start empty. |
+| `name` | `string` | Field name for form submission. |
+| `form` | `string` | ID of a form elsewhere on the page. |
+| `placeholder` | `string` | Text for an empty field. Defaults to "Choose a date". |
+| `disabled` | `boolean` | Prevent changes and omit the field from submission. |
+| `description` | `string` | Hint that screen readers announce with the button. |
+| `error` | `string` | Show an error and mark the field invalid. |
+| `id` | `string` | Unique prefix for the field's IDs. |
+| `class` | `string` | Extra classes on the root element. |

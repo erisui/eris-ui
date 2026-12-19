@@ -1,0 +1,37 @@
+---
+import DatePicker from "@/components/ui/date-picker/DatePicker.astro";
+import Button from "@/components/ui/button/Button.astro";
+---
+
+<form id="trip-dates" class="flex w-64 flex-col gap-4">
+  <DatePicker
+    label="Departure"
+    name="departure"
+    value="2028-02-28"
+    description="Choose your first day away."
+  />
+  <div class="flex gap-3">
+    <Button type="submit" size="sm">
+      Save
+    </Button>
+    <Button type="reset" size="sm" variant="secondary">
+      Reset
+    </Button>
+  </div>
+  <output class="text-sm text-muted"></output>
+</form>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const form = document.querySelector<HTMLFormElement>("#trip-dates");
+    if (!form) return;
+    const output = form.querySelector("output")!;
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      output.value = `departure=${new FormData(form).get("departure")}`;
+    });
+    form.addEventListener("reset", () => {
+      output.value = "";
+    });
+  });
+</script>
