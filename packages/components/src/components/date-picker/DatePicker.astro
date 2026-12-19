@@ -44,8 +44,6 @@ const dates = (Array.isArray(initial) ? initial : initial ? [initial] : [])
   .sort();
 const names = Array.isArray(name) ? name : selectionMode === "range" ? [name, name] : [name];
 const { descriptionId, errorId, describedBy, isInvalid } = fieldMessages(id, { description, error });
-const selectClass =
-  "h-9 min-w-0 cursor-pointer rounded-lg border border-border bg-field px-2 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 const iconButton =
   "grid size-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40";
 ---
@@ -88,7 +86,7 @@ const iconButton =
         data-part="value-text"
         data-placeholder={placeholder}
         data-placeholder-shown={!dates.length ? "" : undefined}
-        class="min-w-0 data-placeholder-shown:text-muted"
+        class="min-w-0 tabular-nums data-placeholder-shown:text-muted"
       >
         {dates.map((date) => date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$2/$3/$1")).join(" to ") ||
           placeholder}
@@ -120,12 +118,12 @@ const iconButton =
     </button>
   </div>
   {description && (
-    <p id={descriptionId} class="text-sm text-muted">
+    <p id={descriptionId} class="text-pretty text-sm text-muted">
       {description}
     </p>
   )}
   {error && (
-    <p id={errorId} class="text-sm text-danger">
+    <p id={errorId} class="text-pretty text-sm text-danger">
       {error}
     </p>
   )}
@@ -133,9 +131,12 @@ const iconButton =
     <div
       data-part="content"
       hidden
-      class="eris-curve z-50 max-h-[calc(100dvh-1rem)] overflow-y-auto w-[min(19rem,calc(100vw-2rem))] rounded-menu border border-border bg-surface p-3 text-sm text-foreground shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)]"
+      class={cn(
+        "eris-curve z-50 max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-[calc(100vw-1rem-env(safe-area-inset-left)-env(safe-area-inset-right))] overflow-y-auto rounded-menu border border-border bg-surface p-3 text-sm text-foreground shadow-lg",
+        birthDate ? "w-80" : "w-76",
+      )}
     >
-      <div class="mb-2 flex items-center justify-between">
+      <div class={cn("mb-2 flex items-center justify-between gap-1", birthDate && "-mx-1")}>
         <button type="button" data-part="prev-trigger" class={iconButton}>
           <svg
             aria-hidden="true"
@@ -149,12 +150,31 @@ const iconButton =
           </svg>
         </button>
         {birthDate ? (
-          <div class="flex min-w-0 gap-1.5">
-            <select data-part="month-select" aria-label="Month" class={selectClass}></select>
-            <select data-part="year-select" aria-label="Year" class={cn(selectClass, "shrink-0")}></select>
+          <div class="flex min-w-0 items-center gap-2">
+            {["month", "year"].map((part) => (
+              <div class={cn("relative", part === "year" ? "shrink-0" : "min-w-0")}>
+                <select
+                  data-part={`${part}-select`}
+                  aria-label={part === "month" ? "Month" : "Year"}
+                  class="h-9 max-w-full cursor-pointer appearance-none rounded-lg border border-border bg-field pl-2.5 pr-7 text-sm font-medium tabular-nums text-foreground hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                ></select>
+                <svg
+                  aria-hidden="true"
+                  class="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-muted"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m4 6 4 4 4-4"></path>
+                </svg>
+              </div>
+            ))}
           </div>
         ) : (
-          <span data-part="month" class="font-medium"></span>
+          <span data-part="month" class="font-medium tabular-nums"></span>
         )}
         <button type="button" data-part="next-trigger" class={iconButton}>
           <svg
@@ -197,13 +217,13 @@ const iconButton =
       </table>
       {selectionMode === "range" && (
         <div class="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
-          <p role="status" data-part="prompt" class="text-xs text-muted">
+          <p role="status" data-part="prompt" class="text-pretty text-xs tabular-nums text-muted">
             Choose a start date
           </p>
           <button
             type="button"
             data-part="done"
-            class="eris-accent cursor-pointer rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50"
+            class="bg-foreground text-surface cursor-pointer rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50"
           >
             Done
           </button>
