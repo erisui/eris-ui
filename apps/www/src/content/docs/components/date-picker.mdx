@@ -1,8 +1,8 @@
 ---
 title: Date Picker
-description: Choose a single date in a calendar and submit it as YYYY-MM-DD.
+description: Choose a date or a date range and submit each date as YYYY-MM-DD.
 seoTitle: Astro Date Picker
-seoDescription: Add a keyboard-accessible calendar to an Astro form. Select a date, clear it or reset it to the initial value.
+seoDescription: Add a keyboard-accessible calendar to an Astro form. Select a date or a range, clear it or reset it to the initial value.
 status: beta
 ---
 
@@ -10,6 +10,8 @@ import Demo from "../../../components/Demo.astro";
 import Install from "../../../components/Install.astro";
 import Basic from "../../../demos/date-picker/Basic.astro";
 import basicSrc from "../../../demos/date-picker/Basic.astro?raw";
+import Range from "../../../demos/date-picker/Range.astro";
+import rangeSrc from "../../../demos/date-picker/Range.astro?raw";
 import Form from "../../../demos/date-picker/Form.astro";
 import formSrc from "../../../demos/date-picker/Form.astro?raw";
 
@@ -20,6 +22,16 @@ import formSrc from "../../../demos/date-picker/Form.astro?raw";
 ## Installation
 
 <Install name="date-picker" />
+
+## Date range
+
+Set `selectionMode="range"` to choose two dates. Pick the first day, then hover over another day or use the arrow keys to preview the range. Select the second day to confirm. You can choose the dates in either order.
+
+<Demo id="date-picker-range" source={rangeSrc}>
+  <Range />
+</Demo>
+
+Pass two field names to submit the earlier and later dates separately. With a single name like `name="stay"`, read both values with `formData.getAll("stay")`. The form keeps the previous range until you finish the new one. Press Escape to cancel.
 
 ## Forms
 
@@ -33,7 +45,7 @@ Press **Reset** to restore the initial date.
   <Form />
 </Demo>
 
-The hidden input fires a bubbling `change` event when you select a different date or clear the field.
+Each hidden input whose value changes fires a bubbling `change` event when you confirm or clear a selection.
 
 ## Keyboard
 
@@ -44,7 +56,7 @@ The hidden input fires a bubbling `change` event when you select a different dat
 | Up or Down | Move one week. |
 | Home or End | Move to the first or last day of the month. |
 | Page Up or Page Down | Move one month. Hold Shift to move one year. |
-| Enter or Space on a day | Choose the date and return focus to the button. |
+| Enter or Space on a day | Choose a date. In range mode, choose the second date to finish and return focus to the button. |
 | Escape | Close the calendar without changing the date and return focus to the button. |
 
 ## Props
@@ -52,10 +64,11 @@ The hidden input fires a bubbling `change` event when you select a different dat
 | Prop | Type | Purpose |
 | --- | --- | --- |
 | `label` | `string` | Required visible field label. |
-| `value` | `string` | Initial date in `YYYY-MM-DD` format. Omit it to start empty. |
-| `name` | `string` | Field name for form submission. |
+| `selectionMode` | `"single"` or `"range"` | Defaults to `"single"`. |
+| `value` | `string` or `[string, string]` | One initial date or a pair in range mode. Use `YYYY-MM-DD`. Omit to start empty. |
+| `name` | `string` or `[string, string]` | Field name or a pair of start and end names in range mode. |
 | `form` | `string` | ID of a form elsewhere on the page. |
-| `placeholder` | `string` | Text for an empty field. Defaults to "Choose a date". |
+| `placeholder` | `string` | Text for an empty field. Defaults to "Choose a date" or "Choose a date range". |
 | `disabled` | `boolean` | Prevent changes and omit the field from submission. |
 | `description` | `string` | Hint that screen readers announce with the button. |
 | `error` | `string` | Show an error and mark the field invalid. |

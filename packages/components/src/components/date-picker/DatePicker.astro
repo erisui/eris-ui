@@ -3,13 +3,10 @@ import { parseDate } from "@internationalized/date";
 import { fieldMessages } from "@/lib/eris/field";
 import { cn, uid } from "@/lib/eris/utils";
 
-interface Props {
+interface FieldProps {
   id?: string;
   label: string;
-  name?: string;
   form?: string;
-  /** Initial calendar date in YYYY-MM-DD format. */
-  value?: string;
   placeholder?: string;
   disabled?: boolean;
   description?: string;
@@ -17,19 +14,29 @@ interface Props {
   class?: string;
 }
 
+type Props = FieldProps &
+  (
+    | { selectionMode?: "single"; value?: string; name?: string }
+    | { selectionMode: "range"; value?: [string, string]; name?: string | [string, string] }
+  );
+
 const {
   id = uid("date-picker"),
   label,
   name,
   form,
   value: initial,
-  placeholder = "Choose a date",
+  selectionMode = "single",
+  placeholder = selectionMode === "range" ? "Choose a date range" : "Choose a date",
   disabled,
   description,
   error,
   class: className,
 } = Astro.props;
-const value = initial ? parseDate(initial).toString() : "";
+const dates = (Array.isArray(initial) ? initial : initial ? [initial] : [])
+  .map((date) => parseDate(date).toString())
+  .sort();
+const names = Array.isArray(name) ? name : selectionMode === "range" ? [name, name] : [name];
 const { descriptionId, errorId, describedBy, isInvalid } = fieldMessages(id, { description, error });
 const iconButton =
   "grid size-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40";
@@ -39,10 +46,19 @@ const iconButton =
   data-eris="date-picker"
   data-eris-id={id}
   data-label={label}
-  data-default-value={value}
+  data-selection-mode={selectionMode}
   class={cn("flex flex-col gap-2", className)}
 >
-  <input type="hidden" data-part="hidden-input" name={name} form={form} value={value} disabled={disabled} />
+  {names.map((field, index) => (
+    <input
+      type="hidden"
+      data-part="hidden-input"
+      name={field}
+      form={form}
+      value={dates[index] ?? ""}
+      disabled={disabled}
+    />
+  ))}
   <label id={id + "-label"} for={id + "-trigger"} class="text-sm font-medium">
     {label}
   </label>
@@ -61,9 +77,9 @@ const iconButton =
         id={id + "-value"}
         data-part="value-text"
         data-placeholder={placeholder}
-        class="truncate data-placeholder-shown:text-muted"
+        class="min-w-0 data-placeholder-shown:text-muted"
       >
-        {value || placeholder}
+        {dates.join(" to ") || placeholder}
       </span>
       <svg
         aria-hidden="true"
@@ -109,6 +125,11 @@ const iconButton =
           &rsaquo;
         </button>
       </div>
+      {selectionMode === "range" && (
+        <p role="status" data-part="prompt" class="mb-1 text-center text-xs text-muted">
+          Choose a start date
+        </p>
+      )}
       <table data-part="table" class="w-full table-fixed text-center tabular-nums">
         <thead>
           <tr>
@@ -121,7 +142,7 @@ const iconButton =
           {Array.from({ length: 6 }, () => (
             <tr>
               {Array.from({ length: 7 }, () => (
-                <td>
+                <td class="has-[[data-in-range]:not([data-outside-range])]:bg-(--eris-highlight) has-[[data-range-start]]:rounded-l-full has-[[data-range-end]]:rounded-r-full">
                   <button
                     type="button"
                     class="mx-auto grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring data-today:font-bold data-outside-range:invisible data-selected:bg-foreground data-selected:text-surface data-selected:hover:bg-foreground"

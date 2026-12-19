@@ -65,11 +65,16 @@ test("clears and resets both wrapped and linked fields", async ({ page }) => {
   await linked.getByRole("button", { name: /next month/ }).click();
   await linked.getByRole("grid").getByRole("button").filter({ hasText: /^15$/ }).click();
   await expect(other).not.toHaveText("Choose a date");
-  await page.getByRole("button", { name: "Reset" }).click();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(trigger).toHaveText("02/28/2028");
   await expect(other).toHaveText("Choose a date");
   await expect
-    .poll(() => page.locator("form").evaluate((form) => Object.fromEntries(new FormData(form))))
+    .poll(() =>
+      page
+        .locator("form")
+        .first()
+        .evaluate((form) => Object.fromEntries(new FormData(form))),
+    )
     .toEqual({ departure: "2028-02-28", return: "" });
 });
 
@@ -92,7 +97,7 @@ test("has no serious accessibility violations closed or open", async ({ page }) 
 });
 
 test("respects a cancelled reset and only emits changes for user edits", async ({ page }) => {
-  const form = page.locator("form");
+  const form = page.locator("form").first();
   await form.evaluate((el) => {
     el.addEventListener("change", () => {
       el.dataset.changes = String(Number(el.dataset.changes ?? 0) + 1);
@@ -101,11 +106,64 @@ test("respects a cancelled reset and only emits changes for user edits", async (
   });
   const basic = erisRoot(page, "basic");
   await basic.getByRole("button", { name: /Clear/ }).click();
-  const reset = page.getByRole("button", { name: "Reset" });
+  const reset = page.getByRole("button", { name: "Reset", exact: true });
   await reset.click();
   const trigger = basic.getByRole("button", { name: /^Departure/ });
   await expect(trigger).toHaveText("Choose a date");
   await reset.click();
   await expect(trigger).toHaveText("02/28/2028");
   await expect(form).toHaveAttribute("data-changes", "1");
+});
+
+test("selects a range across months with the keyboard and submits both dates", async ({ page }) => {
+  const picker = erisRoot(page, "range");
+  const trigger = picker.getByRole("button", { name: /^Stay/ });
+  await trigger.press("Enter");
+  const day = picker.getByRole("grid").locator("button:focus");
+  await expect(day).toHaveText("27");
+  await page.keyboard.press("ArrowRight");
+  await expect(day).toHaveText("28");
+  await page.keyboard.press("Space");
+  await expect(picker.getByRole("status")).toHaveText("Choose an end date");
+  await expect(day).toHaveText("29");
+  await page.keyboard.press("ArrowRight");
+  await expect(day).toHaveText("1");
+  await page.keyboard.press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveText("02/28/2028 to 03/01/2028");
+  await page.getByRole("button", { name: "Book stay" }).click();
+  await expect(page).toHaveURL(/\?arrival=2028-02-28&checkout=2028-03-01$/);
+});
+
+test("previews a range, cancels, sorts reverse clicks, clears and resets", async ({ page }) => {
+  const picker = erisRoot(page, "range");
+  const trigger = picker.getByRole("button", { name: /^Stay/ });
+  const day = (n: number) =>
+    picker
+      .getByRole("grid")
+      .getByRole("button")
+      .filter({ hasText: new RegExp(`^${n}$`) });
+  const values = () =>
+    page.locator("form#stay").evaluate((form: HTMLFormElement) => Object.fromEntries(new FormData(form)));
+  await trigger.click();
+  await day(20).click();
+  await day(15).hover();
+  await expect(day(17).locator("..")).toHaveAttribute("aria-selected", "true");
+  await expect(day(17).locator("..")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(await values()).toEqual({ arrival: "2028-02-27", checkout: "2028-02-29" });
+  await expectNoSeriousViolations(page);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveText("02/27/2028 to 02/29/2028");
+  await trigger.click();
+  await day(20).click();
+  await day(15).click();
+  await expect(trigger).toHaveText("02/15/2028 to 02/20/2028");
+  expect(await values()).toEqual({ arrival: "2028-02-15", checkout: "2028-02-20" });
+  await picker.getByRole("button", { name: "Clear Stay" }).click();
+  await expect(trigger).toHaveText("Choose a date range");
+  expect(await values()).toEqual({ arrival: "", checkout: "" });
+  await page.getByRole("button", { name: "Reset stay" }).click();
+  await expect(trigger).toHaveText("02/27/2028 to 02/29/2028");
+  expect(await values()).toEqual({ arrival: "2028-02-27", checkout: "2028-02-29" });
 });

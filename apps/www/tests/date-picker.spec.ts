@@ -31,3 +31,21 @@ test("the form example displays the submitted date and resets", async ({ page })
   await form.getByRole("button", { name: "Reset" }).click();
   await expect(form.getByRole("button", { name: /^Departure/ })).toHaveText("02/28/2028");
 });
+
+test("starts a fresh range after dismissing an unfinished selection", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/docs/components/date-picker/");
+  const demo = page.locator('[data-eris-id="demo-date-picker-range"]');
+  const trigger = demo.getByRole("button", { name: /^Trip dates/ });
+  await demo.getByRole("button", { name: "Clear Trip dates" }).click();
+  await trigger.click();
+  const day = demo.getByRole("grid").getByRole("button").filter({ hasText: /^12$/ });
+  await day.click();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveText("Choose a date range");
+  await trigger.click();
+  await day.click();
+  await expect(demo.getByRole("status")).toHaveText("Choose an end date");
+  await day.click();
+  await expect(trigger).toHaveText(/^(\d{2}\/12\/\d{4}) to \1$/);
+});

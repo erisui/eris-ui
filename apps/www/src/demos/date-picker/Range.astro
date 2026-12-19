@@ -1,0 +1,11 @@
+---
+import DatePicker from "@/components/ui/date-picker/DatePicker.astro";
+---
+
+<DatePicker
+  label="Trip dates"
+  selectionMode="range"
+  name={["arrival", "checkout"]}
+  value={["2028-02-27", "2028-03-03"]}
+  class="w-80 max-w-full"
+/>

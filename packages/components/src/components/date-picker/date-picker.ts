@@ -1,12 +1,14 @@
 import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import * as datePicker from "@zag-js/date-picker";
 import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
-import { part, type Cleanup } from "@/lib/eris/mount";
+import { part, parts, type Cleanup } from "@/lib/eris/mount";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 export function createDatePicker(root: HTMLElement): Cleanup {
   const data = root.dataset;
-  const hidden = part<HTMLInputElement>(root, "hidden-input")!;
+  const fields = parts<HTMLInputElement>(root, "hidden-input");
+  const range = data.selectionMode === "range";
+  const prompt = part(root, "prompt");
   const trigger = part(root, "trigger")!;
   const text = part(root, "value-text")!;
   const control = part(root, "control")!;
@@ -19,35 +21,52 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   const table = part<HTMLTableElement>(root, "table")!;
   const headers = table.querySelectorAll("th");
   const cells = table.querySelectorAll("td");
-  const initial = data.defaultValue ? [parseDate(data.defaultValue)] : [];
+  const readDates = () => fields.flatMap((field) => (field.value ? [parseDate(field.value)] : []));
+  const initial = readDates();
   const timeZone = getLocalTimeZone();
   const machine = new VanillaMachine(datePicker.machine, {
     id: data.erisId!,
     ids: { trigger: trigger.id },
     defaultValue: initial,
     timeZone,
-    disabled: hidden.disabled,
+    disabled: fields[0]!.disabled,
+    selectionMode: range ? "range" : "single",
     fixedWeeks: true,
     translations: { clearTrigger: `Clear ${data.label}` },
     positioning: positioningFrom(data, "bottom-start"),
     onValueChange({ value }) {
-      const iso = value[0]?.toString() ?? "";
-      if (hidden.value === iso) return;
-      hidden.value = iso;
-      hidden.dispatchEvent(new Event("change", { bubbles: true }));
+      // Keep the last complete range in the form until both endpoints are chosen.
+      if (range && value.length === 1) return;
+      const changed = fields.filter((field, index) => {
+        const iso = value[index]?.toString() ?? "";
+        if (field.value === iso) return false;
+        field.value = iso;
+        return true;
+      });
+      for (const field of changed) field.dispatchEvent(new Event("change", { bubbles: true }));
     },
   });
 
   const connect = () => datePicker.connect(machine.service, normalizeProps);
   const render = () => {
     const api = connect();
+    const choosingEnd = range && api.value.length === 1;
+    if (!api.open && choosingEnd) {
+      const committed = readDates();
+      // Setting an empty array leaves Zag waiting for the second date.
+      if (committed.length) api.setValue(committed);
+      else api.clearValue({ focus: false });
+      return;
+    }
+    const instruction = choosingEnd ? "Choose an end date" : "Choose a start date";
+    if (prompt && prompt.textContent !== instruction) prompt.textContent = instruction;
     spreadProps(root, api.getRootProps());
     spreadProps(control, api.getControlProps());
     spreadProps(trigger, api.getTriggerProps());
     spreadProps(clear, api.getClearTriggerProps());
     spreadProps(positioner, api.getPositionerProps());
     spreadProps(content, api.getContentProps());
-    text.textContent = api.valueAsString[0] ?? text.dataset.placeholder!;
+    text.textContent = api.valueAsString.join(" to ") || text.dataset.placeholder!;
     text.toggleAttribute("data-placeholder-shown", !api.value.length);
     if (!api.open) return;
 
@@ -68,7 +87,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     });
   };
 
-  const form = hidden.form;
+  const form = fields[0]!.form;
   // A later listener can cancel the reset before the browser runs its default action.
   let resetTimer: number | undefined;
   const reset = (event: Event) => {
@@ -76,8 +95,11 @@ export function createDatePicker(root: HTMLElement): Cleanup {
       if (event.defaultPrevented || !root.isConnected) return;
       const api = connect();
       if (api.open) api.setOpen(false);
-      hidden.value = data.defaultValue ?? "";
-      api.setValue(initial);
+      fields.forEach((field, index) => {
+        field.value = initial[index]?.toString() ?? "";
+      });
+      if (initial.length) api.setValue(initial);
+      else api.clearValue({ focus: false });
       api.setFocusedValue(initial[0] ?? today(timeZone));
     });
   };
