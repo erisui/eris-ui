@@ -17,6 +17,7 @@ import textarea from "./components/textarea/meta";
 import radioGroup from "./components/radio-group/meta";
 import toast from "./components/toast/meta";
 import combobox from "./components/combobox/meta";
+import datePicker from "./components/date-picker/meta";
 
 /** Every free registry item. Input to packages/registry-build. */
 export const core: RegistryMeta = {
@@ -55,4 +56,5 @@ export const registry: RegistryMeta[] = [
   radioGroup,
   toast,
   combobox,
+  datePicker,
 ];

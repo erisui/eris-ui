@@ -1,0 +1,87 @@
+---
+title: Date Picker
+description: Choose a date or a date range and submit each date as YYYY-MM-DD.
+seoTitle: Astro Date Picker
+seoDescription: Add a keyboard-accessible calendar to an Astro form. Select a date or a range, clear it or reset it to the initial value.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/date-picker/Basic.astro";
+import basicSrc from "../../../demos/date-picker/Basic.astro?raw";
+import Range from "../../../demos/date-picker/Range.astro";
+import rangeSrc from "../../../demos/date-picker/Range.astro?raw";
+import BirthDate from "../../../demos/date-picker/BirthDate.astro";
+import birthDateSrc from "../../../demos/date-picker/BirthDate.astro?raw";
+import Form from "../../../demos/date-picker/Form.astro";
+import formSrc from "../../../demos/date-picker/Form.astro?raw";
+
+<Demo id="date-picker-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="date-picker" />
+
+## Date range
+
+Set `selectionMode="range"`. Pick the first day, then hover over another day or use the arrow keys to preview the range. Select the second day to keep the range highlighted. You can choose the dates in either order.
+
+<Demo id="date-picker-range" source={rangeSrc}>
+  <Range />
+</Demo>
+
+Press **Done** to close the calendar. Pass two field names to submit the earlier and later dates separately. With a single name like `name="stay"`, read both values with `formData.getAll("stay")`. The form keeps the previous range until you finish the new one. Press Escape to cancel.
+
+## Date of birth
+
+Use `birthDate` to jump to a year and month before choosing the day. The calendar accepts dates from January 1, 1900 through today in the visitor's time zone.
+
+<Demo id="date-picker-birth-date" source={birthDateSrc}>
+  <BirthDate />
+</Demo>
+
+## Forms
+
+Set `name` to include the date in a form. The button shows the date as month/day/year.
+The hidden input sends `YYYY-MM-DD` without a time or time zone.
+
+Pick a day and press **Save** to see the value. Clear the date to send an empty string.
+Press **Reset** to restore the initial date.
+
+<Demo id="date-picker-form" source={formSrc}>
+  <Form />
+</Demo>
+
+Each hidden input whose value changes fires a bubbling `change` event when you confirm or clear a selection.
+
+## Keyboard
+
+| Key                          | Action                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Enter or Space on the button | Open the calendar and focus the selected date or today.                                                |
+| Left or Right                | Move one day.                                                                                          |
+| Up or Down                   | Move one week.                                                                                         |
+| Home or End                  | Move to the first or last day of the month.                                                            |
+| Page Up or Page Down         | Move one month. Hold Shift to move one year.                                                           |
+| Enter or Space on a day      | Choose a date. In range mode, select both dates, then press Tab and activate Done to close the picker. |
+| Escape                       | Cancel an unfinished range or close the calendar with the completed selection.                         |
+
+## Props
+
+| Prop            | Type                           | Purpose                                                                          |
+| --------------- | ------------------------------ | -------------------------------------------------------------------------------- |
+| `label`         | `string`                       | Required visible field label.                                                    |
+| `birthDate`     | `boolean`                      | Show month and year menus for a single birth date.                               |
+| `selectionMode` | `"single"` or `"range"`        | Defaults to `"single"`.                                                          |
+| `value`         | `string` or `[string, string]` | One initial date or a pair in range mode. Use `YYYY-MM-DD`. Omit to start empty. |
+| `name`          | `string` or `[string, string]` | Field name or a pair of start and end names in range mode.                       |
+| `form`          | `string`                       | ID of a form elsewhere on the page.                                              |
+| `placeholder`   | `string`                       | Text for an empty field. Defaults to "Choose a date" or "Choose a date range".   |
+| `disabled`      | `boolean`                      | Prevent changes and omit the field from submission.                              |
+| `description`   | `string`                       | Hint that screen readers announce with the button.                               |
+| `error`         | `string`                       | Show an error and mark the field invalid.                                        |
+| `id`            | `string`                       | Unique prefix for the field's IDs.                                               |
+| `class`         | `string`                       | Extra classes on the root element.                                               |
