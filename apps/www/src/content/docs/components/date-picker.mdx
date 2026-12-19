@@ -15,8 +15,10 @@ import rangeSrc from "../../../demos/date-picker/Range.astro?raw";
 import Form from "../../../demos/date-picker/Form.astro";
 import formSrc from "../../../demos/date-picker/Form.astro?raw";
 
-<Demo id="date-picker-basic" source={basicSrc}>
-  <Basic />
+Pick the 10th, then the 20th in the same calendar. The band connects the dates across each week. Press **Done** to close the picker.
+
+<Demo id="date-picker-range" source={rangeSrc}>
+  <Range />
 </Demo>
 
 ## Installation
@@ -25,13 +27,17 @@ import formSrc from "../../../demos/date-picker/Form.astro?raw";
 
 ## Date range
 
-Set `selectionMode="range"` to choose two dates. Pick the first day, then hover over another day or use the arrow keys to preview the range. Select the second day to confirm. You can choose the dates in either order.
-
-<Demo id="date-picker-range" source={rangeSrc}>
-  <Range />
-</Demo>
+Set `selectionMode="range"`. Pick the first day, then hover over another day or use the arrow keys to preview the range. Select the second day to keep the range highlighted. You can choose the dates in either order.
 
 Pass two field names to submit the earlier and later dates separately. With a single name like `name="stay"`, read both values with `formData.getAll("stay")`. The form keeps the previous range until you finish the new one. Press Escape to cancel.
+
+## Single date
+
+Omit `selectionMode` to close the calendar as soon as you select one date.
+
+<Demo id="date-picker-basic" source={basicSrc}>
+  <Basic />
+</Demo>
 
 ## Forms
 
@@ -56,8 +62,8 @@ Each hidden input whose value changes fires a bubbling `change` event when you c
 | Up or Down | Move one week. |
 | Home or End | Move to the first or last day of the month. |
 | Page Up or Page Down | Move one month. Hold Shift to move one year. |
-| Enter or Space on a day | Choose a date. In range mode, choose the second date to finish and return focus to the button. |
-| Escape | Close the calendar without changing the date and return focus to the button. |
+| Enter or Space on a day | Choose a date. In range mode, select both dates, then press Tab and activate Done to close the picker. |
+| Escape | Cancel an unfinished range or close the calendar with the completed selection. |
 
 ## Props
 

@@ -8,6 +8,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   const data = root.dataset;
   const fields = parts<HTMLInputElement>(root, "hidden-input");
   const range = data.selectionMode === "range";
+  const done = part<HTMLButtonElement>(root, "done");
   const prompt = part(root, "prompt");
   const trigger = part(root, "trigger")!;
   const text = part(root, "value-text")!;
@@ -32,6 +33,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     disabled: fields[0]!.disabled,
     selectionMode: range ? "range" : "single",
     fixedWeeks: true,
+    closeOnSelect: !range,
     translations: { clearTrigger: `Clear ${data.label}` },
     positioning: positioningFrom(data, "bottom-start"),
     onValueChange({ value }) {
@@ -48,6 +50,10 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   });
 
   const connect = () => datePicker.connect(machine.service, normalizeProps);
+  const finish = () => {
+    connect().setOpen(false);
+    trigger.focus();
+  };
   const render = () => {
     const api = connect();
     const choosingEnd = range && api.value.length === 1;
@@ -58,8 +64,13 @@ export function createDatePicker(root: HTMLElement): Cleanup {
       else api.clearValue({ focus: false });
       return;
     }
-    const instruction = choosingEnd ? "Choose an end date" : "Choose a start date";
-    if (prompt && prompt.textContent !== instruction) prompt.textContent = instruction;
+    if (prompt && done) {
+      done.disabled = api.value.length !== 2;
+      const instruction = choosingEnd
+        ? "Choose an end date"
+        : api.valueAsString.join(" to ") || "Choose a start date";
+      if (prompt.textContent !== instruction) prompt.textContent = instruction;
+    }
     spreadProps(root, api.getRootProps());
     spreadProps(control, api.getControlProps());
     spreadProps(trigger, api.getTriggerProps());
@@ -107,11 +118,13 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   render();
   const unsubscribe = machine.subscribe(render);
   machine.start();
+  done?.addEventListener("click", finish);
   form?.addEventListener("reset", reset);
   root.dataset.ready = "";
   return () => {
     window.clearTimeout(resetTimer);
     form?.removeEventListener("reset", reset);
+    done?.removeEventListener("click", finish);
     unsubscribe();
     machine.stop();
     delete root.dataset.ready;

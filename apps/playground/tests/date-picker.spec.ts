@@ -70,10 +70,7 @@ test("clears and resets both wrapped and linked fields", async ({ page }) => {
   await expect(other).toHaveText("Choose a date");
   await expect
     .poll(() =>
-      page
-        .locator("form")
-        .first()
-        .evaluate((form) => Object.fromEntries(new FormData(form))),
+      page.locator("form#trip").evaluate((form: HTMLFormElement) => Object.fromEntries(new FormData(form))),
     )
     .toEqual({ departure: "2028-02-28", return: "" });
 });
@@ -97,7 +94,7 @@ test("has no serious accessibility violations closed or open", async ({ page }) 
 });
 
 test("respects a cancelled reset and only emits changes for user edits", async ({ page }) => {
-  const form = page.locator("form").first();
+  const form = page.locator("form#trip");
   await form.evaluate((el) => {
     el.addEventListener("change", () => {
       el.dataset.changes = String(Number(el.dataset.changes ?? 0) + 1);
@@ -128,6 +125,9 @@ test("selects a range across months with the keyboard and submits both dates", a
   await expect(day).toHaveText("29");
   await page.keyboard.press("ArrowRight");
   await expect(day).toHaveText("1");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(picker.getByRole("button", { name: "Done" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveText("02/28/2028 to 03/01/2028");
@@ -160,6 +160,7 @@ test("previews a range, cancels, sorts reverse clicks, clears and resets", async
   await day(15).click();
   await expect(trigger).toHaveText("02/15/2028 to 02/20/2028");
   expect(await values()).toEqual({ arrival: "2028-02-15", checkout: "2028-02-20" });
+  await picker.getByRole("button", { name: "Done" }).click();
   await picker.getByRole("button", { name: "Clear Stay" }).click();
   await expect(trigger).toHaveText("Choose a date range");
   expect(await values()).toEqual({ arrival: "", checkout: "" });

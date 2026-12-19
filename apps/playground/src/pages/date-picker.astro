@@ -5,6 +5,17 @@ import DatePicker from "@eris/components/date-picker/DatePicker.astro";
 
 <Base title="Date Picker">
   <h1 class="text-[28px] font-semibold">Date Picker</h1>
+  <form id="stay" class="flex w-80 max-w-full flex-col gap-4">
+    <DatePicker
+      id="range"
+      label="Stay"
+      selectionMode="range"
+      name={["arrival", "checkout"]}
+      value={["2028-02-27", "2028-02-29"]}
+    />
+    <button type="submit">Book stay</button>
+    <button type="reset">Reset stay</button>
+  </form>
   <form id="trip" class="flex w-72 flex-col gap-4">
     <DatePicker
       id="basic"
@@ -27,15 +38,4 @@ import DatePicker from "@eris/components/date-picker/DatePicker.astro";
     class="w-72"
     error="Choose a return date."
   />
-  <form id="stay" class="flex w-80 max-w-full flex-col gap-4">
-    <DatePicker
-      id="range"
-      label="Stay"
-      selectionMode="range"
-      name={["arrival", "checkout"]}
-      value={["2028-02-27", "2028-02-29"]}
-    />
-    <button type="submit">Book stay</button>
-    <button type="reset">Reset stay</button>
-  </form>
 </Base>

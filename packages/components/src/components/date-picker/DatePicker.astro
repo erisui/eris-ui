@@ -125,12 +125,10 @@ const iconButton =
           &rsaquo;
         </button>
       </div>
-      {selectionMode === "range" && (
-        <p role="status" data-part="prompt" class="mb-1 text-center text-xs text-muted">
-          Choose a start date
-        </p>
-      )}
-      <table data-part="table" class="w-full table-fixed text-center tabular-nums">
+      <table
+        data-part="table"
+        class="w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-0.5 text-center tabular-nums"
+      >
         <thead>
           <tr>
             {Array.from({ length: 7 }, () => (
@@ -142,10 +140,10 @@ const iconButton =
           {Array.from({ length: 6 }, () => (
             <tr>
               {Array.from({ length: 7 }, () => (
-                <td class="has-[[data-in-range]:not([data-outside-range])]:bg-(--eris-highlight) has-[[data-range-start]]:rounded-l-full has-[[data-range-end]]:rounded-r-full">
+                <td class="p-0 has-[[data-in-range]:not([data-outside-range])]:bg-ring/30 has-[[data-range-start]]:rounded-l-full has-[[data-range-end]]:rounded-r-full first:rounded-l-full last:rounded-r-full">
                   <button
                     type="button"
-                    class="mx-auto grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring data-today:font-bold data-outside-range:invisible data-selected:bg-foreground data-selected:text-surface data-selected:hover:bg-foreground"
+                    class="mx-auto grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full hover:bg-ring/20 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring data-today:font-bold data-outside-range:invisible data-selected:bg-foreground data-selected:text-surface data-selected:hover:bg-foreground"
                   ></button>
                 </td>
               ))}
@@ -153,6 +151,20 @@ const iconButton =
           ))}
         </tbody>
       </table>
+      {selectionMode === "range" && (
+        <div class="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
+          <p role="status" data-part="prompt" class="text-xs text-muted">
+            Choose a start date
+          </p>
+          <button
+            type="button"
+            data-part="done"
+            class="eris-accent cursor-pointer rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default disabled:opacity-50"
+          >
+            Done
+          </button>
+        </div>
+      )}
     </div>
   </div>
 </div>

@@ -49,3 +49,24 @@ test("starts a fresh range after dismissing an unfinished selection", async ({ p
   await day.click();
   await expect(trigger).toHaveText(/^(\d{2}\/12\/\d{4}) to \1$/);
 });
+
+test("keeps the 10th through the 20th highlighted in one calendar until Done", async ({ page }) => {
+  await page.goto("/docs/components/date-picker/");
+  const demo = page.locator('[data-eris-id="demo-date-picker-range"]');
+  const trigger = demo.getByRole("button", { name: /^Trip dates/ });
+  await trigger.click();
+  const grid = demo.getByRole("grid");
+  const day = (n: number) => grid.getByRole("button").filter({ hasText: new RegExp(`^${n}$`) });
+  await day(10).click();
+  const done = demo.getByRole("button", { name: "Done" });
+  await expect(done).toBeDisabled();
+  await day(20).click();
+  await expect(grid).toBeVisible();
+  await expect(grid.getByRole("gridcell", { selected: true })).toHaveCount(11);
+  await expect(demo.getByRole("status")).toHaveText("02/10/2028 to 02/20/2028");
+  for (let i = 10; i <= 20; i++)
+    await expect(day(i).locator("..")).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await done.click();
+  await expect(grid).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
