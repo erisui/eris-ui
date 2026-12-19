@@ -22,9 +22,10 @@ import Button from "@/components/ui/button/Button.astro";
 </form>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
+  function bindForm() {
     const form = document.querySelector<HTMLFormElement>("#trip-dates");
-    if (!form) return;
+    if (!form || form.hasAttribute("data-bound")) return;
+    form.dataset.bound = "";
     const output = form.querySelector("output")!;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -33,5 +34,7 @@ import Button from "@/components/ui/button/Button.astro";
     form.addEventListener("reset", () => {
       output.value = "";
     });
-  });
+  }
+  bindForm();
+  document.addEventListener("astro:page-load", bindForm);
 </script>

@@ -55,28 +55,28 @@ Each hidden input whose value changes fires a bubbling `change` event when you c
 
 ## Keyboard
 
-| Key | Action |
-| --- | --- |
-| Enter or Space on the button | Open the calendar and focus the selected date or today. |
-| Left or Right | Move one day. |
-| Up or Down | Move one week. |
-| Home or End | Move to the first or last day of the month. |
-| Page Up or Page Down | Move one month. Hold Shift to move one year. |
-| Enter or Space on a day | Choose a date. In range mode, select both dates, then press Tab and activate Done to close the picker. |
-| Escape | Cancel an unfinished range or close the calendar with the completed selection. |
+| Key                          | Action                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Enter or Space on the button | Open the calendar and focus the selected date or today.                                                |
+| Left or Right                | Move one day.                                                                                          |
+| Up or Down                   | Move one week.                                                                                         |
+| Home or End                  | Move to the first or last day of the month.                                                            |
+| Page Up or Page Down         | Move one month. Hold Shift to move one year.                                                           |
+| Enter or Space on a day      | Choose a date. In range mode, select both dates, then press Tab and activate Done to close the picker. |
+| Escape                       | Cancel an unfinished range or close the calendar with the completed selection.                         |
 
 ## Props
 
-| Prop | Type | Purpose |
-| --- | --- | --- |
-| `label` | `string` | Required visible field label. |
-| `selectionMode` | `"single"` or `"range"` | Defaults to `"single"`. |
-| `value` | `string` or `[string, string]` | One initial date or a pair in range mode. Use `YYYY-MM-DD`. Omit to start empty. |
-| `name` | `string` or `[string, string]` | Field name or a pair of start and end names in range mode. |
-| `form` | `string` | ID of a form elsewhere on the page. |
-| `placeholder` | `string` | Text for an empty field. Defaults to "Choose a date" or "Choose a date range". |
-| `disabled` | `boolean` | Prevent changes and omit the field from submission. |
-| `description` | `string` | Hint that screen readers announce with the button. |
-| `error` | `string` | Show an error and mark the field invalid. |
-| `id` | `string` | Unique prefix for the field's IDs. |
-| `class` | `string` | Extra classes on the root element. |
+| Prop            | Type                           | Purpose                                                                          |
+| --------------- | ------------------------------ | -------------------------------------------------------------------------------- |
+| `label`         | `string`                       | Required visible field label.                                                    |
+| `selectionMode` | `"single"` or `"range"`        | Defaults to `"single"`.                                                          |
+| `value`         | `string` or `[string, string]` | One initial date or a pair in range mode. Use `YYYY-MM-DD`. Omit to start empty. |
+| `name`          | `string` or `[string, string]` | Field name or a pair of start and end names in range mode.                       |
+| `form`          | `string`                       | ID of a form elsewhere on the page.                                              |
+| `placeholder`   | `string`                       | Text for an empty field. Defaults to "Choose a date" or "Choose a date range".   |
+| `disabled`      | `boolean`                      | Prevent changes and omit the field from submission.                              |
+| `description`   | `string`                       | Hint that screen readers announce with the button.                               |
+| `error`         | `string`                       | Show an error and mark the field invalid.                                        |
+| `id`            | `string`                       | Unique prefix for the field's IDs.                                               |
+| `class`         | `string`                       | Extra classes on the root element.                                               |

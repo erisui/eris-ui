@@ -35,7 +35,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     fixedWeeks: true,
     closeOnSelect: !range,
     translations: { clearTrigger: `Clear ${data.label}` },
-    positioning: positioningFrom(data, "bottom-start"),
+    positioning: { ...positioningFrom(data, "bottom-start"), overlap: true },
     onValueChange({ value }) {
       // Keep the last complete range in the form until both endpoints are chosen.
       if (range && value.length === 1) return;
@@ -50,6 +50,21 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   });
 
   const connect = () => datePicker.connect(machine.service, normalizeProps);
+  // When replacing a completed range, Zag keeps keyboard focus on the previous start.
+  const restart = (event: MouseEvent) => {
+    const button = event.target instanceof Element && event.target.closest("button");
+    if (!button || !button.dataset.value || event.defaultPrevented) return;
+    const api = connect();
+    if (api.value.length === 2) api.setFocusedValue(parseDate(button.dataset.value));
+  };
+  // Zag focuses days with preventScroll. Scroll only the panel on short screens.
+  const revealDay = (event: FocusEvent) => {
+    if (!(event.target instanceof HTMLElement) || content.scrollHeight <= content.clientHeight) return;
+    const panel = content.getBoundingClientRect();
+    const day = event.target.getBoundingClientRect();
+    if (day.top < panel.top) content.scrollTop += day.top - panel.top - 2;
+    else if (day.bottom > panel.bottom) content.scrollTop += day.bottom - panel.bottom + 2;
+  };
   const finish = () => {
     connect().setOpen(false);
     trigger.focus();
@@ -59,7 +74,8 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     const choosingEnd = range && api.value.length === 1;
     if (!api.open && choosingEnd) {
       const committed = readDates();
-      // Setting an empty array leaves Zag waiting for the second date.
+      // Escape can leave Zag waiting for the second date even after restoring a pair.
+      machine.context.set("activeIndex", 0);
       if (committed.length) api.setValue(committed);
       else api.clearValue({ focus: false });
       return;
@@ -73,10 +89,10 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     }
     spreadProps(root, api.getRootProps());
     spreadProps(control, api.getControlProps());
-    spreadProps(trigger, api.getTriggerProps());
-    spreadProps(clear, api.getClearTriggerProps());
+    spreadProps(trigger, { ...api.getTriggerProps(), "aria-haspopup": "dialog" });
+    spreadProps(clear, { ...api.getClearTriggerProps(), hidden: fields[0]!.disabled || !api.value.length });
     spreadProps(positioner, api.getPositionerProps());
-    spreadProps(content, api.getContentProps());
+    spreadProps(content, { ...api.getContentProps(), role: "dialog" });
     text.textContent = api.valueAsString.join(" to ") || text.dataset.placeholder!;
     text.toggleAttribute("data-placeholder-shown", !api.value.length);
     if (!api.open) return;
@@ -106,9 +122,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
       if (event.defaultPrevented || !root.isConnected) return;
       const api = connect();
       if (api.open) api.setOpen(false);
-      fields.forEach((field, index) => {
-        field.value = initial[index]?.toString() ?? "";
-      });
+
       if (initial.length) api.setValue(initial);
       else api.clearValue({ focus: false });
       api.setFocusedValue(initial[0] ?? today(timeZone));
@@ -118,12 +132,16 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   render();
   const unsubscribe = machine.subscribe(render);
   machine.start();
+  table.addEventListener("focusin", revealDay);
+  if (range) table.addEventListener("click", restart, true);
   done?.addEventListener("click", finish);
   form?.addEventListener("reset", reset);
   root.dataset.ready = "";
   return () => {
     window.clearTimeout(resetTimer);
     form?.removeEventListener("reset", reset);
+    table.removeEventListener("focusin", revealDay);
+    table.removeEventListener("click", restart, true);
     done?.removeEventListener("click", finish);
     unsubscribe();
     machine.stop();

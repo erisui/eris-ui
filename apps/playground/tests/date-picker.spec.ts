@@ -32,18 +32,19 @@ test("moves across weeks, months and years without committing on Escape", async 
   await trigger.press("Space");
   const day = page.getByRole("grid").locator("button:focus");
   await expect(day).toHaveText("28");
-  for (const [key, value] of [
+  for (const [key, value, month] of [
     ["ArrowUp", "21"],
     ["ArrowLeft", "20"],
     ["ArrowDown", "27"],
     ["Home", "1"],
     ["End", "29"],
-    ["PageDown", "29"],
-    ["PageUp", "29"],
-    ["Shift+PageDown", "28"],
-    ["Shift+PageUp", "28"],
+    ["PageDown", "29", "March 2028"],
+    ["PageUp", "29", "February 2028"],
+    ["Shift+PageDown", "28", "February 2029"],
+    ["Shift+PageUp", "28", "February 2028"],
   ] as const) {
     await page.keyboard.press(key);
+    if (month) await expect(page.getByRole("grid")).toHaveAccessibleName(month);
     await expect(day).toHaveText(value);
   }
   await page.keyboard.press("Escape");
@@ -167,4 +168,29 @@ test("previews a range, cancels, sorts reverse clicks, clears and resets", async
   await page.getByRole("button", { name: "Reset stay" }).click();
   await expect(trigger).toHaveText("02/27/2028 to 02/29/2028");
   expect(await values()).toEqual({ arrival: "2028-02-27", checkout: "2028-02-29" });
+});
+
+test("restarts a range by click and continues from that day by keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  const picker = erisRoot(page, "range");
+  const trigger = picker.getByRole("button", { name: /^Stay/ });
+  await trigger.click();
+  const dialog = picker.getByRole("dialog");
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  const days = dialog.getByRole("grid").getByRole("button");
+  await days.filter({ hasText: /^10$/ }).click();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.locator("button:focus")).toHaveText("11");
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await days.filter({ hasText: /^15$/ }).hover();
+  await expect(dialog.getByRole("gridcell", { selected: true })).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await picker.getByRole("button", { name: "Clear Stay" }).click();
+  const values = await page.locator("form#stay").evaluate((form: HTMLFormElement) => {
+    form.reset();
+    return Object.fromEntries(new FormData(form));
+  });
+  expect(values).toEqual({ arrival: "2028-02-27", checkout: "2028-02-29" });
 });

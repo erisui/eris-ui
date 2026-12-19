@@ -51,7 +51,9 @@ const iconButton =
 >
   {names.map((field, index) => (
     <input
-      type="hidden"
+      type="text"
+      hidden
+      readonly
       data-part="hidden-input"
       name={field}
       form={form}
@@ -71,15 +73,17 @@ const iconButton =
       aria-labelledby={id + "-label " + id + "-value"}
       aria-describedby={describedBy}
       aria-invalid={isInvalid || undefined}
-      class="eris-curve flex min-h-11 py-2 min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 rounded-field border border-border bg-field px-3.5 text-[15px] text-foreground hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-default disabled:opacity-40"
+      class="eris-curve flex min-h-11 min-w-0 text-left py-2 flex-1 cursor-pointer items-center justify-between gap-3 rounded-field border border-border bg-field px-3.5 text-[15px] text-foreground hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-danger disabled:cursor-default disabled:opacity-40"
     >
       <span
         id={id + "-value"}
         data-part="value-text"
         data-placeholder={placeholder}
+        data-placeholder-shown={!dates.length ? "" : undefined}
         class="min-w-0 data-placeholder-shown:text-muted"
       >
-        {dates.join(" to ") || placeholder}
+        {dates.map((date) => date.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$2/$3/$1")).join(" to ") ||
+          placeholder}
       </span>
       <svg
         aria-hidden="true"
@@ -94,7 +98,14 @@ const iconButton =
         <path d="M6 2v4m8-4v4M3 9h14"></path>
       </svg>
     </button>
-    <button type="button" data-part="clear-trigger" hidden disabled={disabled} class={iconButton}>
+    <button
+      type="button"
+      data-part="clear-trigger"
+      hidden={!dates.length || disabled}
+      aria-label={`Clear ${label}`}
+      disabled={disabled}
+      class={iconButton}
+    >
       <svg aria-hidden="true" class="size-4" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5">
         <path d="m4 4 8 8m0-8-8 8"></path>
       </svg>
@@ -114,7 +125,7 @@ const iconButton =
     <div
       data-part="content"
       hidden
-      class="eris-curve z-50 w-[min(19rem,calc(100vw-2rem))] rounded-menu border border-border bg-surface p-3 text-sm text-foreground shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)]"
+      class="eris-curve z-50 max-h-[calc(100dvh-1rem)] overflow-y-auto w-[min(19rem,calc(100vw-2rem))] rounded-menu border border-border bg-surface p-3 text-sm text-foreground shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)]"
     >
       <div class="mb-2 flex items-center justify-between">
         <button type="button" data-part="prev-trigger" class={iconButton}>
@@ -158,7 +169,7 @@ const iconButton =
           {Array.from({ length: 6 }, () => (
             <tr class="not-has-[button:not([data-outside-range])]:hidden">
               {Array.from({ length: 7 }, () => (
-                <td class="p-0 has-[[data-in-range]:not([data-outside-range])]:bg-ring/30 has-[[data-range-start]]:rounded-l-full has-[[data-range-end]]:rounded-r-full first:rounded-l-full last:rounded-r-full">
+                <td class="p-0 has-[[data-in-range]:not([data-outside-range])]:bg-ring/30 has-[[data-range-start]:not([data-hover-range-end]),[data-hover-range-start]]:rounded-l-full has-[[data-range-end],[data-hover-range-end]]:rounded-r-full first:rounded-l-full last:rounded-r-full">
                   <button
                     type="button"
                     class="mx-auto grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full hover:bg-ring/20 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring data-today:font-bold data-outside-range:invisible data-selected:bg-foreground data-selected:text-surface data-selected:hover:bg-foreground"
