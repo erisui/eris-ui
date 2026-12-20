@@ -69,6 +69,18 @@ const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> =
       await expect(page.getByText("No framework found.")).toBeVisible();
     },
   },
+  "/input": {},
+  "/textarea": {},
+  "/date-picker": {
+    open: async (page) => {
+      await page.getByRole("button", { name: /^Departure/ }).click();
+      await expect(page.getByRole("grid", { name: "February 2028" })).toBeVisible();
+    },
+    range: async (page) => {
+      await page.getByRole("button", { name: /^Stay/ }).click();
+      await expect(page.getByRole("grid", { name: "February 2028" })).toBeVisible();
+    },
+  },
   "/toast": {
     open: async (page) => {
       await page.getByRole("button", { name: "Show error", exact: true }).click();

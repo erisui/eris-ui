@@ -2,7 +2,7 @@
 /**
  * Fails when a component is only half added. For every folder in
  * packages/components/src/components it checks the source files, the registry entry,
- * the playground page and spec, and the docs page, nav entry and demo.
+ * the playground page, spec and theme check, and the docs page, nav entry and demo.
  *
  *   pnpm check:components
  */
@@ -22,6 +22,7 @@ const TESTED_IN_OTHER_SPECS = { button: ["dialog.spec.ts", "focus.spec.ts"] };
 const registry = read(`${src}/registry.ts`);
 const nav = read("apps/www/src/nav.ts");
 const layout = read("apps/playground/src/layouts/Base.astro");
+const themeSpec = read("apps/playground/tests/theme.spec.ts");
 const deps = JSON.parse(read("packages/components/package.json")).dependencies;
 
 const problems = [];
@@ -68,6 +69,9 @@ for (const name of names) {
   else if (!page.includes(`/${name}/`)) fail(`playground page ${pageName}.astro does not use it`);
   if (!SHARES_PLAYGROUND_PAGE[name] && !layout.includes(`href="/${name}"`))
     fail("has no link in the playground nav");
+  const pagePath = pageName === "index" ? "/" : `/${pageName}`;
+  if (!themeSpec.includes(`"${pagePath}": {`))
+    fail(`playground page ${pagePath} is not in STATES in apps/playground/tests/theme.spec.ts`);
 
   const specNames = TESTED_IN_OTHER_SPECS[name] ?? [`${name}.spec.ts`];
   const specs = specNames.map((s) => read(`apps/playground/tests/${s}`));
