@@ -158,6 +158,49 @@ test.describe("Popover", () => {
     await expect(panel(page, "Share this page")).toBeHidden();
   });
 
+  test("multiple triggers anchor the panel and multiple closers keep unique IDs", async ({ page }) => {
+    const multi = erisRoot(page, "multi");
+    const first = trigger(page, "First trigger");
+    const second = trigger(page, "Second trigger");
+    const firstId = await first.getAttribute("id");
+    const secondId = await second.getAttribute("id");
+    expect(firstId).toBeTruthy();
+    expect(secondId).toBeTruthy();
+    expect(firstId).not.toBe(secondId);
+
+    const closerIds = await multi
+      .locator('[data-part="close-trigger"]')
+      .evaluateAll((els) => els.map((el) => el.id));
+    expect(closerIds).toHaveLength(2);
+    expect(closerIds.every(Boolean)).toBe(true);
+    expect(new Set(closerIds).size).toBe(2);
+
+    await first.click();
+    await expect(first).toHaveAttribute("aria-expanded", "true");
+    await expect(second).toHaveAttribute("aria-expanded", "false");
+    const shownFirst = await settled(panel(page, "Shared popover"));
+    const firstBox = (await first.boundingBox())!;
+    const secondBox = (await second.boundingBox())!;
+    const center = (box: { x: number; width: number }) => box.x + box.width / 2;
+    expect(Math.abs(center(shownFirst) - center(firstBox))).toBeLessThan(
+      Math.abs(center(shownFirst) - center(secondBox)),
+    );
+    await trigger(page, "Close first").click();
+    await expect(panel(page, "Shared popover")).toBeHidden();
+    await expect(first).toBeFocused();
+
+    await second.click();
+    await expect(first).toHaveAttribute("aria-expanded", "false");
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    const shownSecond = await settled(panel(page, "Shared popover"));
+    expect(Math.abs(center(shownSecond) - center(secondBox))).toBeLessThan(
+      Math.abs(center(shownSecond) - center(firstBox)),
+    );
+    await trigger(page, "Close second").click();
+    await expect(panel(page, "Shared popover")).toBeHidden();
+    await expect(second).toBeFocused();
+  });
+
   test("has no serious accessibility violations, closed and open", async ({ page }) => {
     await expectNoSeriousViolations(page);
     await trigger(page, "Share").click();

@@ -30,13 +30,20 @@ export function createPopover(root: HTMLElement): Cleanup {
   };
   const render = () => {
     const api = popover.connect(machine.service, normalizeProps);
-    triggers.forEach((el) => spreadProps(el, api.getTriggerProps()));
+    triggers.forEach((el, i) =>
+      spreadProps(
+        el,
+        triggers.length > 1 ? api.getTriggerProps({ value: String(i) }) : api.getTriggerProps(),
+      ),
+    );
     if (positioner) spreadProps(positioner, api.getPositionerProps());
     if (content) spreadProps(content, api.getContentProps());
     if (title) spreadProps(title, api.getTitleProps());
     if (description) spreadProps(description, api.getDescriptionProps());
-    closers.forEach((el) => {
-      spreadProps(el, api.getCloseTriggerProps());
+    closers.forEach((el, i) => {
+      const closeProps = api.getCloseTriggerProps();
+      if (i > 0 && closeProps.id) closeProps.id = `${closeProps.id}:${i}`;
+      spreadProps(el, closeProps);
       // Zag names every close button "close". Visible text is the better name, and a
       // label that differs from it breaks voice control.
       if (el.textContent?.trim()) el.removeAttribute("aria-label");

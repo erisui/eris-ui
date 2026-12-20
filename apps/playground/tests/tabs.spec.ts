@@ -203,3 +203,41 @@ test.describe("Tabs", () => {
     expect(serious, JSON.stringify(serious.map((v) => v.id))).toEqual([]);
   });
 });
+
+test.describe("Tabs SSR before scripts mount", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("shows the default panel, avoids flashing panel 1, and scopes the rule to direct children", async ({
+    page,
+  }) => {
+    await page.goto("/tabs");
+
+    // Without defaultValue, only the first panel is visible.
+    const settingsPanels = group(page, "settings").locator(':scope > [data-part="content"]');
+    await expect(settingsPanels.nth(0)).toBeVisible();
+    await expect(settingsPanels.nth(1)).toBeHidden();
+
+    // With defaultValue and defaultOpen, only the non-first default panel is visible.
+    const codePanels = group(page, "code").locator(':scope > [data-part="content"]');
+    await expect(codePanels.nth(0)).toBeHidden();
+    await expect(codePanels.nth(1)).toBeVisible();
+    await expect(codePanels.nth(2)).toBeHidden();
+
+    // With defaultValue and no defaultOpen, panel 1 does not flash before JS mounts.
+    const latePanels = group(page, "many-late").locator(':scope > [data-part="content"]');
+    await expect(latePanels.nth(0)).toBeHidden();
+
+    // Nested [data-part="content"] elements are not matched by the outer unready tabs rule.
+    const nestedDisplay = await group(page, "nested")
+      .locator('[data-eris="dialog"] [data-part="content"]')
+      .evaluate((el) => {
+        const probe = el.cloneNode(false) as HTMLElement;
+        probe.hidden = false;
+        el.after(probe);
+        const display = getComputedStyle(probe).display;
+        probe.remove();
+        return display;
+      });
+    expect(nestedDisplay).not.toBe("none");
+  });
+});

@@ -93,6 +93,23 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
     </div>
   </section>
 
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Multiple triggers and closers</h2>
+    <div class="flex flex-wrap gap-6">
+      <Popover id="multi">
+        <PopoverTrigger>First trigger</PopoverTrigger>
+        <PopoverTrigger variant="secondary">Second trigger</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle>Shared popover</PopoverTitle>
+          <div class="flex gap-2">
+            <PopoverClose>Close first</PopoverClose>
+            <PopoverClose>Close second</PopoverClose>
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  </section>
+
   <section class="flex flex-col items-start gap-4 pb-40">
     <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Inside a dialog</h2>
     <Dialog id="host">
