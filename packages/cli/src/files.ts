@@ -1,17 +1,41 @@
-import { dirname, join, posix } from "node:path";
+import { dirname, isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { atRule, parse, type AtRule } from "postcss";
 import type { ErisConfig } from "./config.ts";
 import type { RegistryFile } from "./registry.ts";
 
 export const THEME_FILE = "eris-theme.css";
 
+/** The project folder a registry file must stay inside, and where it lands, both relative to the project root. */
+function place(file: RegistryFile, config: ErisConfig): [base: string, rel: string] {
+  const p = file.path;
+  if (/[\0\\]/.test(p) || posix.isAbsolute(p) || win32.isAbsolute(p) || p.split("/").includes(".."))
+    throw new Error(`Refusing the unsafe registry path ${JSON.stringify(p)}.`);
+  if (p.startsWith("lib/eris/"))
+    return [config.paths.lib, posix.join(config.paths.lib, p.slice("lib/eris/".length))];
+  if (p.startsWith("components/"))
+    return [config.paths.components, posix.join(config.paths.components, p.slice("components/".length))];
+  if (p === "styles/theme.css") return [".", posix.join(posix.dirname(config.css), THEME_FILE)];
+  throw new Error(`Do not know where to put ${p}`);
+}
+
 /** Where a registry file lands in the user's project, relative to the project root. */
 export function targetPath(file: RegistryFile, config: ErisConfig): string {
-  const p = file.path;
-  if (p.startsWith("lib/eris/")) return posix.join(config.paths.lib, p.slice("lib/eris/".length));
-  if (p.startsWith("components/")) return posix.join(config.paths.components, p.slice("components/".length));
-  if (p === "styles/theme.css") return posix.join(posix.dirname(config.css), THEME_FILE);
-  throw new Error(`Do not know where to put ${p}`);
+  return place(file, config)[1];
+}
+
+/** The absolute path of `rel`. Throws unless it is strictly inside `base`. Both are relative to `cwd`. */
+export function resolveInside(cwd: string, base: string, rel: string): string {
+  const dest = resolve(cwd, rel);
+  const fromBase = relative(resolve(cwd, base), dest);
+  if (!fromBase || fromBase === ".." || fromBase.startsWith(`..${sep}`) || isAbsolute(fromBase))
+    throw new Error(`Refusing ${rel}: it is outside ${base === "." ? "the project" : base}.`);
+  return dest;
+}
+
+/** A registry file's path relative to the project root, and the absolute path to read or write. */
+export function destination(cwd: string, file: RegistryFile, config: ErisConfig) {
+  const [base, rel] = place(file, config);
+  return { rel, dest: resolveInside(cwd, base, rel) };
 }
 
 /** Point the component's imports at the user's aliases. */

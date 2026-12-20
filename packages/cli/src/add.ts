@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { readConfig, type ErisConfig } from "./config.ts";
-import { rewrite, targetPath } from "./files.ts";
+import { destination, rewrite } from "./files.ts";
 import { log } from "./log.ts";
 import { addArgs, detectPackageManager, installedDeps, readPackageJson, run } from "./pm.ts";
 import { resolveItems } from "./registry.ts";
@@ -28,8 +28,7 @@ export async function installItems(cwd: string, config: ErisConfig, names: strin
 
   for (const item of items) {
     for (const file of item.files) {
-      const rel = targetPath(file, config);
-      const dest = join(cwd, rel);
+      const { rel, dest } = destination(cwd, file, config);
       const content = rewrite(file.content, config);
       if (existsSync(dest)) {
         const current = await readFile(dest, "utf8");
