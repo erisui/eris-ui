@@ -1,5 +1,5 @@
 import * as tooltip from "@zag-js/tooltip";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import type { Cleanup } from "@/lib/eris/mount";
 import { positioningFrom } from "@/lib/eris/positioning";
 
@@ -72,6 +72,11 @@ export function createTooltip(root: HTMLElement): Cleanup {
     else trigger.removeAttribute("aria-describedby");
   };
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = connect();
     spreadProps(positioner, unnamed(api.getPositionerProps()));
@@ -91,6 +96,7 @@ export function createTooltip(root: HTMLElement): Cleanup {
     describe(false);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

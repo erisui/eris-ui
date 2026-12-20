@@ -1,6 +1,6 @@
 import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import * as datePicker from "@zag-js/date-picker";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
 import { positioningFrom } from "@/lib/eris/positioning";
 
@@ -72,6 +72,11 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   const finish = () => {
     connect().setOpen(false);
     trigger.focus();
+  };
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
   };
   const render = () => {
     const api = connect();
@@ -167,6 +172,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     done?.removeEventListener("click", finish);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

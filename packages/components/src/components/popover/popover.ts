@@ -1,5 +1,5 @@
 import * as popover from "@zag-js/popover";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
 import { positioningFrom } from "@/lib/eris/positioning";
 
@@ -23,6 +23,11 @@ export function createPopover(root: HTMLElement): Cleanup {
     positioning: positioningFrom(data, "bottom"),
   });
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = popover.connect(machine.service, normalizeProps);
     triggers.forEach((el) => spreadProps(el, api.getTriggerProps()));
@@ -48,6 +53,7 @@ export function createPopover(root: HTMLElement): Cleanup {
   return () => {
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

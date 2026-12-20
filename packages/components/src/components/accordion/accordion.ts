@@ -1,5 +1,5 @@
 import * as accordion from "@zag-js/accordion";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { parts, type Cleanup } from "@/lib/eris/mount";
 
 /** Start a Zag accordion machine for one [data-eris="accordion"] root. Returns its cleanup. */
@@ -32,6 +32,11 @@ export function createAccordion(root: HTMLElement): Cleanup {
     defaultValue: multiple ? open : open.slice(0, 1),
   });
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = accordion.connect(machine.service, normalizeProps);
     spreadProps(root, api.getRootProps());
@@ -50,6 +55,7 @@ export function createAccordion(root: HTMLElement): Cleanup {
   return () => {
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }
