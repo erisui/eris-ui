@@ -12,6 +12,7 @@
     "test:e2e": "turbo run test:e2e",
     "format": "prettier --write .",
     "test": "turbo run test",
+    "test:scripts": "node --test scripts/scripts.test.mjs",
     "registry": "pnpm --filter @eris-ui/registry-build build",
     "new:component": "node scripts/new-component.mjs",
     "check:components": "node scripts/check-components.mjs",

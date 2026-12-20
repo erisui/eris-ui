@@ -37,6 +37,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:components
       - run: pnpm check:theme
+      - run: pnpm test:scripts
       - run: pnpm check
       - run: pnpm build
       - run: pnpm test
