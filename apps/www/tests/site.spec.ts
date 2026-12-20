@@ -353,10 +353,12 @@ test.describe("light theme", () => {
       await page.goto(path);
       await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
       await expectNoSeriousA11yIssues(page);
-      await page.screenshot({
-        path: `test-results/theme/light${path === "/" ? "/index" : path.replace(/\/$/, "")}.png`,
-        fullPage: true,
-      });
+      if (process.env.SAVE_THEME_SCREENSHOTS === "1") {
+        await page.screenshot({
+          path: `test-results/theme/light${path === "/" ? "/index" : path.replace(/\/$/, "")}.png`,
+          fullPage: true,
+        });
+      }
     });
   }
 

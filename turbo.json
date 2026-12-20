@@ -11,7 +11,7 @@
     "test:e2e": {
       "dependsOn": ["build"],
       "cache": false,
-      "passThroughEnv": ["PLAYWRIGHT_*", "CHROME_PATH"]
+      "passThroughEnv": ["PLAYWRIGHT_*", "CHROME_PATH", "SAVE_THEME_SCREENSHOTS"]
     },
     "dev": {
       "cache": false,
@@ -22,7 +22,7 @@
     },
     "@eris-ui/registry-build#build": {
       "dependsOn": ["^build"],
-      "cache": false
+      "outputs": ["../../apps/www/public/r/**"]
     }
   }
 }
