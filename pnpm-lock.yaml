@@ -204,6 +204,9 @@ importers:
         specifier: ^4.0.0
         version: 4.3.5
     devDependencies:
+      '@astrojs/check':
+        specifier: ^0.9.12
+        version: 0.9.12(prettier-plugin-astro@1.1.2(prettier@3.9.10))(prettier@3.9.10)(typescript@5.9.3)
       '@eris-ui/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
