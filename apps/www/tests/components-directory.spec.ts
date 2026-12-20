@@ -130,7 +130,7 @@ test("/docs/components/ direct load supports multi-item arrow navigation at 390p
   const filter = directory.getByRole("searchbox", { name: "Filter components" });
   const accordion = directory.getByRole("link", { name: "Accordion", exact: true });
   const button = directory.getByRole("link", { name: "Button", exact: true });
-  const checkbox = directory.getByRole("link", { name: "Checkbox", exact: true });
+  const buttonGroup = directory.getByRole("link", { name: "Button Group", exact: true });
 
   await filter.focus();
   await expect(filter).toBeFocused();
@@ -142,7 +142,7 @@ test("/docs/components/ direct load supports multi-item arrow navigation at 390p
   await expect(button).toBeFocused();
 
   await page.keyboard.press("ArrowDown");
-  await expect(checkbox).toBeFocused();
+  await expect(buttonGroup).toBeFocused();
 
   await page.keyboard.press("ArrowUp");
   await expect(button).toBeFocused();

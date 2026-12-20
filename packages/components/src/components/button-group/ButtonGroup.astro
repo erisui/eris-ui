@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@/lib/eris/utils";
+
+type Props = HTMLAttributes<"div">;
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<!-- Joins the buttons inside it into one pill: only the outer ends stay round, and each button
+     after the first slides 1px left so neighbouring borders overlap instead of doubling.
+     A focused button is raised so its focus ring is not hidden under the next button. -->
+<div
+  role="group"
+  class={cn(
+    "isolate inline-flex max-w-full *:relative *:rounded-none *:first:rounded-l-pill *:last:rounded-r-pill *:not-first:-ml-px *:focus-visible:z-10",
+    className,
+  )}
+  {...rest}
+>
+  <slot />
+</div>

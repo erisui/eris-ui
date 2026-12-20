@@ -59,27 +59,28 @@ npx eris-ui@latest diff dialog
 
 ## Components
 
-| Component                                                      | Description                                                                         |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [Accordion](https://erisui.dev/docs/components/accordion/)     | Stacked sections that expand and collapse, one or several at a time.                |
-| [Button](https://erisui.dev/docs/components/button/)           | A pill button with five variants and four sizes.                                    |
-| [Checkbox](https://erisui.dev/docs/components/checkbox/)       | A box that is checked, unchecked or mixed, and submits with forms.                  |
-| [Combobox](https://erisui.dev/docs/components/combobox/)       | An editable select that filters options as you type and submits the chosen value.   |
-| [Date Picker](https://erisui.dev/docs/components/date-picker/) | Choose a date or range and submit each date as YYYY-MM-DD.                          |
-| [Dialog](https://erisui.dev/docs/components/dialog/)           | A modal window that traps focus until it closes.                                    |
-| [Heatmap](https://erisui.dev/docs/components/heatmap/)         | A grid of small squares, each shaded by its value, such as activity per day.        |
-| [Input](https://erisui.dev/docs/components/input/)             | A text field with its label, hint and error wired up for screen readers.            |
-| [Kbd](https://erisui.dev/docs/components/kbd/)                 | A key or shortcut drawn as a keycap.                                                |
-| [Menu](https://erisui.dev/docs/components/menu/)               | A dropdown list of actions, links and options.                                      |
-| [Popover](https://erisui.dev/docs/components/popover/)         | A floating panel that opens next to its trigger.                                    |
-| [Radio Group](https://erisui.dev/docs/components/radio-group/) | A set of options where one can be checked, and the form sends its value.            |
-| [Select](https://erisui.dev/docs/components/select/)           | A styled list of options that submits with forms like a native select.              |
-| [Snippet](https://erisui.dev/docs/components/snippet/)         | A shell command with an icon copy button that confirms the copy.                    |
-| [Switch](https://erisui.dev/docs/components/switch/)           | An on and off toggle that submits with forms like a checkbox.                       |
-| [Tabs](https://erisui.dev/docs/components/tabs/)               | Panels of content shown one at a time, with arrow-key navigation.                   |
-| [Textarea](https://erisui.dev/docs/components/textarea/)       | A multi-line text field with its label, hint and error wired up for screen readers. |
-| [Toast](https://erisui.dev/docs/components/toast/)             | Brief notifications that stack in a corner, with actions and a focus shortcut.      |
-| [Tooltip](https://erisui.dev/docs/components/tooltip/)         | A short hint shown when an element is hovered or focused.                           |
+| Component                                                        | Description                                                                         |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [Accordion](https://erisui.dev/docs/components/accordion/)       | Stacked sections that expand and collapse, one or several at a time.                |
+| [Button](https://erisui.dev/docs/components/button/)             | A pill button with five variants and four sizes.                                    |
+| [Button Group](https://erisui.dev/docs/components/button-group/) | Joins related buttons into one pill and names them as a group for screen readers.   |
+| [Checkbox](https://erisui.dev/docs/components/checkbox/)         | A box that is checked, unchecked or mixed, and submits with forms.                  |
+| [Combobox](https://erisui.dev/docs/components/combobox/)         | An editable select that filters options as you type and submits the chosen value.   |
+| [Date Picker](https://erisui.dev/docs/components/date-picker/)   | Choose a date or range and submit each date as YYYY-MM-DD.                          |
+| [Dialog](https://erisui.dev/docs/components/dialog/)             | A modal window that traps focus until it closes.                                    |
+| [Heatmap](https://erisui.dev/docs/components/heatmap/)           | A grid of small squares, each shaded by its value, such as activity per day.        |
+| [Input](https://erisui.dev/docs/components/input/)               | A text field with its label, hint and error wired up for screen readers.            |
+| [Kbd](https://erisui.dev/docs/components/kbd/)                   | A key or shortcut drawn as a keycap.                                                |
+| [Menu](https://erisui.dev/docs/components/menu/)                 | A dropdown list of actions, links and options.                                      |
+| [Popover](https://erisui.dev/docs/components/popover/)           | A floating panel that opens next to its trigger.                                    |
+| [Radio Group](https://erisui.dev/docs/components/radio-group/)   | A set of options where one can be checked, and the form sends its value.            |
+| [Select](https://erisui.dev/docs/components/select/)             | A styled list of options that submits with forms like a native select.              |
+| [Snippet](https://erisui.dev/docs/components/snippet/)           | A shell command with an icon copy button that confirms the copy.                    |
+| [Switch](https://erisui.dev/docs/components/switch/)             | An on and off toggle that submits with forms like a checkbox.                       |
+| [Tabs](https://erisui.dev/docs/components/tabs/)                 | Panels of content shown one at a time, with arrow-key navigation.                   |
+| [Textarea](https://erisui.dev/docs/components/textarea/)         | A multi-line text field with its label, hint and error wired up for screen readers. |
+| [Toast](https://erisui.dev/docs/components/toast/)               | Brief notifications that stack in a corner, with actions and a focus shortcut.      |
+| [Tooltip](https://erisui.dev/docs/components/tooltip/)           | A short hint shown when an element is hovered or focused.                           |
 
 ## Contributing
 

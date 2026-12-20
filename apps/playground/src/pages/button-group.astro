@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+import Button from "@eris/components/button/Button.astro";
+import ButtonGroup from "@eris/components/button-group/ButtonGroup.astro";
+---
+
+<Base title="Button Group">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Button Group</h1>
+    <p class="text-muted">
+      Tab through the group: each button keeps its own tab stop and its focus ring shows in full.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Basic</h2>
+    <ButtonGroup id="basic" aria-label="Text alignment">
+      <Button variant="secondary">Left</Button>
+      <Button variant="secondary">Center</Button>
+      <Button variant="secondary">Right</Button>
+    </ButtonGroup>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Single button</h2>
+    <ButtonGroup id="single" aria-label="Export">
+      <Button variant="secondary">Export</Button>
+    </ButtonGroup>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Small</h2>
+    <ButtonGroup aria-label="Zoom">
+      <Button variant="secondary" size="sm" aria-label="Zoom out">
+        −
+      </Button>
+      <Button variant="secondary" size="sm">
+        100%
+      </Button>
+      <Button variant="secondary" size="sm" aria-label="Zoom in">
+        +
+      </Button>
+    </ButtonGroup>
+  </section>
+</Base>

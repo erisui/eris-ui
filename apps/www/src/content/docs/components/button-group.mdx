@@ -1,0 +1,36 @@
+---
+title: Button Group
+description: Use Button Group in Astro to join related buttons into one pill. Screen readers announce the buttons as a named group, and each button keeps its own tab stop.
+seoTitle: Astro Button Group Component
+seoDescription: Accessible button group component for Astro. Joins Eris UI buttons into one pill with role="group" and an aria-label, with zero client scripts.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/button-group/Basic.astro";
+import basicSrc from "../../../demos/button-group/Basic.astro?raw";
+
+<Demo id="button-group-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="button-group" />
+
+## Usage
+
+Put `Button`s inside `ButtonGroup`. Only the outer ends stay round, and neighbouring borders overlap so the line between two buttons stays 1px. The `secondary` variant reads best, because its border draws that line.
+
+Give the group an `aria-label`, such as "Text alignment". Screen readers read it when focus moves into the group, so people hear what the buttons have in common.
+
+## Keyboard
+
+Each button is its own tab stop, so <kbd>Tab</kbd> moves through them in order. A group of buttons where one stays selected, such as a view switcher, is a [Radio Group](/docs/components/radio-group/), which moves between options with the arrow keys.
+
+## Parts
+
+| Component     | Renders                                                    |
+| ------------- | ---------------------------------------------------------- |
+| `ButtonGroup` | A `<div role="group">`. Other attributes go straight to it |
