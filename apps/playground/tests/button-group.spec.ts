@@ -65,6 +65,22 @@ test.describe("Button Group", () => {
     await expect(page.getByRole("menuitem", { name: "Copy link" })).toBeVisible();
   });
 
+  test("vertical: stacked, the same width, round only at the top and bottom", async ({ page }) => {
+    const buttons = page.locator("#vertical > button");
+    const corners = (i: number) =>
+      buttons.nth(i).evaluate((el) => {
+        const s = getComputedStyle(el);
+        return [s.borderTopLeftRadius, s.borderBottomLeftRadius];
+      });
+    expect(await corners(0)).toEqual(["16px", "0px"]);
+    expect(await corners(1)).toEqual(["0px", "0px"]);
+    expect(await corners(2)).toEqual(["0px", "16px"]);
+
+    const boxes = await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+    expect(boxes[1].top).toBeCloseTo(boxes[0].bottom - 1, 1);
+    expect(new Set(boxes.map((b) => b.width)).size).toBe(1);
+  });
+
   test("has no serious accessibility violations", async ({ page }) => {
     await expectNoSeriousViolations(page);
   });

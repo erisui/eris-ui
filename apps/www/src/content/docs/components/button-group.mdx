@@ -14,6 +14,8 @@ import Sizes from "../../../demos/button-group/Sizes.astro";
 import sizesSrc from "../../../demos/button-group/Sizes.astro?raw";
 import Icons from "../../../demos/button-group/Icons.astro";
 import iconsSrc from "../../../demos/button-group/Icons.astro?raw";
+import Vertical from "../../../demos/button-group/Vertical.astro";
+import verticalSrc from "../../../demos/button-group/Vertical.astro?raw";
 
 <Demo id="button-group-basic" source={basicSrc}>
   <Basic />
@@ -47,14 +49,29 @@ The group has no `size` prop. Set `size` on each `Button`, and give every button
   <Icons />
 </Demo>
 
+## Vertical
+
+`orientation="vertical"` stacks the buttons and makes them the same width. The top and bottom ends use the menu radius instead of a full pill, which would bulge on a stacked button.
+
+<Demo id="button-group-vertical" source={verticalSrc}>
+  <Vertical />
+</Demo>
+
 ## Keyboard
 
 Each button is its own tab stop, so <kbd>Tab</kbd> moves through them in order. A group of buttons where one stays selected, such as a view switcher, is a [Radio Group](/docs/components/radio-group/), which moves between options with the arrow keys.
 
 ## Parts
 
-| Component     | Renders                                                          |
-| ------------- | ---------------------------------------------------------------- |
-| `ButtonGroup` | A `<div role="group">`. Props: `aria-label` or `aria-labelledby` |
+| Component     | Renders                |
+| ------------- | ---------------------- |
+| `ButtonGroup` | A `<div role="group">` |
+
+## Props
+
+| Prop                              | Type                         | Default        |
+| --------------------------------- | ---------------------------- | -------------- |
+| `orientation`                     | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `aria-label` or `aria-labelledby` | `string`                     | required       |
 
 Other attributes go straight to the `<div>`.
