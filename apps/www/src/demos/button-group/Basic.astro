@@ -8,78 +8,42 @@ import MenuItem from "@/components/ui/menu/MenuItem.astro";
 ---
 
 <div class="flex flex-wrap items-center justify-center gap-2">
-  <!-- History: icon-only buttons each need an aria-label -->
-  <ButtonGroup aria-label="History">
-    <Button size="icon" variant="secondary" aria-label="Undo">
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M6 4 3 7l3 3"></path>
-        <path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"></path>
-      </svg>
-    </Button>
-    <Button size="icon" variant="secondary" aria-label="Redo">
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m10 4 3 3-3 3"></path>
-        <path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H8"></path>
-      </svg>
-    </Button>
-  </ButtonGroup>
+  <!-- A single action needs no group -->
+  <Button size="icon" variant="secondary" aria-label="Refresh">
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M13 8a5 5 0 1 1-1.5-3.6"></path>
+      <path d="M13 2.5v3h-3"></path>
+    </svg>
+  </Button>
 
-  <!-- Text formatting -->
-  <ButtonGroup aria-label="Text formatting">
-    <Button size="icon" variant="secondary" aria-label="Bold">
-      <span aria-hidden="true" class="font-bold">
-        B
-      </span>
-    </Button>
-    <Button size="icon" variant="secondary" aria-label="Italic">
-      <span aria-hidden="true" class="italic font-serif">
-        I
-      </span>
-    </Button>
-    <Button size="icon" variant="secondary" aria-label="Underline">
-      <span aria-hidden="true" class="underline">
-        U
-      </span>
-    </Button>
+  <ButtonGroup aria-label="Edit">
+    <Button variant="secondary">Edit</Button>
+    <Button variant="secondary">Duplicate</Button>
   </ButtonGroup>
 
   <!-- A split button: the main action, then a menu of related ones -->
-  <ButtonGroup aria-label="Share">
-    <Button variant="secondary">Share</Button>
+  <ButtonGroup aria-label="Export">
+    <Button variant="secondary">Export</Button>
     <Menu placement="bottom-end">
-      <MenuTrigger size="icon" aria-label="More share options">
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m4 6 4 4 4-4"></path>
+      <MenuTrigger size="icon" aria-label="More export options">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <circle cx="3.5" cy="8" r="1.25"></circle>
+          <circle cx="8" cy="8" r="1.25"></circle>
+          <circle cx="12.5" cy="8" r="1.25"></circle>
         </svg>
       </MenuTrigger>
       <MenuContent>
-        <MenuItem value="copy-link">Copy link</MenuItem>
-        <MenuItem value="email">Send by email</MenuItem>
-        <MenuItem value="embed">Get embed code</MenuItem>
+        <MenuItem value="pdf">Export as PDF</MenuItem>
+        <MenuItem value="csv">Export as CSV</MenuItem>
+        <MenuItem value="png">Export as image</MenuItem>
       </MenuContent>
     </Menu>
   </ButtonGroup>
