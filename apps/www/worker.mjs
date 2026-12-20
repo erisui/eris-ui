@@ -7,6 +7,38 @@
  * CI's deploy job can bundle it without `pnpm install`.
  */
 
+/**
+ * Browser security headers sent on every response. Must match the `/*` block in public/_headers,
+ * which covers assets served without the worker (tests/site.spec.ts checks they agree).
+ * Inline scripts (theme init, analytics loader, small Astro module scripts that differ per page) need
+ * 'unsafe-inline'; the analytics beacon loads from static.cloudflareinsights.com and reports to
+ * cloudflareinsights.com.
+ */
+export const SECURITY_HEADERS = {
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self' data:",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; "),
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+
+/** Copy a response and set the security headers on it (set, not append, so a header already on the asset is not doubled). */
+function withSecurityHeaders(res) {
+  const out = new Response(res.body, res);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) out.headers.set(name, value);
+  return out;
+}
+
 /** Return true when the HTTP `Accept` header explicitly asks for Markdown at least as strongly as HTML. */
 export function prefersMarkdown(acceptHeader) {
   if (!acceptHeader) return false;
@@ -66,60 +98,65 @@ function appendVaryAccept(headers) {
   if (!tokens.includes("accept")) headers.append("Vary", "Accept");
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const method = request.method;
-    const isRead = method === "GET" || method === "HEAD";
+async function handle(request, env) {
+  const url = new URL(request.url);
+  const method = request.method;
+  const isRead = method === "GET" || method === "HEAD";
 
-    // Direct .md fetches: guarantee single clean Content-Type and canonical Link header.
-    if (isRead && url.pathname.endsWith(".md")) {
-      const res = await env.ASSETS.fetch(request);
-      if (!res.ok) return res;
+  // Direct .md fetches: guarantee single clean Content-Type and canonical Link header.
+  if (isRead && url.pathname.endsWith(".md")) {
+    const res = await env.ASSETS.fetch(request);
+    if (!res.ok) return res;
+    const headers = new Headers(res.headers);
+    headers.set("Content-Type", "text/markdown; charset=utf-8");
+    const canonical = canonicalPathForMarkdown(url.pathname);
+    headers.append("Link", `<${canonical}>; rel="canonical", </llms.txt>; rel="describedby"; type="text/plain"`);
+    const tokens = estimateTokenHeader(headers);
+    if (tokens) headers.set("x-markdown-tokens", tokens);
+    return new Response(res.body, { status: res.status, headers });
+  }
+
+  // Content negotiation: serve pre-built Markdown when requested via `Accept: text/markdown`.
+  if (isRead && prefersMarkdown(request.headers.get("Accept") ?? "")) {
+    const mdPath = markdownPathFor(url.pathname);
+    if (mdPath) {
+      const assetReq = new Request(new URL(mdPath, url.origin), { method });
+      const mdRes = await env.ASSETS.fetch(assetReq);
+      if (mdRes.ok) {
+        const headers = new Headers(mdRes.headers);
+        headers.set("Content-Type", "text/markdown; charset=utf-8");
+        appendVaryAccept(headers);
+        const isHome = url.pathname === "/" || url.pathname === "/index.html";
+        const canonical = isHome ? "/" : `${url.pathname.replace(/\/+$/, "")}/`;
+        headers.append("Link", `<${canonical}>; rel="canonical", </llms.txt>; rel="describedby"; type="text/plain"`);
+        const tokens = estimateTokenHeader(headers);
+        if (tokens) headers.set("x-markdown-tokens", tokens);
+        return new Response(mdRes.body, { status: mdRes.status, headers });
+      }
+    }
+  }
+
+  // Standard browser/HTML response: add Vary + Link discovery headers.
+  const res = await env.ASSETS.fetch(request);
+  if (isRead && res.ok && res.headers.get("Content-Type")?.includes("text/html")) {
+    const mdPath = markdownPathFor(url.pathname);
+    if (mdPath) {
       const headers = new Headers(res.headers);
-      headers.set("Content-Type", "text/markdown; charset=utf-8");
-      const canonical = canonicalPathForMarkdown(url.pathname);
-      headers.append("Link", `<${canonical}>; rel="canonical", </llms.txt>; rel="describedby"; type="text/plain"`);
-      const tokens = estimateTokenHeader(headers);
-      if (tokens) headers.set("x-markdown-tokens", tokens);
+      appendVaryAccept(headers);
+      const type = mdPath === "/llms.txt" ? "text/plain" : "text/markdown";
+      headers.append(
+        "Link",
+        `<${mdPath}>; rel="alternate"; type="${type}", </llms.txt>; rel="describedby"; type="text/plain"`,
+      );
       return new Response(res.body, { status: res.status, headers });
     }
+  }
 
-    // Content negotiation: serve pre-built Markdown when requested via `Accept: text/markdown`.
-    if (isRead && prefersMarkdown(request.headers.get("Accept") ?? "")) {
-      const mdPath = markdownPathFor(url.pathname);
-      if (mdPath) {
-        const assetReq = new Request(new URL(mdPath, url.origin), { method });
-        const mdRes = await env.ASSETS.fetch(assetReq);
-        if (mdRes.ok) {
-          const headers = new Headers(mdRes.headers);
-          headers.set("Content-Type", "text/markdown; charset=utf-8");
-          appendVaryAccept(headers);
-          const canonical = url.pathname === "/" ? "/" : `${url.pathname.replace(/\/+$/, "")}/`;
-          headers.append("Link", `<${canonical}>; rel="canonical", </llms.txt>; rel="describedby"; type="text/plain"`);
-          const tokens = estimateTokenHeader(headers);
-          if (tokens) headers.set("x-markdown-tokens", tokens);
-          return new Response(mdRes.body, { status: mdRes.status, headers });
-        }
-      }
-    }
+  return res;
+}
 
-    // Standard browser/HTML response: add Vary + Link discovery headers.
-    const res = await env.ASSETS.fetch(request);
-    if (isRead && res.ok && res.headers.get("Content-Type")?.includes("text/html")) {
-      const mdPath = markdownPathFor(url.pathname);
-      if (mdPath) {
-        const headers = new Headers(res.headers);
-        appendVaryAccept(headers);
-        const type = mdPath === "/llms.txt" ? "text/plain" : "text/markdown";
-        headers.append(
-          "Link",
-          `<${mdPath}>; rel="alternate"; type="${type}", </llms.txt>; rel="describedby"; type="text/plain"`,
-        );
-        return new Response(res.body, { status: res.status, headers });
-      }
-    }
-
-    return res;
+export default {
+  async fetch(request, env) {
+    return withSecurityHeaders(await handle(request, env));
   },
 };
