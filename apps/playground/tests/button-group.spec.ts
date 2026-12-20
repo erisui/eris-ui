@@ -53,6 +53,18 @@ test.describe("Button Group", () => {
     expect(z[1]).toBeGreaterThan(Math.max(z[0], z[2]));
   });
 
+  test("a menu trigger ends a split button and still opens its menu", async ({ page }) => {
+    const share = page.locator("#split > button");
+    const trigger = page.getByRole("button", { name: "More share options" });
+    expect(await radii(share)).toEqual(["9999px", "0px"]);
+    expect(await radii(trigger)).toEqual(["0px", "9999px"]);
+    const [left, right] = await Promise.all([share.boundingBox(), trigger.boundingBox()]);
+    expect(right!.x).toBeCloseTo(left!.x + left!.width - 1, 1);
+
+    await trigger.click();
+    await expect(page.getByRole("menuitem", { name: "Copy link" })).toBeVisible();
+  });
+
   test("has no serious accessibility violations", async ({ page }) => {
     await expectNoSeriousViolations(page);
   });

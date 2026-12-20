@@ -27,7 +27,7 @@ import iconsSrc from "../../../demos/button-group/Icons.astro?raw";
 
 Put `Button`s inside `ButtonGroup`. Only the outer ends stay round, and neighbouring borders overlap so the line between two buttons stays 1px. The `secondary` variant reads best, because its border draws that line. `ghost` has no border, so its buttons run together.
 
-Keep each `Button` a direct child of the group. A wrapper element around one, such as a tooltip trigger, breaks the joined corners.
+Keep each `Button` a direct child of the group. A `Menu`, `Popover` or `Dialog` can sit in the group too: their triggers join like buttons, so a menu trigger can end a split button, as in the example above. Any other wrapper around a button, such as a `Tooltip`, breaks the joined corners.
 
 Give the group an `aria-label`, such as "Text alignment", or an `aria-labelledby` that points at a visible heading. One of the two is required. Screen readers read it when focus moves into the group, so people hear what the buttons have in common.
 

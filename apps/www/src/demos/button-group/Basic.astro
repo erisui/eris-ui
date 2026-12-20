@@ -1,6 +1,10 @@
 ---
 import Button from "@/components/ui/button/Button.astro";
 import ButtonGroup from "@/components/ui/button-group/ButtonGroup.astro";
+import Menu from "@/components/ui/menu/Menu.astro";
+import MenuTrigger from "@/components/ui/menu/MenuTrigger.astro";
+import MenuContent from "@/components/ui/menu/MenuContent.astro";
+import MenuItem from "@/components/ui/menu/MenuItem.astro";
 ---
 
 <div class="flex flex-wrap items-center justify-center gap-2">
@@ -23,21 +27,28 @@ import ButtonGroup from "@/components/ui/button-group/ButtonGroup.astro";
     <Button variant="secondary">Rename</Button>
   </ButtonGroup>
 
-  <!-- Text and icon in one group: the icon-only button needs an aria-label -->
+  <!-- A split button: the main action, then a menu of related ones -->
   <ButtonGroup aria-label="Share">
     <Button variant="secondary">Share</Button>
-    <Button size="icon" variant="secondary" aria-label="More share options">
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m4 6 4 4 4-4"></path>
-      </svg>
-    </Button>
+    <Menu placement="bottom-end">
+      <MenuTrigger size="icon" aria-label="More share options">
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m4 6 4 4 4-4"></path>
+        </svg>
+      </MenuTrigger>
+      <MenuContent>
+        <MenuItem value="copy-link">Copy link</MenuItem>
+        <MenuItem value="email">Send by email</MenuItem>
+        <MenuItem value="embed">Get embed code</MenuItem>
+      </MenuContent>
+    </Menu>
   </ButtonGroup>
 </div>

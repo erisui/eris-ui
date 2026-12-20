@@ -42,7 +42,8 @@ test.describe("Checkbox", () => {
   });
 
   test("keyboard focus shows the ring on the box", async ({ page }) => {
-    for (let i = 0; i < 20; i++) {
+    // Enough tabs to pass every link in the playground nav, which grows with each component.
+    for (let i = 0; i < 50; i++) {
       await page.keyboard.press("Tab");
       if (await box(page, "Remember me").evaluate((el) => el === document.activeElement)) break;
     }

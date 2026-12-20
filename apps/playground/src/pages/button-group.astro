@@ -2,6 +2,10 @@
 import Base from "../layouts/Base.astro";
 import Button from "@eris/components/button/Button.astro";
 import ButtonGroup from "@eris/components/button-group/ButtonGroup.astro";
+import Menu from "@eris/components/menu/Menu.astro";
+import MenuTrigger from "@eris/components/menu/MenuTrigger.astro";
+import MenuContent from "@eris/components/menu/MenuContent.astro";
+import MenuItem from "@eris/components/menu/MenuItem.astro";
 ---
 
 <Base title="Button Group">
@@ -40,6 +44,21 @@ import ButtonGroup from "@eris/components/button-group/ButtonGroup.astro";
       <Button variant="secondary" size="sm" aria-label="Zoom in">
         +
       </Button>
+    </ButtonGroup>
+  </section>
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Split button</h2>
+    <ButtonGroup id="split" aria-label="Share">
+      <Button variant="secondary">Share</Button>
+      <Menu placement="bottom-end">
+        <MenuTrigger size="icon" aria-label="More share options">
+          ▾
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem value="link">Copy link</MenuItem>
+          <MenuItem value="email">Email</MenuItem>
+        </MenuContent>
+      </Menu>
     </ButtonGroup>
   </section>
 </Base>

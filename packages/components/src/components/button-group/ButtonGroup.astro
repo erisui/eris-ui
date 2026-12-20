@@ -10,11 +10,21 @@ const { class: className, ...rest } = Astro.props;
 
 <!-- Joins the buttons inside it into one pill: only the outer ends stay round, and each button
      after the first slides 1px left so neighbouring borders overlap instead of doubling.
-     A focused button is raised so its focus ring is not hidden under the next button. -->
+     A focused button is raised so its focus ring is not hidden under the next button.
+     Menu, Popover and Dialog roots are display: contents, so each selector also reaches
+     through one of them ([data-eris]) to its trigger. That lets a menu button end a split button.
+     The last button is the last element that is not a script: Astro puts a component's script
+     right after it, so :last-child would miss a Menu at the end. -->
 <div
   role="group"
   class={cn(
-    "isolate inline-flex max-w-full *:relative *:rounded-none *:first:rounded-l-pill *:last:rounded-r-pill *:not-first:-ml-px *:focus-visible:z-10",
+    "isolate inline-flex max-w-full",
+    "[&>*,&>[data-eris]>[data-part=trigger]]:relative",
+    "[&>*,&>[data-eris]>[data-part=trigger]]:rounded-none",
+    "[&>:first-child,&>[data-eris]:first-child>[data-part=trigger]]:rounded-l-pill",
+    "[&>:not(:has(~:not(script))),&>[data-eris]:not(:has(~:not(script)))>[data-part=trigger]]:rounded-r-pill",
+    "[&>:not(:first-child),&>[data-eris]:not(:first-child)>[data-part=trigger]]:-ml-px",
+    "[&>:focus-visible,&>[data-eris]>[data-part=trigger]:focus-visible]:z-10",
     className,
   )}
   {...rest}
