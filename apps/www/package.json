@@ -16,6 +16,7 @@
     "@astrojs/sitemap": "^3.7.5",
     "@eris-ui/components": "workspace:*",
     "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.8",
     "tailwindcss": "^4.3.5"
