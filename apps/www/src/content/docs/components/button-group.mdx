@@ -10,6 +10,10 @@ import Demo from "../../../components/Demo.astro";
 import Install from "../../../components/Install.astro";
 import Basic from "../../../demos/button-group/Basic.astro";
 import basicSrc from "../../../demos/button-group/Basic.astro?raw";
+import Sizes from "../../../demos/button-group/Sizes.astro";
+import sizesSrc from "../../../demos/button-group/Sizes.astro?raw";
+import Icons from "../../../demos/button-group/Icons.astro";
+import iconsSrc from "../../../demos/button-group/Icons.astro?raw";
 
 <Demo id="button-group-basic" source={basicSrc}>
   <Basic />
@@ -26,6 +30,22 @@ Put `Button`s inside `ButtonGroup`. Only the outer ends stay round, and neighbou
 Keep each `Button` a direct child of the group. A wrapper element around one, such as a tooltip trigger, breaks the joined corners.
 
 Give the group an `aria-label`, such as "Text alignment", or an `aria-labelledby` that points at a visible heading. One of the two is required. Screen readers read it when focus moves into the group, so people hear what the buttons have in common.
+
+## Sizes
+
+The group has no `size` prop. Set `size` on each `Button`, and give every button in one group the same size so their heights match.
+
+<Demo id="button-group-sizes" source={sizesSrc}>
+  <Sizes />
+</Demo>
+
+## Icons
+
+`size="icon"` buttons join like any other. Give each one an `aria-label`, since there is no visible text. Mix them with text buttons of the default size, which share the 40px height.
+
+<Demo id="button-group-icons" source={iconsSrc}>
+  <Icons />
+</Demo>
 
 ## Keyboard
 
