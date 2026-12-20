@@ -32,17 +32,25 @@ test.describe("Button Group", () => {
     const [first, second] = await page
       .locator("#basic > button")
       .evaluateAll((els) => els.slice(0, 2).map((el) => el.getBoundingClientRect()));
+    // The 1 is the buttons' border width.
     expect(second.left).toBeCloseTo(first.right - 1, 1);
   });
 
-  test("Tab moves through every button, and the focused one sits above its neighbours", async ({ page }) => {
+  test("Tab moves through every button", async ({ page }) => {
     await page.getByRole("button", { name: "Left" }).focus();
     await page.keyboard.press("Tab");
-    const center = page.getByRole("button", { name: "Center" });
-    await expect(center).toBeFocused();
-    expect(await center.evaluate((el) => getComputedStyle(el).zIndex)).toBe("10");
+    await expect(page.getByRole("button", { name: "Center" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Right" })).toBeFocused();
+  });
+
+  test("the focused button sits above its neighbours, so its focus ring is not covered", async ({ page }) => {
+    await page.getByRole("button", { name: "Left" }).focus();
+    await page.keyboard.press("Tab");
+    const z = await page
+      .locator("#basic > button")
+      .evaluateAll((els) => els.map((el) => Number(getComputedStyle(el).zIndex) || 0));
+    expect(z[1]).toBeGreaterThan(Math.max(z[0], z[2]));
   });
 
   test("has no serious accessibility violations", async ({ page }) => {

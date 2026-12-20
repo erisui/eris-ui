@@ -2,7 +2,8 @@
 import type { HTMLAttributes } from "astro/types";
 import { cn } from "@/lib/eris/utils";
 
-type Props = HTMLAttributes<"div">;
+// A group without a name tells screen readers nothing, so one of the two is required.
+type Props = HTMLAttributes<"div"> & ({ "aria-label": string } | { "aria-labelledby": string });
 
 const { class: className, ...rest } = Astro.props;
 ---

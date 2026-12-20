@@ -21,9 +21,11 @@ import basicSrc from "../../../demos/button-group/Basic.astro?raw";
 
 ## Usage
 
-Put `Button`s inside `ButtonGroup`. Only the outer ends stay round, and neighbouring borders overlap so the line between two buttons stays 1px. The `secondary` variant reads best, because its border draws that line.
+Put `Button`s inside `ButtonGroup`. Only the outer ends stay round, and neighbouring borders overlap so the line between two buttons stays 1px. The `secondary` variant reads best, because its border draws that line. `ghost` has no border, so its buttons run together.
 
-Give the group an `aria-label`, such as "Text alignment". Screen readers read it when focus moves into the group, so people hear what the buttons have in common.
+Keep each `Button` a direct child of the group. A wrapper element around one, such as a tooltip trigger, breaks the joined corners.
+
+Give the group an `aria-label`, such as "Text alignment", or an `aria-labelledby` that points at a visible heading. One of the two is required. Screen readers read it when focus moves into the group, so people hear what the buttons have in common.
 
 ## Keyboard
 
@@ -31,6 +33,8 @@ Each button is its own tab stop, so <kbd>Tab</kbd> moves through them in order. 
 
 ## Parts
 
-| Component     | Renders                                                    |
-| ------------- | ---------------------------------------------------------- |
-| `ButtonGroup` | A `<div role="group">`. Other attributes go straight to it |
+| Component     | Renders                                                          |
+| ------------- | ---------------------------------------------------------------- |
+| `ButtonGroup` | A `<div role="group">`. Props: `aria-label` or `aria-labelledby` |
+
+Other attributes go straight to the `<div>`.
