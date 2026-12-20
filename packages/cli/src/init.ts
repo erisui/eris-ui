@@ -55,7 +55,12 @@ export async function init(cwd: string, opts: InitOptions = {}) {
   const cssFile = resolveInside(cwd, ".", config.css);
   const pm = detectPackageManager(cwd);
 
-  // 1. Tailwind v4 through Astro's own installer.
+  // 1. eris-core (lifecycle, helpers, theme) first: if the registry or install fails, the CSS
+  // never imports a missing theme file and no eris.json marks a half-finished init.
+  await installItems(cwd, config, ["eris-core"], { skipInstall: opts.skipInstall });
+  log.step("Added eris-core");
+
+  // 2. Tailwind v4 through Astro's own installer.
   if (!deps.has("tailwindcss") || !deps.has("@tailwindcss/vite")) {
     if (opts.skipInstall) {
       log.warn("Skipping Tailwind setup (--skip-install). Run `astro add tailwind` yourself.");
@@ -68,7 +73,7 @@ export async function init(cwd: string, opts: InitOptions = {}) {
     log.step("Tailwind CSS already set up");
   }
 
-  // 2. Global CSS with the theme imported after Tailwind.
+  // 3. Global CSS with the theme imported after Tailwind.
   if (!existsSync(cssFile)) {
     await mkdir(dirname(cssFile), { recursive: true });
     await writeFile(cssFile, '@import "tailwindcss";\n');
@@ -81,17 +86,15 @@ export async function init(cwd: string, opts: InitOptions = {}) {
     log.step(`Imported ${THEME_FILE} in ${config.css}`);
   }
 
-  // 3. The @/ alias the components import from.
+  // 4. The @/ alias the components import from.
   const alias = await ensureAlias(cwd);
   if (alias === "added") log.step('Added the "@/*" path alias to tsconfig.json');
   if (alias === "manual")
     log.warn('Add `"paths": { "@/*": ["./src/*"] }` to compilerOptions in tsconfig.json.');
 
-  // 4. Config, then eris-core (lifecycle, helpers, theme).
+  // 5. Config last, once everything it describes is in place.
   await writeConfig(cwd, config);
   log.step(`${existing ? "Updated" : "Wrote"} ${CONFIG_FILE}`);
-  await installItems(cwd, config, ["eris-core"], { skipInstall: opts.skipInstall });
-  log.step("Added eris-core");
 
   console.log(
     `\nDone. Make sure a layout imports ${config.css}, then add components:\n\n  npx eris-ui add dialog tabs\n\n` +
