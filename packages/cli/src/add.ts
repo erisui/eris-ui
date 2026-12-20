@@ -26,25 +26,25 @@ export async function installItems(cwd: string, config: ErisConfig, names: strin
   const items = await resolveItems(config.registry, names, cwd);
   const result: AddResult = { written: [], unchanged: [], skipped: [], installed: [] };
 
-  for (const item of items) {
-    for (const file of item.files) {
-      const { rel, dest } = destination(cwd, file, config);
-      const content = rewrite(file.content, config);
-      if (existsSync(dest)) {
-        const current = await readFile(dest, "utf8");
-        if (current === content) {
-          result.unchanged.push(rel);
-          continue;
-        }
-        if (!opts.overwrite) {
-          result.skipped.push(rel);
-          continue;
-        }
+  // Check every destination before writing anything, so one unsafe file leaves the project untouched.
+  const plans = items.flatMap((item) =>
+    item.files.map((file) => ({ ...destination(cwd, file, config), content: rewrite(file.content, config) })),
+  );
+  for (const { rel, dest, content } of plans) {
+    if (existsSync(dest)) {
+      const current = await readFile(dest, "utf8");
+      if (current === content) {
+        result.unchanged.push(rel);
+        continue;
       }
-      await mkdir(dirname(dest), { recursive: true });
-      await writeFile(dest, content);
-      result.written.push(rel);
+      if (!opts.overwrite) {
+        result.skipped.push(rel);
+        continue;
+      }
     }
+    await mkdir(dirname(dest), { recursive: true });
+    await writeFile(dest, content);
+    result.written.push(rel);
   }
 
   const pkg = await readPackageJson(cwd);

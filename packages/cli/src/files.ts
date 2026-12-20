@@ -23,12 +23,18 @@ export function targetPath(file: RegistryFile, config: ErisConfig): string {
   return place(file, config)[1];
 }
 
-/** The absolute path of `rel`. Throws unless it is strictly inside `base`. Both are relative to `cwd`. */
+/** The absolute path of `rel`. Throws unless it is strictly inside both `cwd` and `base`. Both are relative to `cwd`. */
 export function resolveInside(cwd: string, base: string, rel: string): string {
+  if (base.includes("\0") || rel.includes("\0"))
+    throw new Error(`Refusing ${JSON.stringify(rel)}: paths may not contain NUL bytes.`);
   const dest = resolve(cwd, rel);
-  const fromBase = relative(resolve(cwd, base), dest);
-  if (!fromBase || fromBase === ".." || fromBase.startsWith(`..${sep}`) || isAbsolute(fromBase))
-    throw new Error(`Refusing ${rel}: it is outside ${base === "." ? "the project" : base}.`);
+  const outside = (folder: string) => {
+    const from = relative(resolve(cwd, folder), dest);
+    return !from || from === ".." || from.startsWith(`..${sep}`) || isAbsolute(from);
+  };
+  // paths.lib and paths.components come from eris.json, so they can point outside the project too.
+  if (outside(".")) throw new Error(`Refusing ${rel}: it is outside the project.`);
+  if (outside(base)) throw new Error(`Refusing ${rel}: it is outside ${base}.`);
   return dest;
 }
 

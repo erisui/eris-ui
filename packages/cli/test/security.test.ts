@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { installItems } from "../src/add.ts";
 import { defaultConfig, readConfig } from "../src/config.ts";
 import { diff } from "../src/diff.ts";
-import { resolveInside, targetPath } from "../src/files.ts";
+import { destination, resolveInside, targetPath } from "../src/files.ts";
 import { init } from "../src/init.ts";
 import { isPackageSpec } from "../src/pm.ts";
 import { fetchItem, RegistryError, resolveItems } from "../src/registry.ts";
@@ -58,10 +58,50 @@ test("resolveInside keeps paths strictly inside their folder", () => {
     join(cwd, "src/lib/eris/utils.ts"),
   );
   assert.equal(resolveInside(cwd, ".", "src/..eris.css"), join(cwd, "src/..eris.css"));
-  for (const rel of ["src/lib/eris", "src/lib/erisx/utils.ts", "src/lib/eris/../x.ts", "/etc/passwd"]) {
+  for (const rel of ["src/lib/eris", "src/lib/erisx/utils.ts", "src/lib/eris/../x.ts"]) {
     assert.throws(() => resolveInside(cwd, "src/lib/eris", rel), /outside src\/lib\/eris/, rel);
   }
+  assert.throws(() => resolveInside(cwd, "src/lib/eris", "/etc/passwd"), /outside the project/);
   assert.throws(() => resolveInside(cwd, ".", "../global.css"), /outside the project/);
+  // A base outside the project does not make paths under it safe.
+  assert.throws(() => resolveInside(cwd, "/etc", "/etc/passwd"), /outside the project/);
+  assert.throws(() => resolveInside(cwd, "../../outside", "../../outside/x.astro"), /outside the project/);
+  assert.throws(() => resolveInside(cwd, "src\0", "src\0/x.ts"), /NUL bytes/);
+});
+
+test("paths.lib and paths.components in eris.json may not point outside the project", async (t) => {
+  const { root, cwd, registry, item } = await sandbox(t);
+  const evil = { ...config, registry, paths: { lib: "/etc", components: "../../outside" } };
+  const lib = { path: "lib/eris/utils.ts", type: "registry:lib", content: "pwned" };
+  const ui = { path: "components/x/X.astro", type: "registry:ui", content: "pwned" };
+  assert.throws(() => destination(cwd, lib, evil), /outside the project/);
+  assert.throws(() => destination(cwd, ui, evil), /outside the project/);
+
+  await item("lib", { files: [lib] });
+  await item("ui", { files: [ui] });
+  for (const name of ["lib", "ui"]) {
+    await assert.rejects(installItems(cwd, evil, [name], { skipInstall: true }), /outside the project/, name);
+  }
+  assert.equal(existsSync(join(root, "..", "outside")), false);
+
+  await writeFile(join(cwd, "eris.json"), JSON.stringify(evil));
+  for (const name of ["lib", "ui"]) await assert.rejects(diff(cwd, [name]), /outside the project/, name);
+});
+
+test("add writes no file when any file of an item is unsafe", async (t) => {
+  const { root, cwd, registry, item } = await sandbox(t);
+  await item("mixed", {
+    files: [
+      { path: "components/mixed/Safe.astro", type: "registry:ui", content: "safe" },
+      { path: "components/../../../../outside.txt", type: "registry:ui", content: "pwned" },
+    ],
+  });
+  await assert.rejects(
+    installItems(cwd, { ...config, registry }, ["mixed"], { skipInstall: true }),
+    /unsafe registry path/,
+  );
+  assert.equal(existsSync(join(cwd, "src")), false);
+  assert.equal(existsSync(join(root, "outside.txt")), false);
 });
 
 test("add writes nothing when a registry file points outside the project", async (t) => {
