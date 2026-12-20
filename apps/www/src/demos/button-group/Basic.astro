@@ -3,17 +3,30 @@ import Button from "@/components/ui/button/Button.astro";
 import ButtonGroup from "@/components/ui/button-group/ButtonGroup.astro";
 ---
 
-<div class="flex flex-col items-center gap-4">
-  <!-- Text only -->
-  <ButtonGroup aria-label="Text alignment">
-    <Button variant="secondary">Left</Button>
-    <Button variant="secondary">Center</Button>
-    <Button variant="secondary">Right</Button>
+<div class="flex flex-wrap items-center justify-center gap-2">
+  <!-- A single action needs no group -->
+  <Button size="icon" variant="secondary" aria-label="Star">
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m8 2 1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.3l-3.7 2 .8-4.1L2 6.3l4.2-.5z"></path>
+    </svg>
+  </Button>
+
+  <ButtonGroup aria-label="Edit">
+    <Button variant="secondary">Duplicate</Button>
+    <Button variant="secondary">Rename</Button>
   </ButtonGroup>
 
-  <!-- Icon and text -->
-  <ButtonGroup aria-label="History">
-    <Button variant="secondary">
+  <!-- Text and icon in one group: the icon-only button needs an aria-label -->
+  <ButtonGroup aria-label="Share">
+    <Button variant="secondary">Share</Button>
+    <Button size="icon" variant="secondary" aria-label="More share options">
       <svg
         viewBox="0 0 16 16"
         fill="none"
@@ -23,64 +36,7 @@ import ButtonGroup from "@/components/ui/button-group/ButtonGroup.astro";
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <path d="M6 4 3 7l3 3"></path>
-        <path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"></path>
-      </svg>
-      Undo
-    </Button>
-    <Button variant="secondary">
-      Redo
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="m10 4 3 3-3 3"></path>
-        <path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H8"></path>
-      </svg>
-    </Button>
-  </ButtonGroup>
-
-  <!-- Icon only: each button needs an aria-label -->
-  <ButtonGroup aria-label="Paragraph alignment">
-    <Button size="icon" variant="secondary" aria-label="Align left">
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M3 4h10M3 8h6M3 12h8"></path>
-      </svg>
-    </Button>
-    <Button size="icon" variant="secondary" aria-label="Align center">
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M3 4h10M5 8h6M4 12h8"></path>
-      </svg>
-    </Button>
-    <Button size="icon" variant="secondary" aria-label="Align right">
-      <svg
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M3 4h10M7 8h6M5 12h8"></path>
+        <path d="m4 6 4 4 4-4"></path>
       </svg>
     </Button>
   </ButtonGroup>
