@@ -87,13 +87,16 @@ test.describe("Tabs", () => {
     const indicator = group(page, "settings").locator('[data-part="indicator"]');
     const box = async () => (await indicator.boundingBox())!;
     const before = await box();
-    await tab(page, "settings", "Password").click();
-    await page.waitForTimeout(400);
-    const after = await box();
     const target = (await tab(page, "settings", "Password").boundingBox())!;
+    await tab(page, "settings", "Password").click();
+    await expect
+      .poll(async () => {
+        const cur = await box();
+        return Math.abs(cur.x - target.x) < 2 && Math.abs(cur.width - target.width) < 2;
+      })
+      .toBe(true);
+    const after = await box();
     expect(after.x).toBeGreaterThan(before.x);
-    expect(Math.abs(after.x - target.x)).toBeLessThan(2);
-    expect(Math.abs(after.width - target.width)).toBeLessThan(2);
   });
 
   test("tabs that do not fit scroll inside the list, not the page", async ({ page }) => {
@@ -164,7 +167,9 @@ test.describe("Tabs", () => {
     });
     const january = tab(page, "hidden-late", "January");
     await expect(january).toBeFocused();
-    await page.waitForTimeout(100);
+    await group(page, "hidden-late").evaluate(
+      () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    );
     expect(await ringInside(january)).toBe(true);
   });
 
