@@ -9,9 +9,8 @@
  * Eris item that its metadata does not declare.
  */
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { registry } from "../../components/src/registry.ts";
 import type { RegistryMeta } from "../../components/src/lib/eris/meta.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -44,30 +43,43 @@ function fileType(path: string): RegistryFile["type"] {
 }
 
 /** Bare npm specifiers a file imports (".astro" frontmatter and <script> included). */
-function npmImports(content: string): string[] {
+export function npmImports(content: string): string[] {
   const found = new Set<string>();
   for (const m of content.matchAll(
     /(?:import|export)[^"'`;]*?from\s*["']([^"']+)["']|import\s*["']([^"']+)["']/g,
   )) {
     const spec = m[1] ?? m[2]!;
-    if (spec.startsWith(".") || spec.startsWith("@/") || spec.startsWith("astro")) continue;
+    if (
+      spec.startsWith(".") ||
+      spec.startsWith("@/") ||
+      spec === "astro" ||
+      spec.startsWith("astro:") ||
+      spec.startsWith("astro/")
+    ) {
+      continue;
+    }
     found.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]!);
   }
   return [...found];
 }
 
 /** Other Eris items a file reaches through a relative import ("../button/variants"). */
-function itemImports(content: string, ownDir: string): string[] {
+export function itemImports(content: string, ownDir: string): string[] {
   const found = new Set<string>();
+  const own = ownDir.match(/^components\/([^/]+)(?:\/|$)/)?.[1];
   for (const m of content.matchAll(/from\s*["'](\.\.\/[^"']+)["']/g)) {
-    const target = join(ownDir, m[1]!);
+    const target = posix.join(ownDir, m[1]!);
     const match = target.match(/^components\/([^/]+)\//);
-    if (match) found.add(match[1]!);
+    if (match && match[1] !== own) found.add(match[1]!);
   }
   return [...found];
 }
 
-async function buildItem(meta: RegistryMeta, all: Map<string, RegistryMeta>): Promise<RegistryItem> {
+export async function buildItem(
+  meta: RegistryMeta,
+  all: Map<string, RegistryMeta>,
+  srcDir: string = SRC,
+): Promise<RegistryItem> {
   const files: RegistryFile[] = [];
   const problems: string[] = [];
   const declaredDeps = new Set(meta.dependencies ?? []);
@@ -76,7 +88,7 @@ async function buildItem(meta: RegistryMeta, all: Map<string, RegistryMeta>): Pr
   for (const path of meta.files) {
     let content: string;
     try {
-      content = await readFile(join(SRC, path), "utf8");
+      content = await readFile(join(srcDir, path), "utf8");
     } catch {
       problems.push(`missing file ${path}`);
       continue;
@@ -87,7 +99,7 @@ async function buildItem(meta: RegistryMeta, all: Map<string, RegistryMeta>): Pr
     for (const dep of imports) {
       if (!declaredDeps.has(dep)) problems.push(`${path} imports "${dep}" but dependencies does not list it`);
     }
-    for (const item of itemImports(content, dirname(path))) {
+    for (const item of itemImports(content, posix.dirname(path))) {
       if (item !== meta.name && !declaredItems.has(item)) {
         problems.push(`${path} imports from "${item}" but registryDependencies does not list it`);
       }
@@ -115,6 +127,7 @@ async function buildItem(meta: RegistryMeta, all: Map<string, RegistryMeta>): Pr
 }
 
 async function main() {
+  const { registry } = await import("../../components/src/registry.ts");
   const all = new Map(registry.map((m) => [m.name, m]));
   if (all.size !== registry.length) throw new Error("Two registry items share a name");
 
@@ -138,7 +151,9 @@ async function main() {
   console.log(`registry: ${items.length} items → ${OUT}`);
 }
 
-main().catch((err) => {
-  console.error(String(err instanceof Error ? err.message : err));
-  process.exit(1);
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(String(err instanceof Error ? err.message : err));
+    process.exit(1);
+  });
+}
