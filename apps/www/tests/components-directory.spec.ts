@@ -186,3 +186,34 @@ test("nav, docs links and breadcrumb JSON-LD use /docs/components/ as the direct
     { "@type": "ListItem", position: 3, name: "Dialog", item: "https://erisui.dev/docs/components/dialog/" },
   ]);
 });
+
+test("/docs/components/ keeps the Copy Markdown menu above the filter bar", async ({ page }) => {
+  await page.goto("/docs/components/");
+
+  await page.getByRole("button", { name: "More AI options" }).click();
+  const menu = page.getByRole("menu", { name: "More AI options" });
+  await expect(menu).toBeVisible();
+
+  for (const name of ["View as Markdown", "Open in Claude", "Open in ChatGPT"]) {
+    const item = menu.getByRole("menuitem", { name });
+    const box = await item.boundingBox();
+    if (!box) throw new Error(`Expected ${name} to have a bounding box`);
+    const hit = await page.evaluate(
+      ([x, y]) => {
+        const content = document.querySelector('[data-eris-id="page-ai-menu"] [data-part="content"]');
+        const el = document.elementFromPoint(x, y);
+        return {
+          inMenu: Boolean(el && content?.contains(el)),
+          hitTag: el?.tagName.toLowerCase() ?? null,
+          hitId: el?.id || null,
+          groupIsolation: content
+            ?.closest('[role="group"]')
+            ? getComputedStyle(content.closest('[role="group"]')!).isolation
+            : null,
+        };
+      },
+      [box.x + box.width / 2, box.y + box.height / 2],
+    );
+    expect(hit, `${name} should be above page controls`).toMatchObject({ inMenu: true });
+  }
+});

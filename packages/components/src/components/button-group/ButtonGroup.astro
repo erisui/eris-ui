@@ -29,6 +29,8 @@ const orientations = {
 ---
 
 <!-- A focused button is raised so its focus ring is not hidden under its neighbour.
+     Do not isolate the group, or non-portalled Menu, Popover and Dialog panels inside it
+     get trapped below later positioned siblings.
      Menu, Popover and Dialog roots are display: contents, so each selector also reaches
      through one of them ([data-eris]) to its trigger. That lets a menu button end a split button.
      The last button is the last element that is not a script: Astro puts a component's script
@@ -37,7 +39,7 @@ const orientations = {
   role="group"
   data-orientation={orientation}
   class={cn(
-    "isolate inline-flex max-w-full",
+    "inline-flex max-w-full",
     "[&>*,&>[data-eris]>[data-part=trigger]]:relative",
     "[&>*,&>[data-eris]>[data-part=trigger]]:rounded-none",
     "[&>:focus-visible,&>[data-eris]>[data-part=trigger]:focus-visible]:z-10",
