@@ -45,6 +45,9 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     const dates = readDates();
     return range && dates.length !== 2 ? [] : dates;
   };
+  const required = data.required !== undefined;
+  const readOnly = data.readOnly === "true";
+  const invalid = data.invalidField === "true";
   const timeZone = getLocalTimeZone();
   const latest = yearSelect ? today(timeZone) : undefined;
   const machine = new VanillaMachine(datePicker.machine, {
@@ -55,6 +58,9 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     min: yearSelect ? parseDate("1900-01-01") : undefined,
     max: latest,
     disabled: fields[0]!.disabled,
+    required,
+    readOnly,
+    invalid,
     selectionMode: range ? "range" : "single",
     fixedWeeks: true,
     closeOnSelect: !range,
@@ -118,7 +124,10 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     spreadProps(root, api.getRootProps());
     spreadProps(control, api.getControlProps());
     spreadProps(trigger, { ...api.getTriggerProps(), "aria-haspopup": "dialog" });
-    spreadProps(clear, { ...api.getClearTriggerProps(), hidden: fields[0]!.disabled || !api.value.length });
+    spreadProps(clear, {
+      ...api.getClearTriggerProps(),
+      hidden: fields[0]!.disabled || readOnly || !api.value.length,
+    });
     spreadProps(positioner, api.getPositionerProps());
     spreadProps(content, { ...api.getContentProps(), role: "dialog" });
     text.textContent = api.valueAsString.join(" to ") || text.dataset.placeholder!;
