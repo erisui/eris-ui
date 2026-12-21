@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { erisRoot } from "./helpers";
+import { erisRoot, settled } from "./helpers";
 
-// Every fixed panel stays on its trigger: with a mouse the page cannot scroll under it,
-// and on touch a finger landing outside closes it and frees the page. Select has its own tests.
+// These panels are position: absolute, so the page carries them with their trigger in the same
+// frame: nothing waits for a scroll event, so nothing lags behind. Select is fixed and has its own tests.
 const overlays = [
   { page: "/combobox", id: "framework" },
   { page: "/menu", id: "actions" },
@@ -11,24 +11,26 @@ const overlays = [
 ];
 
 for (const { page: path, id } of overlays) {
-  test(`${path}: the page does not scroll while it is open, and a touch outside closes it`, async ({ page }) => {
+  test(`${path}: the open panel moves with its trigger in the same frame the page scrolls`, async ({ page }) => {
     await page.goto(path);
     const root = erisRoot(page, id);
     await expect(root).toHaveAttribute("data-ready", "");
-    const content = root.locator('[data-part="content"]').first();
-
+    await page.evaluate(() => (document.body.style.minHeight = "400vh"));
     await root.locator('[data-part="trigger"]').first().click();
-    await expect(content).toBeVisible();
-    await expect(page.locator("body")).toHaveAttribute("data-scroll-lock", "");
-    const scrollY = await page.evaluate(() => scrollY);
-    await page.mouse.wheel(0, 300);
-    expect(await page.evaluate(() => scrollY)).toBe(scrollY);
-    await expect(content).toBeVisible();
+    const content = root.locator('[data-part="content"]').first();
+    await settled(content);
 
-    await page.evaluate(() =>
-      document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })),
-    );
-    await expect(content).toBeHidden();
+    const gaps = await root.evaluate((el) => {
+      const trigger = el.querySelector('[data-part="trigger"]')!;
+      const content = el.querySelector('[data-part="content"]')!;
+      const gap = () => content.getBoundingClientRect().top - trigger.getBoundingClientRect().top;
+      const before = gap();
+      scrollBy(0, 150);
+      return { before, after: gap(), scrolled: scrollY };
+    });
+    expect(gaps.scrolled).toBeGreaterThan(0);
+    expect(gaps.after).toBeCloseTo(gaps.before, 0);
+    await expect(content).toBeVisible();
     await expect(page.locator("body")).not.toHaveAttribute("data-scroll-lock");
   });
 }

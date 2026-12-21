@@ -1,8 +1,8 @@
 import * as select from "@zag-js/select";
 import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
-import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
+import { stayOnTrigger } from "./stay-on-trigger";
 
 interface Choice {
   value: string;
@@ -84,7 +84,8 @@ export function createSelect(root: HTMLElement): Cleanup {
     invalid: data.invalidField === "true",
     loopFocus: data.loopFocus === "true",
     // The list is at least as wide as the trigger, through --reference-width.
-    positioning: positioningFrom(data, "bottom-start"),
+    // Fixed, so a parent with overflow: hidden does not clip the list; stayOnTrigger stops it drifting.
+    positioning: { ...positioningFrom(data, "bottom-start"), strategy: "fixed" },
   });
 
   // An aria-label on the trigger names a select that has no SelectLabel.

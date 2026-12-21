@@ -2,7 +2,6 @@ import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import * as datePicker from "@zag-js/date-picker";
 import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
-import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 export function createDatePicker(root: HTMLElement): Cleanup {
@@ -204,9 +203,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   done?.addEventListener("click", finish);
   form?.addEventListener("reset", reset);
   root.dataset.ready = "";
-  const unstay = stayOnTrigger(root, machine, () => datePicker.connect(machine.service, normalizeProps));
   return () => {
-    unstay();
     window.clearTimeout(resetTimer);
     form?.removeEventListener("reset", reset);
     table.removeEventListener("focusin", revealDay);

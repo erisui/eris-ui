@@ -1,7 +1,6 @@
 import * as popover from "@zag-js/popover";
 import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
-import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 /** Start a Zag popover machine for one [data-eris="popover"] root. Returns its cleanup. */
@@ -57,10 +56,8 @@ export function createPopover(root: HTMLElement): Cleanup {
   const unsubscribe = machine.subscribe(render);
   machine.start();
   root.dataset.ready = "";
-  const unstay = stayOnTrigger(root, machine, () => popover.connect(machine.service, normalizeProps));
 
   return () => {
-    unstay();
     unsubscribe();
     machine.stop();
     spreads.forEach((off) => off());

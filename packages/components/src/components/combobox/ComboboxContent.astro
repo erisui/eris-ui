@@ -9,14 +9,7 @@ const { class: className } = Astro.props;
 ---
 
 <!-- Keep Zag's stacking order on the positioner when a Combobox update clears its inline z-index. -->
-<!-- data-pinned is set by the script where CSS anchor positioning works. It overrides Zag's inline position. -->
-<div
-  data-part="positioner"
-  class={cn(
-    "z-(--z-index) [position-anchor:--combobox-control] [position-visibility:always]",
-    "data-pinned:top-[anchor(top)]! data-pinned:left-[anchor(left)]! data-pinned:[transform:translate3d(var(--pin-x),var(--pin-y),0)]!",
-  )}
->
+<div data-part="positioner" class="z-(--z-index)">
   <div
     data-part="content"
     data-state="closed"
