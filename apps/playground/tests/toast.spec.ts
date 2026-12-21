@@ -1118,6 +1118,46 @@ test.describe("Toast", () => {
     await expect(outside).toBeFocused();
   });
 
+  test("two toasters sharing the default hotkey focus only one cleanly", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event("astro:before-swap"));
+      const overlap = document.querySelector<HTMLElement>('[data-eris="toast"][data-eris-id="overlap"]');
+      if (overlap) {
+        delete overlap.dataset.hotkey;
+        overlap.dataset.label = "Stacked notifications";
+      }
+      document.dispatchEvent(new Event("astro:page-load"));
+    });
+
+    await page.getByRole("button", { name: "Show info" }).click();
+    await page.locator("#btn-overlap").click();
+
+    const defaultToast = erisRoot(page, "default").locator('[data-part="root"][data-state="open"]');
+    const overlapToast = erisRoot(page, "overlap").locator('[data-part="root"][data-state="open"]');
+    await expect(defaultToast).toHaveCount(1);
+    await expect(overlapToast).toHaveCount(1);
+
+    const outside = page.locator("#btn-outside");
+    await outside.focus();
+    await page.keyboard.press("Alt+KeyT");
+
+    await expect(defaultToast).toBeFocused();
+    await expect(defaultToast).toHaveAttribute("data-hotkey-focus", "");
+    await expect(overlapToast).not.toBeFocused();
+    await expect(overlapToast).not.toHaveAttribute("data-hotkey-focus");
+
+    // Wait a tick to ensure the second toaster's hotkey handler did not run and steal focus.
+    await page.evaluate(() => new Promise((resolve) => window.setTimeout(resolve, 0)));
+    await expect(defaultToast).toBeFocused();
+    await expect(overlapToast).not.toHaveAttribute("data-hotkey-focus");
+
+    await page.keyboard.press("Escape");
+    await expect(defaultToast).toHaveCount(0);
+    await expect(overlapToast).toHaveCount(1);
+    await expect(outside).toBeFocused();
+  });
+
   test("has no serious accessibility violations with multiple toasts open", async ({ page }) => {
     await page.getByRole("button", { name: "Show info" }).click();
     await page.getByRole("button", { name: "Show error" }).click();

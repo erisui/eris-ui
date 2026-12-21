@@ -620,6 +620,7 @@ export function createToaster(root: HTMLElement): Cleanup {
     if (!firstOpenToast()) return;
 
     event.preventDefault();
+    event.stopImmediatePropagation();
     focusedViaHotkey = true;
     groupMachine.send({ type: "DOC.HOTKEY" });
   };

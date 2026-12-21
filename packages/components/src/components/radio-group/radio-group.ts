@@ -73,12 +73,7 @@ export function createRadioGroup(root: HTMLElement): Cleanup {
       if (!item.input) continue;
       // Zag disables every input while read-only, which drops the value from the form and the
       // group from the tab order. Read-only only blocks changes, through onKeyDown below.
-      const {
-        style: _inputStyle,
-        defaultChecked: _defaultChecked,
-        disabled: _disabled,
-        ...inputProps
-      } = api.getItemHiddenInputProps(item);
+      const { style: _inputStyle, disabled: _disabled, ...inputProps } = api.getItemHiddenInputProps(item);
       spreadProps(item.input, inputProps);
       item.input.disabled = api.getItemState(item).disabled;
     }
@@ -92,8 +87,16 @@ export function createRadioGroup(root: HTMLElement): Cleanup {
   };
 
   // Zag resets the group with the <form> around it. One linked through `form` needs its own listener.
+  // A later listener can cancel the reset before the browser runs its default action.
   const linkedForm = data.form ? document.getElementById(data.form) : null;
-  const onReset = () => machine.service.send({ type: "SET_VALUE", value: start, isTrusted: true });
+  let resetTimer: number | undefined;
+  const onReset = (event: Event) => {
+    window.clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(() => {
+      if (event.defaultPrevented || !root.isConnected) return;
+      machine.service.send({ type: "SET_VALUE", value: start, isTrusted: true });
+    });
+  };
 
   // Render once before start so every part has the id Zag looks it up by.
   render();
@@ -104,6 +107,7 @@ export function createRadioGroup(root: HTMLElement): Cleanup {
   root.dataset.ready = "";
 
   return () => {
+    window.clearTimeout(resetTimer);
     root.removeEventListener("keydown", onKeyDown);
     linkedForm?.removeEventListener("reset", onReset);
     unsubscribe();
