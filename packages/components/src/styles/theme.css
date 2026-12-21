@@ -181,8 +181,12 @@
   }
 }
 
-/* Before a machine mounts, show only the first tab panel so nothing flashes. */
-[data-eris="tabs"]:not([data-ready]) [data-part="content"] ~ [data-part="content"] {
+/* Before a machine mounts, show only the default tab panel (or the first when none is set) so nothing flashes. */
+[data-eris="tabs"]:not([data-ready]):not([data-default-value])
+  > [data-part="content"]
+  ~ [data-part="content"],
+[data-eris="tabs"]:not([data-ready])[data-default-value]
+  > [data-part="content"]:not([data-default-open]) {
   display: none;
 }
 

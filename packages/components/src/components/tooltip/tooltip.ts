@@ -4,16 +4,24 @@ import type { Cleanup } from "@/lib/eris/mount";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
+const HIDDEN_INPUT =
+  '[data-part="hidden-input"], [data-part="hidden-select"], [data-part="item-hidden-input"]';
+const CONTROL = '[data-eris="checkbox"], [data-eris="switch"]';
 
 /**
  * The element the hint describes: one marked data-tooltip-trigger, else the first
- * focusable element in the tooltip, else its first element. Keyboard users only see
- * a hint on something they can focus.
+ * focusable element in the tooltip (skipping sr-only form proxies), else a Checkbox
+ * or Switch label, else its first element. Keyboard users only see a hint on
+ * something they can focus.
  */
 function findTrigger(root: HTMLElement, positioner: HTMLElement): HTMLElement | null {
-  const pick = (selector: string) =>
-    [...root.querySelectorAll<HTMLElement>(selector)].find((el) => !positioner.contains(el)) ?? null;
-  return pick("[data-tooltip-trigger]") ?? pick(FOCUSABLE) ?? pick(":scope > *");
+  const pick = (selector: string, exclude?: string) =>
+    [...root.querySelectorAll<HTMLElement>(selector)].find(
+      (el) => !positioner.contains(el) && (!exclude || !el.matches(exclude)),
+    ) ?? null;
+  return (
+    pick("[data-tooltip-trigger]") ?? pick(FOCUSABLE, HIDDEN_INPUT) ?? pick(CONTROL) ?? pick(":scope > *")
+  );
 }
 
 /** Start a Zag tooltip machine for one [data-eris="tooltip"] root. Returns its cleanup. */
@@ -64,12 +72,15 @@ export function createTooltip(root: HTMLElement): Cleanup {
   // Popover or Menu looks for when it finds its own parts.
   const unnamed = <T extends object>(props: T) => ({ ...props, "data-part": undefined });
 
-  const describedBy = () => (trigger.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+  const described = trigger.matches(FOCUSABLE)
+    ? trigger
+    : (trigger.querySelector<HTMLElement>(HIDDEN_INPUT) ?? trigger);
+  const describedBy = () => (described.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
   const describe = (on: boolean) => {
     const ids = describedBy().filter((id) => id !== content.id);
     if (on) ids.push(content.id);
-    if (ids.length) trigger.setAttribute("aria-describedby", ids.join(" "));
-    else trigger.removeAttribute("aria-describedby");
+    if (ids.length) described.setAttribute("aria-describedby", ids.join(" "));
+    else described.removeAttribute("aria-describedby");
   };
 
   // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.

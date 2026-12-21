@@ -217,3 +217,57 @@ test("jumps to a birth year and month and submits a leap day", async ({ page }) 
   await page.getByRole("button", { name: "Save birthday" }).click();
   await expect(page).toHaveURL(/\?birthday=2000-02-29$/);
 });
+
+test("clears a partial range on close without recursing", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  const picker = erisRoot(page, "range");
+  const trigger = picker.getByRole("button", { name: /^Stay/ });
+  const days = picker.getByRole("grid").getByRole("button");
+  await trigger.click();
+  await days.filter({ hasText: /^10$/ }).click();
+  // Leave only a single valid date in the hidden fields to trigger the partial-range restore path.
+  await picker.locator('[data-part="hidden-input"]').evaluateAll((inputs) => {
+    (inputs[0] as HTMLInputElement).value = "2028-02-27";
+    (inputs[1] as HTMLInputElement).value = "";
+  });
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toHaveText("Choose a date range");
+  await expect
+    .poll(() =>
+      picker
+        .locator('[data-part="hidden-input"]')
+        .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value)),
+    )
+    .toEqual(["", ""]);
+  expect(errors).toEqual([]);
+});
+
+test("ignores malformed hidden input values on mount and reset", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.route("**/date-picker", async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text())
+      .replace('value="2028-02-28"', 'value="not-a-date"')
+      .replace('value="2028-02-29"', 'value="also-bad"');
+    await route.fulfill({ response, body: html });
+  });
+
+  await page.goto("/date-picker");
+  const basic = erisRoot(page, "basic");
+  const range = erisRoot(page, "range");
+  await expect(basic).toHaveAttribute("data-ready", "");
+  await expect(range).toHaveAttribute("data-ready", "");
+  await expect(basic.getByRole("button", { name: /^Departure/ })).toHaveText("Choose a date");
+  await expect(range.getByRole("button", { name: /^Stay/ })).toHaveText("Choose a date range");
+
+  await page.locator("form#trip").evaluate((form: HTMLFormElement) => form.reset());
+  await page.locator("form#stay").evaluate((form: HTMLFormElement) => form.reset());
+  await expect(basic.getByRole("button", { name: /^Departure/ })).toHaveText("Choose a date");
+  await expect(range.getByRole("button", { name: /^Stay/ })).toHaveText("Choose a date range");
+  expect(errors).toEqual([]);
+});

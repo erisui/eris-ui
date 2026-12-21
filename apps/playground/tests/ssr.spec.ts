@@ -30,7 +30,7 @@ test.describe("SSR without JavaScript", () => {
     ).toBeVisible();
   });
 
-  test("Tabs shows only the first panel before hydration", async ({ page }) => {
+  test("Tabs shows only the default panel before hydration", async ({ page }) => {
     await page.goto("/tabs");
 
     const settings = erisRoot(page, "settings");
@@ -46,9 +46,9 @@ test.describe("SSR without JavaScript", () => {
 
     const code = erisRoot(page, "code");
     await expect(code).not.toHaveAttribute("data-ready");
-    await expect(code.locator('[data-part="content"]').nth(0)).toBeVisible();
-    await expect(code.locator('[data-part="content"]').nth(1)).toBeHidden();
-    await expect(code.locator('[data-part="content"]').nth(2)).toBeHidden();
+    await expect(code.locator('[data-part="content"][data-value="npm"]')).toBeHidden();
+    await expect(code.locator('[data-part="content"][data-value="pnpm"]')).toBeVisible();
+    await expect(code.locator('[data-part="content"][data-value="bun"]')).toBeHidden();
   });
 
   test("Accordion hides non-default-open items via CSS before hydration", async ({ page }) => {
