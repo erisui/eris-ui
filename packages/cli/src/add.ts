@@ -49,13 +49,16 @@ export async function installItems(cwd: string, config: ErisConfig, names: strin
 
   const pkg = await readPackageJson(cwd);
   const have = pkg ? installedDeps(pkg) : new Set<string>();
-  const needed = [...new Set(items.flatMap((i) => i.dependencies))].filter((d) => !have.has(d));
+  // Compare bare names: "@zag-js/dialog@1.47.0" is installed when package.json has "@zag-js/dialog".
+  const needed = [...new Set(items.flatMap((i) => i.dependencies))].filter(
+    (d) => !have.has(d.replace(/(?!^)@.*/, "")),
+  );
   if (needed.length && !opts.skipInstall) {
     const [cmd, args] = addArgs(detectPackageManager(cwd), needed);
     log.step(`Installing ${needed.join(", ")}`);
     await run(cmd, args, cwd);
+    result.installed = needed;
   }
-  result.installed = needed;
   return { items, result };
 }
 
