@@ -344,6 +344,250 @@ test.describe("Heatmap", () => {
       await page.locator('#legend [data-level="4"]').hover();
       await expect(page.locator("#basic [data-dim]").first()).toBeAttached();
     });
+
+    test("same-cell pointermove skips readout layout churn, cell change or touch gutter re-places it", async ({
+      page,
+    }) => {
+      const first = await centre(page, "scrub", 30);
+      await page.mouse.move(first.x, first.y);
+      await expect(readout(page, "scrub")).toHaveAttribute("data-state", "open");
+
+      const next = await centre(page, "scrub", 31);
+      const counts = await page.evaluate(
+        ({ a, b }) => {
+          const root = document.getElementById("scrub")!;
+          const grid = root.querySelector<HTMLElement>('[data-part="grid"]')!;
+          const tip = root.querySelector<HTMLElement>('[data-part="readout"]')!;
+          const activeCell = root.querySelector<HTMLElement>("[data-active]")!;
+
+          const origRect = Element.prototype.getBoundingClientRect;
+          const origWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")!;
+          const origHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight")!;
+
+          let rootRects = 0;
+          let cellRects = 0;
+          let tipWidths = 0;
+          let tipHeights = 0;
+
+          Element.prototype.getBoundingClientRect = function () {
+            if (this === root) rootRects++;
+            if (this === activeCell) cellRects++;
+            return origRect.call(this);
+          };
+          Object.defineProperty(tip, "offsetWidth", {
+            configurable: true,
+            get() {
+              tipWidths++;
+              return origWidth.get!.call(this);
+            },
+          });
+          Object.defineProperty(tip, "offsetHeight", {
+            configurable: true,
+            get() {
+              tipHeights++;
+              return origHeight.get!.call(this);
+            },
+          });
+
+          try {
+            for (const dx of [-1, 0, 1, 2]) {
+              grid.dispatchEvent(
+                new PointerEvent("pointermove", {
+                  pointerType: "mouse",
+                  clientX: a.x + dx,
+                  clientY: a.y,
+                  bubbles: true,
+                }),
+              );
+            }
+            const sameCell = { rootRects, cellRects, tipWidths, tipHeights };
+
+            grid.dispatchEvent(
+              new PointerEvent("pointerdown", {
+                pointerType: "touch",
+                pointerId: 1,
+                isPrimary: true,
+                clientX: a.x,
+                clientY: a.y,
+                bubbles: true,
+              }),
+            );
+            const afterTouch = { rootRects, cellRects, tipWidths, tipHeights };
+
+            grid.dispatchEvent(
+              new PointerEvent("pointermove", {
+                pointerType: "mouse",
+                clientX: b.x,
+                clientY: b.y,
+                bubbles: true,
+              }),
+            );
+            const afterNextCell = { rootRects, cellRects, tipWidths, tipHeights };
+
+            return { sameCell, afterTouch, afterNextCell };
+          } finally {
+            Element.prototype.getBoundingClientRect = origRect;
+            delete (tip as { offsetWidth?: number }).offsetWidth;
+            delete (tip as { offsetHeight?: number }).offsetHeight;
+          }
+        },
+        { a: first, b: next },
+      );
+
+      expect(counts.sameCell).toEqual({ rootRects: 0, cellRects: 0, tipWidths: 0, tipHeights: 0 });
+      expect(counts.afterTouch.rootRects).toBeGreaterThan(0);
+      expect(counts.afterTouch.tipWidths).toBeGreaterThan(0);
+      expect(counts.afterNextCell.rootRects).toBeGreaterThan(counts.afterTouch.rootRects);
+      expect(counts.afterNextCell.tipHeights).toBeGreaterThan(counts.afterTouch.tipHeights);
+    });
+
+    test("zero-size container, all-null grid, and missing parts do not throw on interaction", async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+
+      const result = await page.evaluate(() => {
+        const makeClone = (id: string) => {
+          const clone = document.getElementById("plain-values")!.cloneNode(true) as HTMLElement;
+          clone.id = id;
+          clone.dataset.erisId = id;
+          delete clone.dataset.ready;
+          return clone;
+        };
+
+        const hidden = makeClone("test-hidden");
+        hidden.style.display = "none";
+
+        const allNull = makeClone("test-all-null");
+        const nullGrid = allNull.querySelector<HTMLElement>('[data-part="grid"]')!;
+        nullGrid.replaceChildren(
+          ...Array.from({ length: 4 }, () => {
+            const gap = document.createElement("span");
+            gap.dataset.part = "gap";
+            return gap;
+          }),
+        );
+
+        const noGrid = makeClone("test-no-grid");
+        noGrid.querySelector('[data-part="grid"]')?.remove();
+
+        const noReadout = makeClone("test-no-readout");
+        noReadout.querySelector('[data-part="readout"]')?.remove();
+
+        const noAnnounce = makeClone("test-no-announce");
+        noAnnounce.querySelector('[data-part="announce"]')?.remove();
+
+        document.dispatchEvent(new Event("astro:before-swap"));
+        document.body.append(hidden, allNull, noGrid, noReadout, noAnnounce);
+        document.dispatchEvent(new Event("astro:page-load"));
+
+        const interact = (el: HTMLElement) => {
+          const g = el.querySelector<HTMLElement>('[data-part="grid"]');
+          if (!g) return;
+          const r = g.getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          g.dispatchEvent(
+            new PointerEvent("pointermove", { pointerType: "mouse", clientX: x, clientY: y, bubbles: true }),
+          );
+          g.dispatchEvent(
+            new PointerEvent("pointerdown", {
+              pointerType: "touch",
+              pointerId: 1,
+              clientX: x,
+              clientY: y,
+              bubbles: true,
+            }),
+          );
+          g.dispatchEvent(new FocusEvent("focus"));
+          for (const key of ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End", "Escape"]) {
+            g.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+          }
+        };
+
+        for (const el of [hidden, allNull, noGrid, noReadout, noAnnounce]) interact(el);
+
+        const state = {
+          hiddenReady: hidden.hasAttribute("data-ready"),
+          hiddenState: hidden.querySelector('[data-part="readout"]')?.getAttribute("data-state"),
+          allNullReady: allNull.hasAttribute("data-ready"),
+          allNullState: allNull.querySelector('[data-part="readout"]')?.getAttribute("data-state"),
+          allNullActive: allNull.querySelectorAll("[data-active]").length,
+          noGridReady: noGrid.hasAttribute("data-ready"),
+          noReadoutReady: noReadout.hasAttribute("data-ready"),
+          noAnnounceReady: noAnnounce.hasAttribute("data-ready"),
+        };
+
+        hidden.remove();
+        allNull.remove();
+        noGrid.remove();
+        noReadout.remove();
+        noAnnounce.remove();
+        return state;
+      });
+
+      expect(errors).toEqual([]);
+      expect(result).toEqual({
+        hiddenReady: true,
+        hiddenState: "closed",
+        allNullReady: true,
+        allNullState: "closed",
+        allNullActive: 0,
+        noGridReady: false,
+        noReadoutReady: true,
+        noAnnounceReady: true,
+      });
+    });
+
+    test("rows <= 0 clamps safely in SSR and runtime", async ({ page }) => {
+      const root = page.locator("#zero-rows");
+      await expect(root).toHaveAttribute("data-rows", "1");
+      const grid = root.locator('[data-part="grid"]');
+      const style = await grid.getAttribute("style");
+      expect(style).not.toContain("Infinity");
+      expect(style).toContain("width:calc(3 * var(--heatmap-track))");
+      expect(style).toContain("grid-template-rows:repeat(1,auto)");
+      await expect(root.locator('[data-part="cell"]')).toHaveCount(3);
+
+      const first = await box(page, '#zero-rows [data-part="cell"]:nth-child(1)');
+      const second = await box(page, '#zero-rows [data-part="cell"]:nth-child(2)');
+      expect(second.top).toBeCloseTo(first.top, 1);
+      expect(second.left).toBeGreaterThan(first.left);
+
+      const runtime = await page.evaluate(() => {
+        const clone = document.getElementById("plain-values")!.cloneNode(true) as HTMLElement;
+        clone.id = "test-neg-rows";
+        clone.dataset.erisId = "test-neg-rows";
+        clone.dataset.rows = "-2";
+        delete clone.dataset.ready;
+
+        document.dispatchEvent(new Event("astro:before-swap"));
+        document.body.append(clone);
+        document.dispatchEvent(new Event("astro:page-load"));
+
+        const g = clone.querySelector<HTMLElement>('[data-part="grid"]')!;
+        const r = g.getBoundingClientRect();
+        g.dispatchEvent(
+          new PointerEvent("pointermove", {
+            pointerType: "mouse",
+            clientX: r.left + r.width / 2,
+            clientY: r.top + r.height / 2,
+            bubbles: true,
+          }),
+        );
+        g.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        const out = {
+          ready: clone.hasAttribute("data-ready"),
+          activeCount: clone.querySelectorAll("[data-active]").length,
+          state: clone.querySelector('[data-part="readout"]')?.getAttribute("data-state"),
+        };
+        clone.remove();
+        return out;
+      });
+
+      expect(runtime).toEqual({ ready: true, activeCount: 1, state: "open" });
+    });
   });
 
   test("has no serious accessibility violations", async ({ page }) => {

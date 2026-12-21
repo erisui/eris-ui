@@ -10,11 +10,20 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
  * the arrow keys from cell to cell.
  */
 export function createHeatmap(root: HTMLElement): Cleanup {
-  const grid = part(root, "grid")!;
+  const grid = part(root, "grid");
+  if (!grid) return () => {};
   // Cells and gaps in source order, so an index is column * rows + row.
   const cells = [...grid.children] as HTMLElement[];
-  const rows = Number(root.dataset.rows);
+  const rows = Math.max(1, Math.floor(Number(root.dataset.rows) || 1));
   const isCell = (i: number) => cells[i]?.dataset.part === "cell";
+  let firstCell = -1;
+  let lastCell = -1;
+  for (let i = 0; i < cells.length; i++) {
+    if (isCell(i)) {
+      if (firstCell < 0) firstCell = i;
+      lastCell = i;
+    }
+  }
 
   const undo: Cleanup[] = [];
   const on = <K extends keyof HTMLElementEventMap>(
@@ -35,7 +44,8 @@ export function createHeatmap(root: HTMLElement): Cleanup {
       el.toggleAttribute("data-dim", level !== null && el.dataset.level !== level);
     }
   };
-  const stepAt = (event: Event) => (event.target as HTMLElement).closest<HTMLElement>("[data-level]");
+  const stepAt = (event: Event) =>
+    event.target instanceof Element ? event.target.closest<HTMLElement>("[data-level]") : null;
   if (legend) {
     // Hover previews a step. A click or tap pins it, since a finger cannot hover.
     on(legend, "pointerover", (event) => {
@@ -53,10 +63,11 @@ export function createHeatmap(root: HTMLElement): Cleanup {
   }
 
   // ── Readout ───────────────────────────────────────────────────────────────────────
-  if (root.dataset.interactive !== undefined) {
-    const readout = part(root, "readout")!;
-    const announce = part(root, "announce")!;
+  const readout = part(root, "readout");
+  const announce = part(root, "announce");
+  if (root.dataset.interactive !== undefined && readout && announce) {
     let active = -1;
+    let lastGutter = -1;
     let scrubbing = false;
 
     const place = (cell: HTMLElement, gutter: number) => {
@@ -79,6 +90,8 @@ export function createHeatmap(root: HTMLElement): Cleanup {
     const show = (i: number, how: { touch?: boolean; speak?: boolean } = {}) => {
       const cell = cells[i];
       if (!cell || !isCell(i)) return;
+      const gutter = how.touch ? 14 : 6;
+      if (i === active && readout.dataset.state === "open" && gutter === lastGutter) return;
       if (i !== active) {
         cells[active]?.removeAttribute("data-active");
         cell.setAttribute("data-active", "");
@@ -87,19 +100,23 @@ export function createHeatmap(root: HTMLElement): Cleanup {
         if (how.speak) announce.textContent = readout.textContent;
       }
       // Clear of the fingertip on touch, close to the cell otherwise.
-      place(cell, how.touch ? 14 : 6);
+      place(cell, gutter);
+      lastGutter = gutter;
       readout.dataset.state = "open";
     };
     const hide = () => {
       cells[active]?.removeAttribute("data-active");
       active = -1;
+      lastGutter = -1;
       readout.dataset.state = "closed";
     };
 
     // From geometry, not from the event target: the gaps between cells and a finger that has
     // drifted off the grid both resolve to the nearest cell, so the readout never flickers.
     const at = (x: number, y: number) => {
+      if (cells.length === 0) return -1;
       const box = grid.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) return -1;
       const cols = Math.ceil(cells.length / rows);
       const col = clamp(Math.floor(((x - box.left) / box.width) * cols), 0, cols - 1);
       const row = clamp(Math.floor(((y - box.top) / box.height) * rows), 0, rows - 1);
@@ -129,23 +146,17 @@ export function createHeatmap(root: HTMLElement): Cleanup {
 
     on(grid, "focus", () => {
       // Keyboard focus starts on the first cell. A click focuses too, and must not move the readout.
-      if (active < 0 && grid.matches(":focus-visible"))
-        show(
-          cells.findIndex((_, i) => isCell(i)),
-          { speak: true },
-        );
+      if (active < 0 && grid.matches(":focus-visible")) show(firstCell, { speak: true });
     });
     on(grid, "blur", hide);
     on(grid, "keydown", (event) => {
-      const first = cells.findIndex((_, i) => isCell(i));
-      const last = cells.length - 1 - [...cells].reverse().findIndex((c) => c.dataset.part === "cell");
       const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -rows, ArrowRight: rows }[event.key];
       let next = -1;
-      if (event.key === "Home") next = first;
-      else if (event.key === "End") next = last;
+      if (event.key === "Home") next = firstCell;
+      else if (event.key === "End") next = lastCell;
       else if (event.key === "Escape") return hide();
       else if (step === undefined) return;
-      else if (active < 0) next = first;
+      else if (active < 0) next = firstCell;
       else {
         // Skip gaps. Up and down stay inside the column.
         const column = Math.floor(active / rows);
