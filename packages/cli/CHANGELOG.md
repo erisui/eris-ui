@@ -1,5 +1,11 @@
 # eris-ui
 
+## 0.1.4
+
+### Patch Changes
+
+- d5ed897: Refuse registry files that would land outside the project, dependency names that are not plain npm packages, and malformed registry items or `eris.json`. Registry requests now give up after 15 seconds instead of hanging.
+
 ## 0.1.3
 
 ### Patch Changes
