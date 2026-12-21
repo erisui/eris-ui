@@ -1,6 +1,7 @@
 import * as menu from "@zag-js/menu";
 import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
+import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 /** `detail` of the eris:select event an item fires when it is chosen. */
@@ -213,8 +214,10 @@ export function createMenu(root: HTMLElement): Cleanup {
   const unsubscribe = machine.subscribe(render);
   machine.start();
   root.dataset.ready = "";
+  const unstay = stayOnTrigger(root, machine, () => menu.connect(machine.service, normalizeProps));
 
   return () => {
+    unstay();
     content?.removeEventListener("keydown", onContentKeyDown, true);
     unsubscribe();
     machine.stop();

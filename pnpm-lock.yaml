@@ -176,6 +176,9 @@ importers:
       '@zag-js/radio-group':
         specifier: ^1.47.0
         version: 1.47.0
+      '@zag-js/remove-scroll':
+        specifier: ^1.47.0
+        version: 1.47.0
       '@zag-js/select':
         specifier: ^1.47.0
         version: 1.47.0
