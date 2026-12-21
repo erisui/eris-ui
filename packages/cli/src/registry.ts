@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { isAbsolute, join, resolve } from "node:path";
+import { isPackageSpec } from "./pm.ts";
 
 export interface RegistryFile {
   path: string;
@@ -20,25 +21,57 @@ export interface RegistryItem {
 export class RegistryError extends Error {}
 
 const isUrl = (s: string) => /^https?:\/\//.test(s);
+const TIMEOUT_MS = 15_000;
+
+const isStrings = (v: unknown) => Array.isArray(v) && v.every((s) => typeof s === "string");
+
+/** Check registry JSON before the CLI writes its files or installs its dependencies. */
+function parseItem(data: unknown, source: string): RegistryItem {
+  const item = data as Partial<RegistryItem> | null;
+  if (
+    typeof item?.name !== "string" ||
+    !Array.isArray(item.files) ||
+    !item.files.every((f) => typeof f?.path === "string" && typeof f.content === "string") ||
+    (item.dependencies !== undefined && !isStrings(item.dependencies)) ||
+    (item.registryDependencies !== undefined && !isStrings(item.registryDependencies))
+  )
+    throw new RegistryError(`${source} is not a valid registry item.`);
+  const dependencies = item.dependencies ?? [];
+  const bad = dependencies.find((d) => !isPackageSpec(d));
+  if (bad !== undefined)
+    throw new RegistryError(
+      `${source} lists the unsafe dependency ${JSON.stringify(bad)}. Expected an npm package name and optional version.`,
+    );
+  return { ...item, dependencies, registryDependencies: item.registryDependencies ?? [] } as RegistryItem;
+}
 
 export async function fetchItem(registry: string, name: string, cwd: string): Promise<RegistryItem> {
   if (!/^[a-z0-9-]+$/.test(name)) throw new RegistryError(`"${name}" is not a valid component name.`);
 
   if (!isUrl(registry)) {
     const dir = isAbsolute(registry) ? registry : resolve(cwd, registry);
+    const file = join(dir, `${name}.json`);
+    let data: unknown;
     try {
-      return JSON.parse(await readFile(join(dir, `${name}.json`), "utf8")) as RegistryItem;
+      data = JSON.parse(await readFile(file, "utf8"));
     } catch {
       throw new RegistryError(`No component named "${name}" in ${dir}.`);
     }
+    return parseItem(data, file);
   }
 
   const url = `${registry.replace(/\/$/, "")}/${name}.json`;
+  const fail = (err: unknown, message: string) =>
+    new RegistryError(
+      (err as Error)?.name === "TimeoutError"
+        ? `${url} did not respond within ${TIMEOUT_MS / 1000} seconds.`
+        : message,
+    );
   let res: Response;
   try {
-    res = await fetch(url);
-  } catch {
-    throw new RegistryError(`Could not reach ${url}. Check your connection.`);
+    res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (err) {
+    throw fail(err, `Could not reach ${url}. Check your connection.`);
   }
   if (res.status === 404) throw new RegistryError(`No component named "${name}".`);
   if (!res.ok) {
@@ -50,7 +83,13 @@ export async function fetchItem(registry: string, name: string, cwd: string): Pr
     } catch {}
     throw new RegistryError(`${res.status} from ${url}${message ? `: ${message}` : ""}`);
   }
-  return (await res.json()) as RegistryItem;
+  let data: unknown;
+  try {
+    data = await res.json();
+  } catch (err) {
+    throw fail(err, `${url} did not return JSON.`);
+  }
+  return parseItem(data, url);
 }
 
 /** Fetch the named items and everything they depend on, dependencies first. */

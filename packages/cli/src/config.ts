@@ -28,7 +28,19 @@ export function defaultConfig(): ErisConfig {
 export async function readConfig(cwd: string): Promise<ErisConfig | null> {
   const file = join(cwd, CONFIG_FILE);
   if (!existsSync(file)) return null;
-  return JSON.parse(await readFile(file, "utf8")) as ErisConfig;
+  let config: ErisConfig;
+  try {
+    config = JSON.parse(await readFile(file, "utf8"));
+  } catch {
+    throw new Error(`${CONFIG_FILE} is not valid JSON.`);
+  }
+  const text = (v: unknown) => typeof v === "string" && v !== "";
+  const { registry, css, aliases, paths } = config ?? {};
+  if (![registry, css, aliases?.lib, aliases?.components, paths?.lib, paths?.components].every(text))
+    throw new Error(
+      `${CONFIG_FILE} needs registry, css, aliases.lib, aliases.components, paths.lib and paths.components as text.`,
+    );
+  return config;
 }
 
 export async function writeConfig(cwd: string, config: ErisConfig) {

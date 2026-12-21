@@ -56,12 +56,22 @@ export function childEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEn
   return next;
 }
 
+/**
+ * An npm package name with an optional version, tag or `~` range, for example `@zag-js/dialog@~1.2.0`.
+ * It allows no flags, URLs, paths, spaces or characters a shell treats as syntax.
+ */
+export function isPackageSpec(spec: string): boolean {
+  return /^(?:@[a-z0-9][\w.~-]*\/)?[a-z0-9][\w.~-]*(?:@[\w.~+-]+)?$/i.test(spec);
+}
+
 export function run(cmd: string, args: string[], cwd: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, {
       cwd,
       env: childEnv(),
       stdio: "inherit",
+      // Package managers are .cmd shims on Windows and only start through cmd.exe. That is safe
+      // because args are fixed words or registry dependencies that passed isPackageSpec.
       shell: process.platform === "win32",
     });
     child.on("error", reject);

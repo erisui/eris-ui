@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { defaultConfig, readConfig, writeConfig, CONFIG_FILE } from "./config.ts";
 import { installItems } from "./add.ts";
-import { addThemeImport, THEME_FILE } from "./files.ts";
+import { addThemeImport, resolveInside, THEME_FILE } from "./files.ts";
 import { log } from "./log.ts";
 import { astroAddArgs, detectPackageManager, installedDeps, readPackageJson, run } from "./pm.ts";
 
@@ -52,6 +52,7 @@ export async function init(cwd: string, opts: InitOptions = {}) {
   const config = existing ?? defaultConfig();
   if (opts.registry) config.registry = opts.registry;
   if (opts.css) config.css = opts.css;
+  const cssFile = resolveInside(cwd, ".", config.css);
   const pm = detectPackageManager(cwd);
 
   // 1. Tailwind v4 through Astro's own installer.
@@ -68,7 +69,6 @@ export async function init(cwd: string, opts: InitOptions = {}) {
   }
 
   // 2. Global CSS with the theme imported after Tailwind.
-  const cssFile = join(cwd, config.css);
   if (!existsSync(cssFile)) {
     await mkdir(dirname(cssFile), { recursive: true });
     await writeFile(cssFile, '@import "tailwindcss";\n');
