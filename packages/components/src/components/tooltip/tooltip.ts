@@ -58,11 +58,12 @@ export function createTooltip(root: HTMLElement): Cleanup {
   // lets only one do that. So the tooltip adds its listeners by hand and sets a single
   // attribute, leaving the trigger's role, state and other handlers alone.
   type Handlers = Record<string, ((event: Event) => void) | undefined>;
-  const events = Object.keys(connect().getTriggerProps())
+  let triggerProps = connect().getTriggerProps() as Handlers;
+  const events = Object.keys(triggerProps)
     // The vanilla adapter names handlers after the DOM event: onpointermove, onfocusin.
     .filter((key) => key.startsWith("on"))
     .map((key) => {
-      const listener = (event: Event) => (connect().getTriggerProps() as Handlers)[key]?.(event);
+      const listener = (event: Event) => triggerProps[key]?.(event);
       const type = key.slice(2);
       trigger.addEventListener(type, listener);
       return () => trigger.removeEventListener(type, listener);
@@ -90,6 +91,7 @@ export function createTooltip(root: HTMLElement): Cleanup {
   };
   const render = () => {
     const api = connect();
+    triggerProps = api.getTriggerProps() as Handlers;
     spreadProps(positioner, unnamed(api.getPositionerProps()));
     spreadProps(content, unnamed(api.getContentProps()));
     describe(api.open);

@@ -24,6 +24,10 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   const table = part<HTMLTableElement>(root, "table")!;
   const headers = table.querySelectorAll("th");
   const cells = table.querySelectorAll("td");
+  const buttons = Array.from(cells, (cell) => cell.querySelector("button")!);
+  let headersReady = false;
+  let shownYear: number | undefined;
+  let shownMonth: number | undefined;
   const tryParseDate = (value: string) => {
     if (!value) return null;
     try {
@@ -132,25 +136,36 @@ export function createDatePicker(root: HTMLElement): Cleanup {
         for (const { label, value } of api.getMonths({ format: "long" }))
           monthSelect.add(new Option(label, String(value)));
       }
-      spreadProps(monthSelect, api.getMonthSelectProps());
-      spreadProps(yearSelect, api.getYearSelectProps());
-      monthSelect.value = String(start.month);
-      yearSelect.value = String(start.year);
-      for (const option of Array.from(monthSelect.options)) {
-        option.disabled = start.year === latest.year && Number(option.value) > latest.month;
+      if (start.year !== shownYear || start.month !== shownMonth) {
+        const yearChanged = start.year !== shownYear;
+        spreadProps(monthSelect, api.getMonthSelectProps());
+        spreadProps(yearSelect, api.getYearSelectProps());
+        monthSelect.value = String(start.month);
+        yearSelect.value = String(start.year);
+        if (yearChanged) {
+          for (const option of Array.from(monthSelect.options)) {
+            option.disabled = start.year === latest.year && Number(option.value) > latest.month;
+          }
+        }
+        shownYear = start.year;
+        shownMonth = start.month;
       }
     }
     spreadProps(table, api.getTableProps());
-    api.weekDays.forEach((day, index) => {
-      headers[index]!.textContent = day.short;
-      headers[index]!.abbr = day.long;
-    });
+    if (!headersReady) {
+      headersReady = true;
+      api.weekDays.forEach((day, index) => {
+        headers[index]!.textContent = day.short;
+        headers[index]!.abbr = day.long;
+      });
+    }
     api.weeks.flat().forEach((value, index) => {
       const cell = cells[index]!;
-      const button = cell.querySelector("button")!;
+      const button = buttons[index]!;
       spreadProps(cell, api.getDayTableCellProps({ value }));
       spreadProps(button, api.getDayTableCellTriggerProps({ value }));
-      button.textContent = String(value.day);
+      const label = String(value.day);
+      if (button.textContent !== label) button.textContent = label;
     });
   };
 
