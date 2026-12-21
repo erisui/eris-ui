@@ -1,0 +1,50 @@
+---
+import Button from "@/components/ui/button/Button.astro";
+import ButtonGroup from "@/components/ui/button-group/ButtonGroup.astro";
+import Menu from "@/components/ui/menu/Menu.astro";
+import MenuTrigger from "@/components/ui/menu/MenuTrigger.astro";
+import MenuContent from "@/components/ui/menu/MenuContent.astro";
+import MenuItem from "@/components/ui/menu/MenuItem.astro";
+---
+
+<div class="flex flex-wrap items-center justify-center gap-2">
+  <!-- A single action needs no group -->
+  <Button size="icon" variant="secondary" aria-label="Refresh">
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M13 8a5 5 0 1 1-1.5-3.6"></path>
+      <path d="M13 2.5v3h-3"></path>
+    </svg>
+  </Button>
+
+  <ButtonGroup aria-label="Edit">
+    <Button variant="secondary">Edit</Button>
+    <Button variant="secondary">Duplicate</Button>
+  </ButtonGroup>
+
+  <!-- A split button: the main action, then a menu of related ones -->
+  <ButtonGroup aria-label="Export">
+    <Button variant="secondary">Export</Button>
+    <Menu placement="bottom-end">
+      <MenuTrigger size="icon" aria-label="More export options">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <circle cx="3.5" cy="8" r="1.25"></circle>
+          <circle cx="8" cy="8" r="1.25"></circle>
+          <circle cx="12.5" cy="8" r="1.25"></circle>
+        </svg>
+      </MenuTrigger>
+      <MenuContent>
+        <MenuItem value="pdf">Export as PDF</MenuItem>
+        <MenuItem value="csv">Export as CSV</MenuItem>
+        <MenuItem value="png">Export as image</MenuItem>
+      </MenuContent>
+    </Menu>
+  </ButtonGroup>
+</div>

@@ -1,0 +1,27 @@
+---
+import Button from "@/components/ui/button/Button.astro";
+import ButtonGroup from "@/components/ui/button-group/ButtonGroup.astro";
+---
+
+<div class="flex flex-col items-center gap-4">
+  <ButtonGroup aria-label="Small pagination">
+    <Button size="sm" variant="secondary">
+      Previous
+    </Button>
+    <Button size="sm" variant="secondary">
+      Next
+    </Button>
+  </ButtonGroup>
+  <ButtonGroup aria-label="Medium pagination">
+    <Button variant="secondary">Previous</Button>
+    <Button variant="secondary">Next</Button>
+  </ButtonGroup>
+  <ButtonGroup aria-label="Large pagination">
+    <Button size="lg" variant="secondary">
+      Previous
+    </Button>
+    <Button size="lg" variant="secondary">
+      Next
+    </Button>
+  </ButtonGroup>
+</div>

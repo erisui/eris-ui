@@ -1,0 +1,77 @@
+---
+title: Button Group
+description: Use Button Group in Astro to join related buttons into one pill. Screen readers announce the buttons as a named group, and each button keeps its own tab stop.
+seoTitle: Astro Button Group Component
+seoDescription: Accessible button group component for Astro. Joins Eris UI buttons into one pill with role="group" and an aria-label, with zero client scripts.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/button-group/Basic.astro";
+import basicSrc from "../../../demos/button-group/Basic.astro?raw";
+import Sizes from "../../../demos/button-group/Sizes.astro";
+import sizesSrc from "../../../demos/button-group/Sizes.astro?raw";
+import Icons from "../../../demos/button-group/Icons.astro";
+import iconsSrc from "../../../demos/button-group/Icons.astro?raw";
+import Vertical from "../../../demos/button-group/Vertical.astro";
+import verticalSrc from "../../../demos/button-group/Vertical.astro?raw";
+
+<Demo id="button-group-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="button-group" />
+
+## Usage
+
+Put `Button`s inside `ButtonGroup`. Only the outer ends stay round, and neighbouring borders overlap so the line between two buttons stays 1px. The `secondary` variant reads best, because its border draws that line. `ghost` has no border, so its buttons run together.
+
+Keep each `Button` a direct child of the group. A `Menu`, `Popover` or `Dialog` can sit in the group too: their triggers join like buttons, so a menu trigger can end a split button, as in the example above. Any other wrapper around a button, such as a `Tooltip`, breaks the joined corners.
+
+Give the group an `aria-label`, such as "Text alignment", or an `aria-labelledby` that points at a visible heading. One of the two is required. Screen readers read it when focus moves into the group, so people hear what the buttons have in common.
+
+## Sizes
+
+The group has no `size` prop. Set `size` on each `Button`, and give every button in one group the same size so their heights match.
+
+<Demo id="button-group-sizes" source={sizesSrc}>
+  <Sizes />
+</Demo>
+
+## Icons
+
+`size="icon"` buttons join like any other. Give each one an `aria-label`, since there is no visible text. Mix them with text buttons of the default size, which share the 40px height.
+
+<Demo id="button-group-icons" source={iconsSrc}>
+  <Icons />
+</Demo>
+
+## Vertical
+
+`orientation="vertical"` stacks the buttons and makes them the same width. The top and bottom ends use the menu radius instead of a full pill, which would bulge on a stacked button.
+
+<Demo id="button-group-vertical" source={verticalSrc}>
+  <Vertical />
+</Demo>
+
+## Keyboard
+
+Each button is its own tab stop, so <kbd>Tab</kbd> moves through them in order. A group of buttons where one stays selected, such as a view switcher, is a [Radio Group](/docs/components/radio-group/), which moves between options with the arrow keys.
+
+## Parts
+
+| Component     | Renders                |
+| ------------- | ---------------------- |
+| `ButtonGroup` | A `<div role="group">` |
+
+## Props
+
+| Prop                              | Type                         | Default        |
+| --------------------------------- | ---------------------------- | -------------- |
+| `orientation`                     | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `aria-label` or `aria-labelledby` | `string`                     | required       |
+
+Other attributes go straight to the `<div>`.

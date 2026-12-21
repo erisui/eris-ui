@@ -1,0 +1,52 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@/lib/eris/utils";
+
+// A group without a name tells screen readers nothing, so one of the two is required.
+type Props = HTMLAttributes<"div"> &
+  ({ "aria-label": string } | { "aria-labelledby": string }) & {
+    orientation?: "horizontal" | "vertical";
+  };
+
+const { orientation = "horizontal", class: className, ...rest } = Astro.props;
+
+// Only the outer ends are round, and each button after the first slides 1px so neighbouring
+// borders overlap instead of doubling. Vertical ends use the menu radius, not the pill: a 9999px
+// radius on two corners alone swells into a dome across the whole button.
+const orientations = {
+  horizontal: [
+    "[&>:first-child,&>[data-eris]:first-child>[data-part=trigger]]:rounded-l-pill",
+    "[&>:not(:has(~:not(script))),&>[data-eris]:not(:has(~:not(script)))>[data-part=trigger]]:rounded-r-pill",
+    "[&>:not(:first-child),&>[data-eris]:not(:first-child)>[data-part=trigger]]:-ml-px",
+  ],
+  vertical: [
+    "flex-col",
+    "[&>:first-child,&>[data-eris]:first-child>[data-part=trigger]]:rounded-t-menu",
+    "[&>:not(:has(~:not(script))),&>[data-eris]:not(:has(~:not(script)))>[data-part=trigger]]:rounded-b-menu",
+    "[&>:not(:first-child),&>[data-eris]:not(:first-child)>[data-part=trigger]]:-mt-px",
+  ],
+};
+---
+
+<!-- A focused button is raised so its focus ring is not hidden under its neighbour.
+     Do not isolate the group, or non-portalled Menu, Popover and Dialog panels inside it
+     get trapped below later positioned siblings.
+     Menu, Popover and Dialog roots are display: contents, so each selector also reaches
+     through one of them ([data-eris]) to its trigger. That lets a menu button end a split button.
+     The last button is the last element that is not a script: Astro puts a component's script
+     right after it, so :last-child would miss a Menu at the end. -->
+<div
+  role="group"
+  data-orientation={orientation}
+  class={cn(
+    "inline-flex max-w-full",
+    "[&>*,&>[data-eris]>[data-part=trigger]]:relative",
+    "[&>*,&>[data-eris]>[data-part=trigger]]:rounded-none",
+    "[&>:focus-visible,&>[data-eris]>[data-part=trigger]:focus-visible]:z-10",
+    orientations[orientation],
+    className,
+  )}
+  {...rest}
+>
+  <slot />
+</div>

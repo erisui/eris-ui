@@ -24,6 +24,7 @@ export const docsNav: NavSection[] = [
     items: [
       { href: "/docs/components/accordion/", label: "Accordion" },
       { href: "/docs/components/button/", label: "Button" },
+      { href: "/docs/components/button-group/", label: "Button Group" },
       { href: "/docs/components/checkbox/", label: "Checkbox" },
       { href: "/docs/components/combobox/", label: "Combobox" },
       { href: "/docs/components/date-picker/", label: "Date Picker" },
