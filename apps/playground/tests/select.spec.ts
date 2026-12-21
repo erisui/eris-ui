@@ -166,6 +166,23 @@ test.describe("Select", () => {
     await expect(trigger(page, "Invalid")).toHaveAttribute("aria-invalid", "true");
   });
 
+  test("root receives Zag id, data-readonly and data-invalid attributes", async ({ page }) => {
+    const frameworkRoot = erisRoot(page, "framework");
+    await expect(frameworkRoot).toHaveAttribute("id", "select:framework");
+    await expect(frameworkRoot).not.toHaveAttribute("data-readonly");
+    await expect(frameworkRoot).not.toHaveAttribute("data-invalid");
+
+    const readOnlyRoot = erisRoot(page, "read-only");
+    await expect(readOnlyRoot).toHaveAttribute("id", "select:read-only");
+    await expect(readOnlyRoot).toHaveAttribute("data-readonly", "");
+    await expect(readOnlyRoot).not.toHaveAttribute("data-invalid");
+
+    const invalidRoot = erisRoot(page, "invalid");
+    await expect(invalidRoot).toHaveAttribute("id", "select:invalid");
+    await expect(invalidRoot).toHaveAttribute("data-invalid", "");
+    await expect(invalidRoot).not.toHaveAttribute("data-readonly");
+  });
+
   test("the list is as wide as the trigger, sits below it, and scrolls when long", async ({ page }) => {
     await open(page, "Country");
     const box = await settled(list(page, "Country"));

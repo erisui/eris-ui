@@ -95,9 +95,10 @@ export function createSelect(root: HTMLElement): Cleanup {
   };
   const render = () => {
     const api = select.connect(machine.service, normalizeProps);
+    spreadProps(root, api.getRootProps());
     if (label) spreadProps(label, api.getLabelProps());
     if (hidden) {
-      const { style: _style, defaultValue: _defaultValue, ...props } = api.getHiddenSelectProps();
+      const { style: _style, ...props } = api.getHiddenSelectProps();
       spreadProps(hidden, props);
     }
     if (trigger) {
