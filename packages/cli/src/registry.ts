@@ -51,11 +51,22 @@ export async function fetchItem(registry: string, name: string, cwd: string): Pr
   if (!isUrl(registry)) {
     const dir = isAbsolute(registry) ? registry : resolve(cwd, registry);
     const file = join(dir, `${name}.json`);
+    let raw: string;
+    try {
+      raw = await readFile(file, "utf8");
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+        throw new RegistryError(`No component named "${name}" in ${dir}.`);
+      }
+      const message = err instanceof Error ? err.message : String(err);
+      throw new RegistryError(`Could not read ${file}: ${message}`);
+    }
     let data: unknown;
     try {
-      data = JSON.parse(await readFile(file, "utf8"));
-    } catch {
-      throw new RegistryError(`No component named "${name}" in ${dir}.`);
+      data = JSON.parse(raw);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new RegistryError(`Invalid JSON in ${file}: ${message}`);
     }
     return parseItem(data, file);
   }

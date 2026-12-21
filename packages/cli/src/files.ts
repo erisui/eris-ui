@@ -54,6 +54,16 @@ export function addThemeImport(css: string): string | null {
   const root = parse(css);
   let tailwind: AtRule | undefined;
   let pastImports = false;
+  const ensureTailwind = () => {
+    if (tailwind) return tailwind;
+    tailwind = atRule({ name: "import", params: '"tailwindcss"' });
+    if (root.first?.type === "atrule" && root.first.name.toLowerCase() === "charset") {
+      root.first.after(tailwind);
+    } else {
+      root.prepend(tailwind);
+    }
+    return tailwind;
+  };
   for (const node of root.nodes) {
     if (node.type === "comment") continue;
     if (node.type !== "atrule" || node.nodes) {
@@ -66,22 +76,15 @@ export function addThemeImport(css: string): string | null {
     const path = (target?.[1] ?? target?.[2] ?? target?.[3])?.split(/[?#]/, 1)[0];
     if (path === "tailwindcss") tailwind ??= node;
     if (path === THEME_FILE || path === `./${THEME_FILE}`) {
-      if (!pastImports || !tailwind) return null;
-      tailwind.after(node);
+      if (!pastImports) return null;
+      ensureTailwind().after(node);
       return root.toString();
     }
   }
 
-  if (!tailwind) {
-    tailwind = atRule({ name: "import", params: '"tailwindcss"' });
-    if (root.first?.type === "atrule" && root.first.name.toLowerCase() === "charset") {
-      root.first.after(tailwind);
-    } else {
-      root.prepend(tailwind);
-    }
-  }
+  const tw = ensureTailwind();
   const theme = atRule({ name: "import", params: `"./${THEME_FILE}"`, raws: { before: "\n" } });
-  tailwind.after(theme);
+  tw.after(theme);
   if (theme === root.last) root.raws.semicolon = true;
   return root.toString();
 }
