@@ -80,7 +80,12 @@ Each hidden input whose value changes fires a bubbling `change` event when you c
 | `name`          | `string` or `[string, string]` | Field name or a pair of start and end names in range mode.                       |
 | `form`          | `string`                       | ID of a form elsewhere on the page.                                              |
 | `placeholder`   | `string`                       | Text for an empty field. Defaults to "Choose a date" or "Choose a date range".   |
+| `placement`     | `Placement`                    | Side of the trigger the calendar opens on. Defaults to `"bottom-start"`.         |
+| `gutter`        | `number`                       | Gap between the trigger and the calendar, in pixels. Defaults to `8`.            |
 | `disabled`      | `boolean`                      | Prevent changes and omit the field from submission.                              |
+| `required`      | `boolean`                      | Mark the hidden input(s) as required.                                            |
+| `readOnly`      | `boolean`                      | Keep the field focusable and submittable without allowing changes.               |
+| `invalid`       | `boolean`                      | Mark the field invalid without showing an error message.                         |
 | `description`   | `string`                       | Hint that screen readers announce with the button.                               |
 | `error`         | `string`                       | Show an error and mark the field invalid.                                        |
 | `id`            | `string`                       | Unique prefix for the field's IDs.                                               |

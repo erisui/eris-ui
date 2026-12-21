@@ -49,4 +49,8 @@ import DatePicker from "@eris/components/date-picker/DatePicker.astro";
     class="w-72"
     error="Choose a return date."
   />
+  <DatePicker id="invalid-only" label="Check-in" invalid class="w-72" />
+  <DatePicker id="readonly" label="Locked date" value="2028-03-10" readOnly class="w-72" />
+  <DatePicker id="required-field" label="Start date" name="start" required class="w-72" />
+  <DatePicker id="positioned" label="Deadline" placement="top-end" gutter={12} class="w-72" />
 </Base>

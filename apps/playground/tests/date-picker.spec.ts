@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { erisRoot, expectNoSeriousViolations, leaveAndReturn } from "./helpers";
+import { erisRoot, expectNoSeriousViolations, leaveAndReturn, settled } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/date-picker");
@@ -90,7 +90,7 @@ test("selects with Space after a view transition", async ({ page }) => {
 test("has no serious accessibility violations closed or open", async ({ page }) => {
   await expectNoSeriousViolations(page);
   await page.getByRole("button", { name: /^Departure/ }).click();
-  await expect(page.getByRole("grid")).toBeVisible();
+  await settled(page.getByRole("dialog"));
   await expectNoSeriousViolations(page);
 });
 
@@ -211,6 +211,7 @@ test("jumps to a birth year and month and submits a leap day", async ({ page }) 
   await month.selectOption("2");
   const grid = picker.getByRole("grid", { name: "February 2000" });
   await expect(grid).toBeVisible();
+  await settled(picker.getByRole("dialog"));
   await expectNoSeriousViolations(page);
   await grid.getByRole("button").filter({ hasText: /^29$/ }).click();
   await expect(trigger).toBeFocused();
@@ -305,4 +306,43 @@ test("skips rewriting weekday headers and unchanged day labels while hovering da
     () => (window as typeof window & { __dpMutations?: number }).__dpMutations ?? -1,
   );
   expect(mutations).toBe(0);
+});
+
+test("forwards invalid, readOnly, required, placement, and gutter props", async ({ page }) => {
+  const invalid = erisRoot(page, "invalid-only");
+  await expect(invalid).toHaveAttribute("data-invalid-field", "true");
+  await expect(invalid.locator('[data-part="trigger"]')).toHaveAttribute("aria-invalid", "true");
+  await expect(invalid.locator('[data-part="control"]')).toHaveAttribute("data-invalid", "");
+
+  const readOnly = erisRoot(page, "readonly");
+  await expect(readOnly).toHaveAttribute("data-read-only", "true");
+  await expect(readOnly).toHaveAttribute("data-readonly", "");
+  await expect(readOnly.locator('[data-part="clear-trigger"]')).toBeHidden();
+  await readOnly.locator('[data-part="trigger"]').click();
+  await expect(readOnly.locator('[data-part="content"]')).toBeHidden();
+
+  const required = erisRoot(page, "required-field");
+  await expect(required).toHaveAttribute("data-required", "");
+  await expect(required.locator('[data-part="hidden-input"]')).toHaveAttribute("required", "");
+
+  const positioned = erisRoot(page, "positioned");
+  await expect(positioned).toHaveAttribute("data-placement", "top-end");
+  await expect(positioned).toHaveAttribute("data-gutter", "12");
+  const trigger = positioned.locator('[data-part="trigger"]');
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const content = positioned.locator('[data-part="content"]');
+  await expect(content).toHaveAttribute("data-state", "open");
+  await expect(content).toHaveAttribute("data-placement", "top-end");
+  const contentBox = await settled(content);
+  const triggerBox = (await trigger.boundingBox())!;
+  expect(Math.round(triggerBox.y - (contentBox.y + contentBox.height))).toBe(12);
+  expect(Math.round(contentBox.x + contentBox.width)).toBe(Math.round(triggerBox.x + triggerBox.width));
+
+  const linked = erisRoot(page, "linked");
+  await expect(linked.locator('[data-part="label"]')).toHaveText("Return");
+  await expect(linked.locator('[data-part="error"]')).toHaveText("Choose a return date.");
+  await expect(erisRoot(page, "basic").locator('[data-part="description"]')).toHaveText(
+    "Choose a travel date.",
+  );
 });
