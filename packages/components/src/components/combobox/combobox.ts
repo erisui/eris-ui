@@ -1,5 +1,5 @@
 import * as combobox from "@zag-js/combobox";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
 import { positioningFrom } from "@/lib/eris/positioning";
 
@@ -203,6 +203,11 @@ export function createCombobox(root: HTMLElement): Cleanup {
     }
   };
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = combobox.connect(machine.service, normalizeProps);
     const isEmpty = visibleValues.size === 0;
@@ -303,6 +308,7 @@ export function createCombobox(root: HTMLElement): Cleanup {
     linkedForm?.removeEventListener("reset", onReset);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

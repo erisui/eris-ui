@@ -1,5 +1,5 @@
 import * as dialog from "@zag-js/dialog";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
 
 /** True when focus can land on the element right now: in the page, shown, and not disabled. */
@@ -102,6 +102,11 @@ export function createDialog(root: HTMLElement): Cleanup {
     });
   };
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   let wasOpen = false;
   const render = () => {
     const api = dialog.connect(machine.service, normalizeProps);
@@ -135,5 +140,6 @@ export function createDialog(root: HTMLElement): Cleanup {
     cancelAnimationFrame(settling);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
   };
 }

@@ -1,0 +1,62 @@
+---
+import Base from "../../layouts/Base.astro";
+import Tabs from "@eris/components/tabs/Tabs.astro";
+import TabsList from "@eris/components/tabs/TabsList.astro";
+import TabsTrigger from "@eris/components/tabs/TabsTrigger.astro";
+import TabsContent from "@eris/components/tabs/TabsContent.astro";
+
+export function getStaticPaths() {
+  return [{ params: { page: "one" } }, { params: { page: "two" } }];
+}
+
+const { page } = Astro.params;
+const other = page === "one" ? "two" : "one";
+---
+
+<Base title={`Mount lifecycle ${page}`}>
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Mount lifecycle, page {page}</h1>
+    <p class="text-muted">
+      The first broken root throws while mounting, the second throws while cleaning up. The tabs after them
+      must still mount and clean up.
+    </p>
+    <a href={`/mount/${other}`}>Go to page {other}</a>
+  </section>
+
+  <div data-eris="broken" data-eris-id="broken-mount"></div>
+  <div data-eris="broken" data-eris-id="broken-cleanup"></div>
+  <script>
+    import { mountAll } from "@/lib/eris/mount";
+    // Registered before the tabs, so it runs first on every mount and cleanup pass.
+    mountAll("broken", (root) => {
+      if (root.dataset.erisId === "broken-mount") throw new Error("mount failed on purpose");
+      root.dataset.ready = "";
+      return () => {
+        delete root.dataset.ready;
+        throw new Error("cleanup failed on purpose");
+      };
+    });
+  </script>
+
+  <div transition:persist="persisted-tabs">
+    <Tabs id="persisted">
+      <TabsList aria-label="Persisted">
+        <TabsTrigger value="one">One</TabsTrigger>
+        <TabsTrigger value="two">Two</TabsTrigger>
+        <TabsTrigger value="three">Three</TabsTrigger>
+      </TabsList>
+      <TabsContent value="one">Kept across navigations.</TabsContent>
+      <TabsContent value="two">Second panel.</TabsContent>
+      <TabsContent value="three">Third panel.</TabsContent>
+    </Tabs>
+  </div>
+
+  <Tabs id={`fresh-${page}`}>
+    <TabsList aria-label="Fresh">
+      <TabsTrigger value="one">One</TabsTrigger>
+      <TabsTrigger value="two">Two</TabsTrigger>
+    </TabsList>
+    <TabsContent value="one">Mounted anew on each page.</TabsContent>
+    <TabsContent value="two">Second panel.</TabsContent>
+  </Tabs>
+</Base>

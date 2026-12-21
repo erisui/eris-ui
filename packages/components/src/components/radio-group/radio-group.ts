@@ -1,5 +1,5 @@
 import * as radioGroup from "@zag-js/radio-group";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
 
 /** One RadioGroupItem, read once: Zag rewrites data-disabled and the input's state on every render. */
@@ -54,6 +54,11 @@ export function createRadioGroup(root: HTMLElement): Cleanup {
     invalid: data.invalidField === "true",
   });
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = radioGroup.connect(machine.service, normalizeProps);
     const { style: _style, ...rootProps } = api.getRootProps();
@@ -103,6 +108,7 @@ export function createRadioGroup(root: HTMLElement): Cleanup {
     linkedForm?.removeEventListener("reset", onReset);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

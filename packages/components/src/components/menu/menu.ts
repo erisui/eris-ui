@@ -1,5 +1,5 @@
 import * as menu from "@zag-js/menu";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
 import { positioningFrom } from "@/lib/eris/positioning";
 
@@ -112,6 +112,11 @@ export function createMenu(root: HTMLElement): Cleanup {
   };
   content?.addEventListener("keydown", onContentKeyDown, true);
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = menu.connect(machine.service, normalizeProps);
     triggers.forEach((el, i) =>
@@ -177,6 +182,7 @@ export function createMenu(root: HTMLElement): Cleanup {
     content?.removeEventListener("keydown", onContentKeyDown, true);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }
