@@ -26,21 +26,34 @@ function sourceFileForUrl(url) {
 }
 
 /**
+ * Last commit date of every file under apps/www/src, newest first, from one `git log` pass.
+ * Empty when git or the history is missing, so every page falls back to the build date.
+ * @type {Map<string, string>}
+ */
+const lastMods = new Map();
+try {
+  const log = execFileSync(
+    "git",
+    ["log", "--date-order", "--format=%x00%cI", "--name-only", "--relative", "--", "src"],
+    {
+      cwd: wwwRoot,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    },
+  );
+  for (const commit of log.split("\0").slice(1)) {
+    const [date, ...files] = commit.split("\n");
+    for (const file of files) if (file && !lastMods.has(file)) lastMods.set(file, date);
+  }
+} catch {}
+
+/**
  * @param {string | undefined} file
  * @returns {string}
  */
 function gitLastMod(file) {
-  if (!file) return buildDate;
-  try {
-    const out = execFileSync("git", ["log", "-1", "--format=%cI", "--", file], {
-      cwd: wwwRoot,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-    return out || buildDate;
-  } catch {
-    return buildDate;
-  }
+  return (file && lastMods.get(file)) || buildDate;
 }
 
 export default defineConfig({

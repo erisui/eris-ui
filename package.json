@@ -16,6 +16,7 @@
     "new:component": "node scripts/new-component.mjs",
     "check:components": "node scripts/check-components.mjs",
     "check:theme": "node scripts/check-theme.mjs",
+    "test:install": "node scripts/test-install.mjs",
     "release": "pnpm --filter eris-ui build && changeset publish"
   },
   "devDependencies": {
