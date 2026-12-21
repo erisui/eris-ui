@@ -6,7 +6,8 @@
   "description": "Turns packages/components into shadcn-compatible registry JSON.",
   "scripts": {
     "build": "tsx src/build.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types test/*.test.ts"
   },
   "dependencies": {
     "@eris-ui/components": "workspace:*"
