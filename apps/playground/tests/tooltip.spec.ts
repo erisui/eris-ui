@@ -18,8 +18,9 @@ test.describe("Tooltip", () => {
   });
 
   test("opens after its delay on hover, describes the trigger, and closes on leave", async ({ page }) => {
-    await page.clock.install();
-    await page.clock.runFor(0);
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const save = button(page, "Save");
     await expect(save).not.toHaveAttribute("aria-describedby");
     await rest(page, "Save");
@@ -69,8 +70,9 @@ test.describe("Tooltip", () => {
   });
 
   test("a disabled tooltip never opens", async ({ page }) => {
-    await page.clock.install();
-    await page.clock.runFor(0);
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     await rest(page, "Disabled hint");
     await page.clock.runFor(300);
     await expect(page.getByText("Never shown")).toBeHidden();
@@ -107,8 +109,9 @@ test.describe("Tooltip", () => {
   test("an interactive tooltip stays open while the pointer is on it", async ({ page }) => {
     await rest(page, "Interactive");
     const box = await settled(tip(page, "Select this text"));
-    await page.clock.install();
-    await page.clock.runFor(0);
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
     await page.clock.runFor(400);
     await expect(tip(page, "Select this text")).toBeVisible();

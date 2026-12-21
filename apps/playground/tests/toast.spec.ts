@@ -255,7 +255,9 @@ test.describe("Toast", () => {
   test("clicking #btn-outside while keyboard-focused in a toast leaves focus on #btn-outside", async ({
     page,
   }) => {
-    await page.clock.install();
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     await page.getByRole("button", { name: "Show info" }).click();
 
     const item = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
@@ -675,8 +677,9 @@ test.describe("Toast", () => {
   });
 
   test("timer pauses while focused and resumes to auto-dismiss once focus leaves", async ({ page }) => {
-    await page.clock.install();
-    await page.clock.runFor(0);
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const trigger = page.getByRole("button", { name: "Short duration" });
     await trigger.focus();
     await trigger.press("Enter");
@@ -701,8 +704,9 @@ test.describe("Toast", () => {
   test("dismissing one hovered toast keeps remaining toasts paused until leaving, and each keeps its own timer", async ({
     page,
   }) => {
-    await page.clock.install();
-    await page.clock.runFor(0);
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const shortBtn = page.getByRole("button", { name: "Short duration" });
     const outside = page.locator("#btn-outside");
     const open = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
@@ -734,8 +738,9 @@ test.describe("Toast", () => {
   });
 
   test("hidden overflow toast pauses its timer until it drops into view", async ({ page }) => {
-    await page.clock.install();
-    await page.clock.runFor(0);
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const shortBtn = page.getByRole("button", { name: "Short duration" });
     const open = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
     const visible = defaultRegion(page).locator('[data-part="root"][data-state="open"]:not([data-overflow])');
@@ -926,7 +931,9 @@ test.describe("Toast", () => {
   });
 
   test("action callback moving focus elsewhere is not yanked back to origin", async ({ page }) => {
-    await page.clock.install();
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const trigger = page.getByRole("button", { name: "Action moves focus" });
     await trigger.focus();
     await trigger.press("Enter");
