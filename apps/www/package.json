@@ -9,7 +9,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test:e2e": "playwright test",
-    "deploy": "pnpm dlx wrangler@4 deploy"
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.4",
@@ -33,6 +33,7 @@
     "remark-parse": "^11.0.0",
     "remark-stringify": "^11.0.0",
     "typescript": "^5.9.0",
-    "unified": "^11.0.5"
+    "unified": "^11.0.5",
+    "wrangler": "^4.176.0"
   }
 }

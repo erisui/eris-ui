@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { docsNav } from "../src/nav";
 import { markdownPathForPathname } from "../src/lib/markdown";
 import { capturePageErrors, expectNoSeriousA11yIssues } from "./helpers";
 // @ts-expect-error worker.mjs is a standalone zero-dep Cloudflare Worker module without a .d.ts file.
-import edgeWorker from "../worker.mjs";
+import edgeWorker, { SECURITY_HEADERS } from "../worker.mjs";
 
 // Every docs page in the sidebar, so a new component page is covered without editing this list.
 const docPaths = docsNav.flatMap((group) => [
@@ -12,11 +13,22 @@ const docPaths = docsNav.flatMap((group) => [
 ]);
 const pages = ["/", ...docPaths];
 
+// `astro preview` ignores public/_headers, so every page in this file loads with the production
+// security headers added here. Chromium logs each CSP violation as a console error.
+test.beforeEach(async ({ page }) => {
+  await page.route("**/*", async (route) => {
+    if (route.request().resourceType() !== "document") return route.fallback();
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), ...SECURITY_HEADERS } });
+  });
+});
+
 for (const path of pages) {
-  test(`${path} loads without errors or serious a11y issues`, async ({ page }) => {
+  test(`${path} loads without errors, CSP violations or serious a11y issues`, async ({ page }) => {
     const errors = capturePageErrors(page);
     const res = await page.goto(path);
     expect(res?.status()).toBe(200);
+    expect(res?.headers()["content-security-policy"]).toBe(SECURITY_HEADERS["Content-Security-Policy"]);
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page).toHaveTitle(/Eris UI/);
     await expectNoSeriousA11yIssues(page);
@@ -36,6 +48,20 @@ test("guides are discoverable in docs search and the full Markdown export", asyn
     const html = await (await request.get(href)).text();
     expect(html).toContain(`rel="canonical" href="https://erisui.dev${href}"`);
   }
+});
+
+test("public/_headers sets the worker's security headers on every path and caches /search.json", () => {
+  const rules = new Map(
+    readFileSync(new URL("../public/_headers", import.meta.url), "utf8")
+      .trim()
+      .split(/\n\s*\n/)
+      .map((block) => {
+        const [path, ...lines] = block.split("\n");
+        return [path.trim(), Object.fromEntries(lines.map((line) => line.trim().split(/:\s*(.*)/s, 2)))];
+      }),
+  );
+  expect(rules.get("/*")).toEqual(SECURITY_HEADERS);
+  expect(rules.get("/search.json")).toEqual({ "Cache-Control": "public, max-age=300" });
 });
 
 test("serves the registry as JSON", async ({ request }) => {
@@ -501,7 +527,7 @@ test("docs pages advertise Markdown alternates in <head> and support Copy Markdo
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(expectedTabsMd);
 });
 
-test("edge worker negotiates Accept: text/markdown and emits discovery Link headers", async () => {
+test("edge worker negotiates Accept: text/markdown, emits discovery Link headers and sets security headers", async () => {
   const assets = new Map<string, { body: string; type: string }>([
     ["/", { body: "<html><body>Home</body></html>", type: "text/html; charset=utf-8" }],
     ["/llms.txt", { body: "# Eris UI\n", type: "text/plain; charset=utf-8" }],
@@ -572,4 +598,19 @@ test("edge worker negotiates Accept: text/markdown and emits discovery Link head
   expect(directMdRes.status).toBe(200);
   expect(directMdRes.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
   expect(directMdRes.headers.get("Link")).toContain('</docs/components/dialog/>; rel="canonical"');
+
+  // `/index.html` is the home page too, so its Markdown canonical is `/`, not `/index.html/`.
+  const indexMdRes: Response = await edgeWorker.fetch(
+    new Request("https://erisui.dev/index.html", { headers: { Accept: "text/markdown" } }),
+    env,
+  );
+  expect(indexMdRes.status).toBe(200);
+  expect(indexMdRes.headers.get("Link")).toContain('</>; rel="canonical"');
+
+  // Every response carries the security headers, including a 404 passed straight through from ASSETS.
+  const notFoundRes: Response = await edgeWorker.fetch(new Request("https://erisui.dev/missing/"), env);
+  expect(notFoundRes.status).toBe(404);
+  for (const res of [mdRes, homeMdRes, htmlRes, directMdRes, indexMdRes, notFoundRes]) {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) expect(res.headers.get(name)).toBe(value);
+  }
 });
