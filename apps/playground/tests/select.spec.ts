@@ -261,6 +261,45 @@ test.describe("Select", () => {
     await expect(billing).toHaveAccessibleDescription(description);
   });
 
+  test("only rebinds listeners on the previous and next highlighted option when navigating", async ({
+    page,
+  }) => {
+    await open(page, "Framework", "Enter");
+    await expect(highlighted(page, "framework")).toHaveText("Astro");
+
+    await erisRoot(page, "framework").evaluate((root) => {
+      const counts = new Map<Element, number>();
+      const win = window as typeof window & { __selectAddCounts?: Record<string, number> };
+      win.__selectAddCounts = {};
+      for (const el of root.querySelectorAll('[data-part="item"]')) {
+        const value = el.getAttribute("data-value") ?? "";
+        counts.set(el, 0);
+        const orig = el.addEventListener.bind(el);
+        el.addEventListener = ((...args: Parameters<HTMLElement["addEventListener"]>) => {
+          const next = (counts.get(el) ?? 0) + 1;
+          counts.set(el, next);
+          win.__selectAddCounts![value] = next;
+          return orig(...args);
+        }) as typeof el.addEventListener;
+      }
+    });
+
+    await page.keyboard.press("ArrowDown");
+    await expect(highlighted(page, "framework")).toHaveText("Next.js");
+
+    const { counts, highlightedTexts } = await erisRoot(page, "framework").evaluate((root) => ({
+      counts: (window as typeof window & { __selectAddCounts?: Record<string, number> }).__selectAddCounts,
+      highlightedTexts: [...root.querySelectorAll('[data-part="item-text"][data-highlighted]')].map((el) =>
+        el.textContent?.trim(),
+      ),
+    }));
+    expect(counts?.astro ?? 0).toBeGreaterThan(0);
+    expect(counts?.next ?? 0).toBeGreaterThan(0);
+    expect(counts?.remix ?? 0).toBe(0);
+    expect(counts?.sveltekit ?? 0).toBe(0);
+    expect(highlightedTexts).toEqual(["Next.js"]);
+  });
+
   test("has no serious accessibility violations, closed and open", async ({ page }) => {
     await expectNoSeriousViolations(page);
     await open(page, "Food");

@@ -359,6 +359,43 @@ test.describe("Menu", () => {
     await expect(menu(page, "Actions")).toBeHidden();
   });
 
+  test("only rebinds listeners on the previous and next highlighted item when navigating", async ({
+    page,
+  }) => {
+    await trigger(page, "Actions").focus();
+    await page.keyboard.press("Enter");
+    await ready(page, "Actions");
+    await expectActive(page, "actions", "Actions", "Edit");
+
+    await erisRoot(page, "actions").evaluate((root) => {
+      const counts = new Map<Element, number>();
+      const win = window as typeof window & { __menuAddCounts?: Record<string, number> };
+      win.__menuAddCounts = {};
+      for (const el of root.querySelectorAll('[data-part="item"]')) {
+        const value = el.getAttribute("data-value") ?? "";
+        counts.set(el, 0);
+        const orig = el.addEventListener.bind(el);
+        el.addEventListener = ((...args: Parameters<HTMLElement["addEventListener"]>) => {
+          const next = (counts.get(el) ?? 0) + 1;
+          counts.set(el, next);
+          win.__menuAddCounts![value] = next;
+          return orig(...args);
+        }) as typeof el.addEventListener;
+      }
+    });
+
+    await page.keyboard.press("ArrowDown");
+    await expectActive(page, "actions", "Actions", "Duplicate");
+
+    const counts = await page.evaluate(
+      () => (window as typeof window & { __menuAddCounts?: Record<string, number> }).__menuAddCounts,
+    );
+    expect(counts?.edit ?? 0).toBeGreaterThan(0);
+    expect(counts?.duplicate ?? 0).toBeGreaterThan(0);
+    expect(counts?.archive ?? 0).toBe(0);
+    expect(counts?.delete ?? 0).toBe(0);
+  });
+
   test("has no serious accessibility violations, closed and open", async ({ page }) => {
     await expectNoSeriousViolations(page);
     await trigger(page, "View").click();
