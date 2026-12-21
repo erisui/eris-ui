@@ -338,6 +338,62 @@ test.describe("Combobox", () => {
     await expect(billing).toHaveAccessibleDescription(description);
   });
 
+  test("only rebinds listeners on affected options during highlight moves and skips hidden items", async ({
+    page,
+  }) => {
+    await open(page, "Framework", "ArrowDown");
+    await expect(highlighted(page, "framework")).toHaveText("Astro");
+
+    await erisRoot(page, "framework").evaluate((root) => {
+      const counts = new Map<Element, number>();
+      const win = window as typeof window & { __comboAddCounts?: Record<string, number> };
+      win.__comboAddCounts = {};
+      for (const el of root.querySelectorAll('[data-part="item"]')) {
+        const value = el.getAttribute("data-value") ?? "";
+        counts.set(el, 0);
+        const orig = el.addEventListener.bind(el);
+        el.addEventListener = ((...args: Parameters<HTMLElement["addEventListener"]>) => {
+          const next = (counts.get(el) ?? 0) + 1;
+          counts.set(el, next);
+          win.__comboAddCounts![value] = next;
+          return orig(...args);
+        }) as typeof el.addEventListener;
+      }
+    });
+
+    await page.keyboard.press("ArrowDown");
+    await expect(highlighted(page, "framework")).toHaveText("Next.js");
+
+    const afterMove = await erisRoot(page, "framework").evaluate((root) => ({
+      counts: (window as typeof window & { __comboAddCounts?: Record<string, number> }).__comboAddCounts,
+      highlightedTexts: [...root.querySelectorAll('[data-part="item-text"][data-highlighted]')].map((el) =>
+        el.textContent?.trim(),
+      ),
+    }));
+    expect(afterMove.counts?.astro ?? 0).toBeGreaterThan(0);
+    expect(afterMove.counts?.next ?? 0).toBeGreaterThan(0);
+    expect(afterMove.counts?.remix ?? 0).toBe(0);
+    expect(afterMove.counts?.sveltekit ?? 0).toBe(0);
+    expect(afterMove.highlightedTexts).toEqual(["Next.js"]);
+
+    // Filter down to SvelteKit, reset counts, then clear filter and ensure hidden items come back visible.
+    await input(page, "Framework").fill("sv");
+    await expect(list(page, "Framework").getByRole("option")).toHaveCount(1);
+    await erisRoot(page, "framework").evaluate(() => {
+      const win = window as typeof window & { __comboAddCounts?: Record<string, number> };
+      win.__comboAddCounts = {};
+    });
+    await input(page, "Framework").fill("s");
+    await expect(list(page, "Framework").getByRole("option")).toHaveCount(3);
+    const hiddenCounts = await page.evaluate(
+      () => (window as typeof window & { __comboAddCounts?: Record<string, number> }).__comboAddCounts,
+    );
+    expect(hiddenCounts?.remix ?? 0).toBe(0);
+    expect(hiddenCounts?.nuxt ?? 0).toBe(0);
+    await input(page, "Framework").fill("");
+    await expect(list(page, "Framework").getByRole("option")).toHaveCount(5);
+  });
+
   test("has no serious accessibility violations, closed and open", async ({ page }) => {
     await expectNoSeriousViolations(page);
     await open(page, "Food");

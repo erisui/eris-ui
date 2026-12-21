@@ -31,7 +31,7 @@ const {
   id = uid("heatmap"),
   values,
   label,
-  rows = 7,
+  rows: rawRows = 7,
   max,
   levels = 4,
   size,
@@ -40,6 +40,7 @@ const {
   ...rest
 } = Astro.props;
 
+const rows = Math.max(1, Math.floor(Number(rawRows) || 1));
 const cells = values.map((entry) => (typeof entry === "number" || entry === null ? { value: entry } : entry));
 const top = max ?? Math.max(0, ...cells.map((c) => c.value ?? 0));
 const cols = Math.ceil(cells.length / rows);

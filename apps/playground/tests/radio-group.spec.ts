@@ -228,6 +228,24 @@ test.describe("Radio Group", () => {
     await expect(item(page, "linked", "yes")).toHaveAttribute("data-state", "unchecked");
   });
 
+  test("cancelling a linked form reset keeps the selected radio value", async ({ page }) => {
+    await page.getByText("Wrap it").click();
+    await expect(radio(page, "Wrap it")).toBeChecked();
+
+    await page.locator("#linked-form").evaluate((form) => {
+      form.addEventListener("reset", (event) => event.preventDefault());
+    });
+
+    await page.getByRole("button", { name: "Clear" }).click();
+    await page.evaluate(() => new Promise((resolve) => window.setTimeout(resolve, 0)));
+
+    await expect(radio(page, "Wrap it")).toBeChecked();
+    await expect(item(page, "linked", "yes")).toHaveAttribute("data-state", "checked");
+    await expect(item(page, "linked", "no")).toHaveAttribute("data-state", "unchecked");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.locator("#linked-submitted")).toHaveText("wrap=yes");
+  });
+
   test("works inside a dialog, which traps focus and leaves the hint to the group", async ({ page }) => {
     await page.getByRole("button", { name: "Open dialog" }).click();
     const dialog = page.getByRole("dialog", { name: "Share project" });

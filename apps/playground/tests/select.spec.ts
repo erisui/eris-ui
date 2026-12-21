@@ -107,6 +107,7 @@ test.describe("Select", () => {
   });
 
   test("typing jumps to an option, open or closed", async ({ page }) => {
+    await page.clock.install();
     await open(page, "Framework");
     await page.keyboard.type("sv");
     await expect(highlighted(page, "framework")).toHaveText("SvelteKit");
@@ -114,7 +115,7 @@ test.describe("Select", () => {
 
     // Closed: typing changes the value directly, as on a native select.
     await trigger(page, "Framework").focus();
-    await page.waitForTimeout(600);
+    await page.clock.runFor(600);
     await page.keyboard.type("re");
     await expect(trigger(page, "Framework")).toHaveText("Remix");
     await expect(list(page, "Framework")).toBeHidden();
@@ -165,6 +166,23 @@ test.describe("Select", () => {
     await expect(trigger(page, "Invalid")).toHaveAttribute("aria-invalid", "true");
   });
 
+  test("root receives Zag id, data-readonly and data-invalid attributes", async ({ page }) => {
+    const frameworkRoot = erisRoot(page, "framework");
+    await expect(frameworkRoot).toHaveAttribute("id", "select:framework");
+    await expect(frameworkRoot).not.toHaveAttribute("data-readonly");
+    await expect(frameworkRoot).not.toHaveAttribute("data-invalid");
+
+    const readOnlyRoot = erisRoot(page, "read-only");
+    await expect(readOnlyRoot).toHaveAttribute("id", "select:read-only");
+    await expect(readOnlyRoot).toHaveAttribute("data-readonly", "");
+    await expect(readOnlyRoot).not.toHaveAttribute("data-invalid");
+
+    const invalidRoot = erisRoot(page, "invalid");
+    await expect(invalidRoot).toHaveAttribute("id", "select:invalid");
+    await expect(invalidRoot).toHaveAttribute("data-invalid", "");
+    await expect(invalidRoot).not.toHaveAttribute("data-readonly");
+  });
+
   test("the list is as wide as the trigger, sits below it, and scrolls when long", async ({ page }) => {
     await open(page, "Country");
     const box = await settled(list(page, "Country"));
@@ -178,6 +196,35 @@ test.describe("Select", () => {
     // The keyboard brings an option that is out of view into view.
     await page.keyboard.press("End");
     await expect(option(page, "Norway")).toBeInViewport();
+  });
+
+  test("the page does not scroll while it is open, and a touch outside closes it", async ({ page }) => {
+    await open(page, "Country");
+    const scrollY = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 300);
+    await list(page, "Country").evaluate((el) => el.scrollBy(0, 100));
+    await expect(list(page, "Country")).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(scrollY);
+    expect(await list(page, "Country").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
+    // A finger landing outside the list, the start of a swipe, closes it and frees the page.
+    await page.evaluate(() =>
+      document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })),
+    );
+    await expect(list(page, "Country")).toBeHidden();
+    await expect(page.locator("body")).not.toHaveAttribute("data-scroll-lock");
+  });
+
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true });
+
+    test("does not lock the page, and a touch outside closes it", async ({ page }) => {
+      await trigger(page, "Country").tap();
+      await expect(list(page, "Country")).toBeVisible();
+      await expect(page.locator("body")).not.toHaveAttribute("data-scroll-lock");
+      await page.locator("h1").first().tap();
+      await expect(list(page, "Country")).toBeHidden();
+    });
   });
 
   test("submits its value, blocks submit while a required one is empty, and resets", async ({ page }) => {
@@ -241,6 +288,45 @@ test.describe("Select", () => {
     await billing.click();
     await page.keyboard.press("Escape");
     await expect(billing).toHaveAccessibleDescription(description);
+  });
+
+  test("only rebinds listeners on the previous and next highlighted option when navigating", async ({
+    page,
+  }) => {
+    await open(page, "Framework", "Enter");
+    await expect(highlighted(page, "framework")).toHaveText("Astro");
+
+    await erisRoot(page, "framework").evaluate((root) => {
+      const counts = new Map<Element, number>();
+      const win = window as typeof window & { __selectAddCounts?: Record<string, number> };
+      win.__selectAddCounts = {};
+      for (const el of root.querySelectorAll('[data-part="item"]')) {
+        const value = el.getAttribute("data-value") ?? "";
+        counts.set(el, 0);
+        const orig = el.addEventListener.bind(el);
+        el.addEventListener = ((...args: Parameters<HTMLElement["addEventListener"]>) => {
+          const next = (counts.get(el) ?? 0) + 1;
+          counts.set(el, next);
+          win.__selectAddCounts![value] = next;
+          return orig(...args);
+        }) as typeof el.addEventListener;
+      }
+    });
+
+    await page.keyboard.press("ArrowDown");
+    await expect(highlighted(page, "framework")).toHaveText("Next.js");
+
+    const { counts, highlightedTexts } = await erisRoot(page, "framework").evaluate((root) => ({
+      counts: (window as typeof window & { __selectAddCounts?: Record<string, number> }).__selectAddCounts,
+      highlightedTexts: [...root.querySelectorAll('[data-part="item-text"][data-highlighted]')].map((el) =>
+        el.textContent?.trim(),
+      ),
+    }));
+    expect(counts?.astro ?? 0).toBeGreaterThan(0);
+    expect(counts?.next ?? 0).toBeGreaterThan(0);
+    expect(counts?.remix ?? 0).toBe(0);
+    expect(counts?.sveltekit ?? 0).toBe(0);
+    expect(highlightedTexts).toEqual(["Next.js"]);
   });
 
   test("has no serious accessibility violations, closed and open", async ({ page }) => {

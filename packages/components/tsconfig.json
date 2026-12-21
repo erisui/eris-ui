@@ -4,5 +4,5 @@
     "baseUrl": ".",
     "paths": { "@/lib/eris/*": ["./src/lib/eris/*"] }
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.astro"]
 }

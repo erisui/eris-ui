@@ -1,5 +1,5 @@
 import * as clipboard from "@zag-js/clipboard";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, type Cleanup } from "@/lib/eris/mount";
 
 /** Start a Zag clipboard machine for one [data-eris="snippet"] root. Returns its cleanup. */
@@ -19,6 +19,11 @@ export function createSnippet(root: HTMLElement): Cleanup {
     translations: { triggerLabel: (copied) => (copied ? copiedLabel : copyLabel) },
   });
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = clipboard.connect(machine.service, normalizeProps);
     spreadProps(trigger, api.getTriggerProps());
@@ -34,5 +39,6 @@ export function createSnippet(root: HTMLElement): Cleanup {
   return () => {
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
   };
 }

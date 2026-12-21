@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.34.9",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "pnpm --filter playground dev",
@@ -11,11 +11,14 @@
     "check": "turbo run check",
     "test:e2e": "turbo run test:e2e",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "turbo run test",
+    "test:scripts": "node --test scripts/scripts.test.mjs",
     "registry": "pnpm --filter @eris-ui/registry-build build",
     "new:component": "node scripts/new-component.mjs",
     "check:components": "node scripts/check-components.mjs",
     "check:theme": "node scripts/check-theme.mjs",
+    "test:install": "node scripts/test-install.mjs",
     "release": "pnpm --filter eris-ui build && changeset publish"
   },
   "devDependencies": {

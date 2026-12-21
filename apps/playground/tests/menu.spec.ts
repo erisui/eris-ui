@@ -103,16 +103,17 @@ test.describe("Menu", () => {
   });
 
   test("typing jumps to the item that starts with those letters and wraps from the end", async ({ page }) => {
+    await page.clock.install();
     await trigger(page, "Actions").click();
     await ready(page, "Actions");
     await expect(menu(page, "Actions")).toBeVisible();
     await page.keyboard.type("de");
     await expectActive(page, "actions", "Actions", "Delete");
-    await page.waitForTimeout(600);
+    await page.clock.runFor(600);
     // Wraps from the last item back to the start of the list.
     await page.keyboard.type("e");
     await expectActive(page, "actions", "Actions", "Edit");
-    await page.waitForTimeout(600);
+    await page.clock.runFor(600);
     await page.keyboard.type("du");
     await expectActive(page, "actions", "Actions", "Duplicate");
   });
@@ -356,6 +357,43 @@ test.describe("Menu", () => {
     await page.keyboard.press("Enter");
     await expect(selected(page)).toHaveText("duplicate");
     await expect(menu(page, "Actions")).toBeHidden();
+  });
+
+  test("only rebinds listeners on the previous and next highlighted item when navigating", async ({
+    page,
+  }) => {
+    await trigger(page, "Actions").focus();
+    await page.keyboard.press("Enter");
+    await ready(page, "Actions");
+    await expectActive(page, "actions", "Actions", "Edit");
+
+    await erisRoot(page, "actions").evaluate((root) => {
+      const counts = new Map<Element, number>();
+      const win = window as typeof window & { __menuAddCounts?: Record<string, number> };
+      win.__menuAddCounts = {};
+      for (const el of root.querySelectorAll('[data-part="item"]')) {
+        const value = el.getAttribute("data-value") ?? "";
+        counts.set(el, 0);
+        const orig = el.addEventListener.bind(el);
+        el.addEventListener = ((...args: Parameters<HTMLElement["addEventListener"]>) => {
+          const next = (counts.get(el) ?? 0) + 1;
+          counts.set(el, next);
+          win.__menuAddCounts![value] = next;
+          return orig(...args);
+        }) as typeof el.addEventListener;
+      }
+    });
+
+    await page.keyboard.press("ArrowDown");
+    await expectActive(page, "actions", "Actions", "Duplicate");
+
+    const counts = await page.evaluate(
+      () => (window as typeof window & { __menuAddCounts?: Record<string, number> }).__menuAddCounts,
+    );
+    expect(counts?.edit ?? 0).toBeGreaterThan(0);
+    expect(counts?.duplicate ?? 0).toBeGreaterThan(0);
+    expect(counts?.archive ?? 0).toBe(0);
+    expect(counts?.delete ?? 0).toBe(0);
   });
 
   test("has no serious accessibility violations, closed and open", async ({ page }) => {

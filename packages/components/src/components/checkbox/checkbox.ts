@@ -1,5 +1,5 @@
 import * as checkbox from "@zag-js/checkbox";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, type Cleanup } from "@/lib/eris/mount";
 
 export type CheckedState = boolean | "indeterminate";
@@ -43,6 +43,11 @@ export function createCheckbox(root: HTMLElement): Cleanup {
     value: input?.value ?? "on",
   });
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = checkbox.connect(machine.service, normalizeProps);
     spreadProps(root, api.getRootProps());
@@ -76,6 +81,7 @@ export function createCheckbox(root: HTMLElement): Cleanup {
     setters.delete(root);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

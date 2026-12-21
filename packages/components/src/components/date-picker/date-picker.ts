@@ -1,7 +1,8 @@
 import { getLocalTimeZone, parseDate, today } from "@internationalized/date";
 import * as datePicker from "@zag-js/date-picker";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
+import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 export function createDatePicker(root: HTMLElement): Cleanup {
@@ -24,17 +25,43 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   const table = part<HTMLTableElement>(root, "table")!;
   const headers = table.querySelectorAll("th");
   const cells = table.querySelectorAll("td");
-  const readDates = () => fields.flatMap((field) => (field.value ? [parseDate(field.value)] : []));
+  const buttons = Array.from(cells, (cell) => cell.querySelector("button")!);
+  let headersReady = false;
+  let shownYear: number | undefined;
+  let shownMonth: number | undefined;
+  const tryParseDate = (value: string) => {
+    if (!value) return null;
+    try {
+      return parseDate(value);
+    } catch {
+      return null;
+    }
+  };
+  const readDates = () =>
+    fields.flatMap((field) => {
+      const parsed = tryParseDate(field.value);
+      return parsed ? [parsed] : [];
+    });
+  const readCommitted = () => {
+    const dates = readDates();
+    return range && dates.length !== 2 ? [] : dates;
+  };
+  const required = data.required !== undefined;
+  const readOnly = data.readOnly === "true";
+  const invalid = data.invalidField === "true";
   const timeZone = getLocalTimeZone();
   const latest = yearSelect ? today(timeZone) : undefined;
   const machine = new VanillaMachine(datePicker.machine, {
     id: data.erisId!,
     ids: { trigger: trigger.id },
-    defaultValue: readDates(),
+    defaultValue: readCommitted(),
     timeZone,
     min: yearSelect ? parseDate("1900-01-01") : undefined,
     max: latest,
     disabled: fields[0]!.disabled,
+    required,
+    readOnly,
+    invalid,
     selectionMode: range ? "range" : "single",
     fixedWeeks: true,
     closeOnSelect: !range,
@@ -59,7 +86,8 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     const button = event.target instanceof Element && event.target.closest("button");
     if (!button || !button.dataset.value || event.defaultPrevented) return;
     const api = connect();
-    if (api.value.length === 2) api.setFocusedValue(parseDate(button.dataset.value));
+    const date = tryParseDate(button.dataset.value);
+    if (api.value.length === 2 && date) api.setFocusedValue(date);
   };
   // Zag focuses days with preventScroll. Scroll only the panel on short screens.
   const revealDay = (event: FocusEvent) => {
@@ -73,6 +101,11 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     connect().setOpen(false);
     trigger.focus();
   };
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = connect();
     const choosingEnd = range && api.value.length === 1;
@@ -80,11 +113,9 @@ export function createDatePicker(root: HTMLElement): Cleanup {
       const committed = readDates();
       // Escape can leave Zag waiting for the second date even after restoring a pair.
       machine.context.set("activeIndex", 0);
-      if (committed.length) api.setValue(committed);
+      if (committed.length === 2) api.setValue(committed);
       else api.clearValue({ focus: false });
-      return;
-    }
-    if (prompt && done) {
+    } else if (prompt && done) {
       done.disabled = api.value.length !== 2;
       const instruction = choosingEnd
         ? "Choose an end date"
@@ -94,7 +125,10 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     spreadProps(root, api.getRootProps());
     spreadProps(control, api.getControlProps());
     spreadProps(trigger, { ...api.getTriggerProps(), "aria-haspopup": "dialog" });
-    spreadProps(clear, { ...api.getClearTriggerProps(), hidden: fields[0]!.disabled || !api.value.length });
+    spreadProps(clear, {
+      ...api.getClearTriggerProps(),
+      hidden: fields[0]!.disabled || readOnly || !api.value.length,
+    });
     spreadProps(positioner, api.getPositionerProps());
     spreadProps(content, { ...api.getContentProps(), role: "dialog" });
     text.textContent = api.valueAsString.join(" to ") || text.dataset.placeholder!;
@@ -112,25 +146,36 @@ export function createDatePicker(root: HTMLElement): Cleanup {
         for (const { label, value } of api.getMonths({ format: "long" }))
           monthSelect.add(new Option(label, String(value)));
       }
-      spreadProps(monthSelect, api.getMonthSelectProps());
-      spreadProps(yearSelect, api.getYearSelectProps());
-      monthSelect.value = String(start.month);
-      yearSelect.value = String(start.year);
-      for (const option of Array.from(monthSelect.options)) {
-        option.disabled = start.year === latest.year && Number(option.value) > latest.month;
+      if (start.year !== shownYear || start.month !== shownMonth) {
+        const yearChanged = start.year !== shownYear;
+        spreadProps(monthSelect, api.getMonthSelectProps());
+        spreadProps(yearSelect, api.getYearSelectProps());
+        monthSelect.value = String(start.month);
+        yearSelect.value = String(start.year);
+        if (yearChanged) {
+          for (const option of Array.from(monthSelect.options)) {
+            option.disabled = start.year === latest.year && Number(option.value) > latest.month;
+          }
+        }
+        shownYear = start.year;
+        shownMonth = start.month;
       }
     }
     spreadProps(table, api.getTableProps());
-    api.weekDays.forEach((day, index) => {
-      headers[index]!.textContent = day.short;
-      headers[index]!.abbr = day.long;
-    });
+    if (!headersReady) {
+      headersReady = true;
+      api.weekDays.forEach((day, index) => {
+        headers[index]!.textContent = day.short;
+        headers[index]!.abbr = day.long;
+      });
+    }
     api.weeks.flat().forEach((value, index) => {
       const cell = cells[index]!;
-      const button = cell.querySelector("button")!;
+      const button = buttons[index]!;
       spreadProps(cell, api.getDayTableCellProps({ value }));
       spreadProps(button, api.getDayTableCellTriggerProps({ value }));
-      button.textContent = String(value.day);
+      const label = String(value.day);
+      if (button.textContent !== label) button.textContent = label;
     });
   };
 
@@ -144,7 +189,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
       if (api.open) api.setOpen(false);
 
       // Back navigation can restore a selection different from the native reset defaults.
-      const defaults = readDates();
+      const defaults = readCommitted();
       if (defaults.length) api.setValue(defaults);
       else api.clearValue({ focus: false });
       api.setFocusedValue(defaults[0] ?? today(timeZone));
@@ -159,7 +204,9 @@ export function createDatePicker(root: HTMLElement): Cleanup {
   done?.addEventListener("click", finish);
   form?.addEventListener("reset", reset);
   root.dataset.ready = "";
+  const unstay = stayOnTrigger(root, machine, () => datePicker.connect(machine.service, normalizeProps));
   return () => {
+    unstay();
     window.clearTimeout(resetTimer);
     form?.removeEventListener("reset", reset);
     table.removeEventListener("focusin", revealDay);
@@ -167,6 +214,7 @@ export function createDatePicker(root: HTMLElement): Cleanup {
     done?.removeEventListener("click", finish);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

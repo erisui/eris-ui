@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { erisRoot, expectNoSeriousViolations, leaveAndReturn } from "./helpers";
+import { erisRoot, expectNoSeriousViolations, leaveAndReturn, settled } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/date-picker");
@@ -90,7 +90,7 @@ test("selects with Space after a view transition", async ({ page }) => {
 test("has no serious accessibility violations closed or open", async ({ page }) => {
   await expectNoSeriousViolations(page);
   await page.getByRole("button", { name: /^Departure/ }).click();
-  await expect(page.getByRole("grid")).toBeVisible();
+  await settled(page.getByRole("dialog"));
   await expectNoSeriousViolations(page);
 });
 
@@ -207,13 +207,142 @@ test("jumps to a birth year and month and submits a leap day", async ({ page }) 
   await expect(month.locator('option[value="6"]')).toBeDisabled();
   await expect(picker.getByRole("grid").getByRole("button").filter({ hasText: /^16$/ })).toBeDisabled();
   await year.selectOption("2000");
+  await expect(month.locator('option[value="6"]')).toBeEnabled();
   await month.selectOption("2");
   const grid = picker.getByRole("grid", { name: "February 2000" });
   await expect(grid).toBeVisible();
+  await settled(picker.getByRole("dialog"));
   await expectNoSeriousViolations(page);
   await grid.getByRole("button").filter({ hasText: /^29$/ }).click();
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveText("02/29/2000");
   await page.getByRole("button", { name: "Save birthday" }).click();
   await expect(page).toHaveURL(/\?birthday=2000-02-29$/);
+});
+
+test("clears a partial range on close without recursing", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  const picker = erisRoot(page, "range");
+  const trigger = picker.getByRole("button", { name: /^Stay/ });
+  const days = picker.getByRole("grid").getByRole("button");
+  await trigger.click();
+  await days.filter({ hasText: /^10$/ }).click();
+  // Leave only a single valid date in the hidden fields to trigger the partial-range restore path.
+  await picker.locator('[data-part="hidden-input"]').evaluateAll((inputs) => {
+    (inputs[0] as HTMLInputElement).value = "2028-02-27";
+    (inputs[1] as HTMLInputElement).value = "";
+  });
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toHaveText("Choose a date range");
+  await expect
+    .poll(() =>
+      picker
+        .locator('[data-part="hidden-input"]')
+        .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value)),
+    )
+    .toEqual(["", ""]);
+  expect(errors).toEqual([]);
+});
+
+test("ignores malformed hidden input values on mount and reset", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.route("**/date-picker", async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text())
+      .replace('value="2028-02-28"', 'value="not-a-date"')
+      .replace('value="2028-02-29"', 'value="also-bad"');
+    await route.fulfill({ response, body: html });
+  });
+
+  await page.goto("/date-picker");
+  const basic = erisRoot(page, "basic");
+  const range = erisRoot(page, "range");
+  await expect(basic).toHaveAttribute("data-ready", "");
+  await expect(range).toHaveAttribute("data-ready", "");
+  await expect(basic.getByRole("button", { name: /^Departure/ })).toHaveText("Choose a date");
+  await expect(range.getByRole("button", { name: /^Stay/ })).toHaveText("Choose a date range");
+
+  await page.locator("form#trip").evaluate((form: HTMLFormElement) => form.reset());
+  await page.locator("form#stay").evaluate((form: HTMLFormElement) => form.reset());
+  await expect(basic.getByRole("button", { name: /^Departure/ })).toHaveText("Choose a date");
+  await expect(range.getByRole("button", { name: /^Stay/ })).toHaveText("Choose a date range");
+  expect(errors).toEqual([]);
+});
+
+test("skips rewriting weekday headers and unchanged day labels while hovering days", async ({ page }) => {
+  const picker = erisRoot(page, "range");
+  await picker.getByRole("button", { name: /^Stay/ }).click();
+  const grid = picker.getByRole("grid");
+  await expect(grid).toBeVisible();
+
+  await grid.evaluate((el) => {
+    const win = window as typeof window & { __dpMutations?: number };
+    win.__dpMutations = 0;
+    const obs = new MutationObserver((records) => {
+      win.__dpMutations = (win.__dpMutations ?? 0) + records.length;
+    });
+    for (const th of el.querySelectorAll("th")) {
+      obs.observe(th, { childList: true, characterData: true, attributes: true, subtree: true });
+    }
+    for (const btn of el.querySelectorAll("td button")) {
+      obs.observe(btn, { childList: true, characterData: true, subtree: true });
+    }
+  });
+
+  const day = (n: number) => grid.getByRole("button").filter({ hasText: new RegExp(`^${n}$`) });
+  await day(20).click();
+  await day(15).hover();
+  await expect(day(17).locator("..")).toHaveAttribute("aria-selected", "true");
+  await day(17).hover();
+  await day(18).hover();
+  await expect(day(19).locator("..")).toHaveAttribute("aria-selected", "true");
+
+  const mutations = await page.evaluate(
+    () => (window as typeof window & { __dpMutations?: number }).__dpMutations ?? -1,
+  );
+  expect(mutations).toBe(0);
+});
+
+test("forwards invalid, readOnly, required, placement, and gutter props", async ({ page }) => {
+  const invalid = erisRoot(page, "invalid-only");
+  await expect(invalid).toHaveAttribute("data-invalid-field", "true");
+  await expect(invalid.locator('[data-part="trigger"]')).toHaveAttribute("aria-invalid", "true");
+  await expect(invalid.locator('[data-part="control"]')).toHaveAttribute("data-invalid", "");
+
+  const readOnly = erisRoot(page, "readonly");
+  await expect(readOnly).toHaveAttribute("data-read-only", "true");
+  await expect(readOnly).toHaveAttribute("data-readonly", "");
+  await expect(readOnly.locator('[data-part="clear-trigger"]')).toBeHidden();
+  await readOnly.locator('[data-part="trigger"]').click();
+  await expect(readOnly.locator('[data-part="content"]')).toBeHidden();
+
+  const required = erisRoot(page, "required-field");
+  await expect(required).toHaveAttribute("data-required", "");
+  await expect(required.locator('[data-part="hidden-input"]')).toHaveAttribute("required", "");
+
+  const positioned = erisRoot(page, "positioned");
+  await expect(positioned).toHaveAttribute("data-placement", "top-end");
+  await expect(positioned).toHaveAttribute("data-gutter", "12");
+  const trigger = positioned.locator('[data-part="trigger"]');
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const content = positioned.locator('[data-part="content"]');
+  await expect(content).toHaveAttribute("data-state", "open");
+  await expect(content).toHaveAttribute("data-placement", "top-end");
+  const contentBox = await settled(content);
+  const triggerBox = (await trigger.boundingBox())!;
+  expect(Math.round(triggerBox.y - (contentBox.y + contentBox.height))).toBe(12);
+  expect(Math.round(contentBox.x + contentBox.width)).toBe(Math.round(triggerBox.x + triggerBox.width));
+
+  const linked = erisRoot(page, "linked");
+  await expect(linked.locator('[data-part="label"]')).toHaveText("Return");
+  await expect(linked.locator('[data-part="error"]')).toHaveText("Choose a return date.");
+  await expect(erisRoot(page, "basic").locator('[data-part="description"]')).toHaveText(
+    "Choose a travel date.",
+  );
 });

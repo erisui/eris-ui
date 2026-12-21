@@ -255,6 +255,9 @@ test.describe("Toast", () => {
   test("clicking #btn-outside while keyboard-focused in a toast leaves focus on #btn-outside", async ({
     page,
   }) => {
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     await page.getByRole("button", { name: "Show info" }).click();
 
     const item = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
@@ -269,11 +272,12 @@ test.describe("Toast", () => {
     await outside.click();
     await expect(outside).toBeFocused();
 
-    // Wait past microtasks / blur queue to confirm focus is not yanked back to #text-input.
-    await page.waitForTimeout(100);
+    // Advance past microtasks / blur queue to confirm focus is not yanked back to #text-input.
+    await page.clock.runFor(100);
     await expect(outside).toBeFocused();
 
     // Re-entering with Alt+T now treats #btn-outside as the new origin.
+    await page.clock.resume();
     await page.keyboard.press("Alt+KeyT");
     await expect(item).toBeFocused();
     await page.keyboard.press("Escape");
@@ -673,6 +677,9 @@ test.describe("Toast", () => {
   });
 
   test("timer pauses while focused and resumes to auto-dismiss once focus leaves", async ({ page }) => {
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const trigger = page.getByRole("button", { name: "Short duration" });
     await trigger.focus();
     await trigger.press("Enter");
@@ -684,26 +691,30 @@ test.describe("Toast", () => {
     await expect(item).toBeFocused();
 
     // Still open well past its 600ms duration while focused.
-    await page.waitForTimeout(800);
+    await page.clock.runFor(800);
     await expect(item).toHaveCount(1);
 
     // Leave focus without dismissing -> timer resumes and auto-dismisses.
     await page.keyboard.press("Shift+Tab");
     await expect(trigger).toBeFocused();
-    await expect(item).toHaveCount(0, { timeout: 2500 });
+    await page.clock.runFor(1000);
+    await expect(item).toHaveCount(0);
   });
 
   test("dismissing one hovered toast keeps remaining toasts paused until leaving, and each keeps its own timer", async ({
     page,
   }) => {
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const shortBtn = page.getByRole("button", { name: "Short duration" });
     const outside = page.locator("#btn-outside");
     const open = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
 
     await shortBtn.click();
-    await page.waitForTimeout(150);
+    await page.clock.runFor(150);
     await shortBtn.click();
-    await page.waitForTimeout(150);
+    await page.clock.runFor(150);
     await shortBtn.click();
     await expect(open).toHaveCount(3);
 
@@ -717,15 +728,19 @@ test.describe("Toast", () => {
     await expect(open).toHaveCount(2);
 
     // Remaining 2 toasts must stay paused past their 600ms duration while still active/focused.
-    await page.waitForTimeout(800);
+    await page.clock.runFor(800);
     await expect(open).toHaveCount(2);
 
     // Clicking outside resumes their independent timers so both auto-dismiss cleanly.
     await outside.click();
-    await expect(open).toHaveCount(0, { timeout: 2500 });
+    await page.clock.runFor(1000);
+    await expect(open).toHaveCount(0);
   });
 
   test("hidden overflow toast pauses its timer until it drops into view", async ({ page }) => {
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const shortBtn = page.getByRole("button", { name: "Short duration" });
     const open = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
     const visible = defaultRegion(page).locator('[data-part="root"][data-state="open"]:not([data-overflow])');
@@ -745,13 +760,14 @@ test.describe("Toast", () => {
     await expect(firstToast).toHaveAttribute("data-overflow", "");
     await expect(firstToast).toHaveAttribute("data-paused", "");
 
-    // Wait 750ms: #2, #3, #4 expire on their 600ms timers, while #1 drops into view and stays open.
-    await page.waitForTimeout(750);
+    // Advance 750ms: #2, #3, #4 expire on their 600ms timers, while #1 drops into view and stays open.
+    await page.clock.runFor(750);
     await expect(firstToast).toHaveAttribute("data-state", "open");
     await expect(firstToast).not.toHaveAttribute("data-overflow");
 
     // Once visible, #1 finishes its own remaining timer and auto-dismisses.
-    await expect(open).toHaveCount(0, { timeout: 2500 });
+    await page.clock.runFor(1000);
+    await expect(open).toHaveCount(0);
   });
 
   test("modal Dialog open with toast: Escape closes Dialog and keeps toast open", async ({ page }) => {
@@ -915,6 +931,9 @@ test.describe("Toast", () => {
   });
 
   test("action callback moving focus elsewhere is not yanked back to origin", async ({ page }) => {
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     const trigger = page.getByRole("button", { name: "Action moves focus" });
     await trigger.focus();
     await trigger.press("Enter");
@@ -931,8 +950,8 @@ test.describe("Toast", () => {
     await expect(item).toHaveCount(0);
     await expect(page.locator("#text-input")).toBeFocused();
 
-    // Wait past REGION.BLUR microtasks to verify focus stays on #text-input.
-    await page.waitForTimeout(100);
+    // Advance past REGION.BLUR microtasks to verify focus stays on #text-input.
+    await page.clock.runFor(100);
     await expect(page.locator("#text-input")).toBeFocused();
   });
 
@@ -1096,6 +1115,46 @@ test.describe("Toast", () => {
     await page.keyboard.press("Escape");
     await expect(overlapToast).toHaveCount(0);
     await expect(defaultToast).toHaveCount(1);
+    await expect(outside).toBeFocused();
+  });
+
+  test("two toasters sharing the default hotkey focus only one cleanly", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event("astro:before-swap"));
+      const overlap = document.querySelector<HTMLElement>('[data-eris="toast"][data-eris-id="overlap"]');
+      if (overlap) {
+        delete overlap.dataset.hotkey;
+        overlap.dataset.label = "Stacked notifications";
+      }
+      document.dispatchEvent(new Event("astro:page-load"));
+    });
+
+    await page.getByRole("button", { name: "Show info" }).click();
+    await page.locator("#btn-overlap").click();
+
+    const defaultToast = erisRoot(page, "default").locator('[data-part="root"][data-state="open"]');
+    const overlapToast = erisRoot(page, "overlap").locator('[data-part="root"][data-state="open"]');
+    await expect(defaultToast).toHaveCount(1);
+    await expect(overlapToast).toHaveCount(1);
+
+    const outside = page.locator("#btn-outside");
+    await outside.focus();
+    await page.keyboard.press("Alt+KeyT");
+
+    await expect(defaultToast).toBeFocused();
+    await expect(defaultToast).toHaveAttribute("data-hotkey-focus", "");
+    await expect(overlapToast).not.toBeFocused();
+    await expect(overlapToast).not.toHaveAttribute("data-hotkey-focus");
+
+    // Wait a tick to ensure the second toaster's hotkey handler did not run and steal focus.
+    await page.evaluate(() => new Promise((resolve) => window.setTimeout(resolve, 0)));
+    await expect(defaultToast).toBeFocused();
+    await expect(overlapToast).not.toHaveAttribute("data-hotkey-focus");
+
+    await page.keyboard.press("Escape");
+    await expect(defaultToast).toHaveCount(0);
+    await expect(overlapToast).toHaveCount(1);
     await expect(outside).toBeFocused();
   });
 

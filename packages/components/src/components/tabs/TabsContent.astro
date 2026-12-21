@@ -3,15 +3,18 @@ import { cn } from "@/lib/eris/utils";
 
 interface Props {
   value: string;
+  /** Keep this panel visible before the script mounts when it matches Tabs' defaultValue. */
+  defaultOpen?: boolean;
   class?: string;
 }
 
-const { value, class: className } = Astro.props;
+const { value, defaultOpen = false, class: className } = Astro.props;
 ---
 
 <div
   data-part="content"
   data-value={value}
+  data-default-open={defaultOpen ? "" : undefined}
   role="tabpanel"
   class={cn(
     "text-[15px] text-foreground outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

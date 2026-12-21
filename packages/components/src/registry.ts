@@ -26,11 +26,12 @@ export const core: RegistryMeta = {
   type: "registry:lib",
   title: "Eris core",
   description: "Mount lifecycle, part helpers, cn(), field ids and the theme.",
-  dependencies: ["clsx", "tailwind-merge"],
+  dependencies: ["@zag-js/remove-scroll", "clsx", "tailwind-merge"],
   files: [
     "lib/eris/mount.ts",
     "lib/eris/utils.ts",
     "lib/eris/positioning.ts",
+    "lib/eris/overlay.ts",
     "lib/eris/field.ts",
     "styles/theme.css",
   ],

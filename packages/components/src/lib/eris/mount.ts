@@ -3,7 +3,8 @@
  *
  * A component's <script> calls mountAll("dialog", createDialog). Every element with
  * data-eris="dialog" gets one machine. Machines are stopped before a view transition
- * swaps the page, then new ones start on the next page, so nothing leaks.
+ * swaps the page, then new ones start on the next page, so nothing leaks. A root inside
+ * transition:persist keeps its machine while the next page keeps the element.
  */
 export type Cleanup = () => void;
 export type Factory = (root: HTMLElement) => Cleanup;
@@ -15,17 +16,39 @@ let listening = false;
 function mountName(name: string, factory: Factory) {
   document.querySelectorAll<HTMLElement>(`[data-eris="${name}"]`).forEach((root) => {
     if (mounted.has(root)) return;
-    mounted.set(root, factory(root));
+    // A root that fails is still recorded, so it is not retried on every page load.
+    let cleanup: Cleanup = () => {};
+    try {
+      cleanup = factory(root);
+    } catch (error) {
+      console.error(`[eris-ui] ${name} failed to mount`, root, error);
+    }
+    mounted.set(root, cleanup);
   });
 }
 
+function unmount(root: HTMLElement, cleanup: Cleanup) {
+  mounted.delete(root);
+  try {
+    cleanup();
+  } catch (error) {
+    console.error(`[eris-ui] ${root.dataset.eris} failed to clean up`, root, error);
+  }
+}
+
 function mountEverything() {
+  // A persisted root that the new page did not keep has left the document.
+  mounted.forEach((cleanup, root) => {
+    if (!root.isConnected) unmount(root, cleanup);
+  });
   factories.forEach((factory, name) => mountName(name, factory));
 }
 
 function cleanupEverything() {
-  mounted.forEach((cleanup) => cleanup());
-  mounted.clear();
+  mounted.forEach((cleanup, root) => {
+    // Astro moves a transition:persist element to the next page as it is, machine included.
+    if (!root.closest("[data-astro-transition-persist]")) unmount(root, cleanup);
+  });
 }
 
 export function mountAll(name: string, factory: Factory) {

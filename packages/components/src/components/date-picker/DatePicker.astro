@@ -1,6 +1,7 @@
 ---
 import { parseDate } from "@internationalized/date";
 import { fieldMessages } from "@/lib/eris/field";
+import type { Placement } from "@/lib/eris/positioning";
 import { cn, uid } from "@/lib/eris/utils";
 
 interface FieldProps {
@@ -9,6 +10,14 @@ interface FieldProps {
   form?: string;
   placeholder?: string;
   disabled?: boolean;
+  required?: boolean;
+  /** Focusable and sent with the form, but cannot be changed. */
+  readOnly?: boolean;
+  invalid?: boolean;
+  /** Side of the trigger the calendar opens on. It flips when there is no room. */
+  placement?: Placement;
+  /** Gap between the trigger and the calendar, in pixels. */
+  gutter?: number;
   description?: string;
   error?: string;
   class?: string;
@@ -35,6 +44,11 @@ const {
   birthDate = false,
   placeholder = selectionMode === "range" ? "Choose a date range" : "Choose a date",
   disabled,
+  required,
+  readOnly,
+  invalid,
+  placement,
+  gutter,
   description,
   error,
   class: className,
@@ -43,7 +57,11 @@ const dates = (Array.isArray(initial) ? initial : initial ? [initial] : [])
   .map((date) => parseDate(date).toString())
   .sort();
 const names = Array.isArray(name) ? name : selectionMode === "range" ? [name, name] : [name];
-const { descriptionId, errorId, describedBy, isInvalid } = fieldMessages(id, { description, error });
+const { descriptionId, errorId, describedBy, isInvalid } = fieldMessages(id, {
+  description,
+  error,
+  invalid,
+});
 const iconButton =
   "grid size-9 cursor-pointer place-items-center rounded-full hover:bg-(--eris-highlight) focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40";
 ---
@@ -53,6 +71,11 @@ const iconButton =
   data-eris-id={id}
   data-label={label}
   data-selection-mode={selectionMode}
+  data-placement={placement}
+  data-gutter={gutter !== undefined ? String(gutter) : undefined}
+  data-required={required ? "" : undefined}
+  data-invalid-field={isInvalid ? "true" : undefined}
+  data-read-only={readOnly ? "true" : undefined}
   class={cn("flex flex-col gap-2", className)}
 >
   {names.map((field, index) => (
@@ -65,9 +88,16 @@ const iconButton =
       form={form}
       value={dates[index] ?? ""}
       disabled={disabled}
+      required={required}
     />
   ))}
-  <label id={id + "-label"} for={id + "-trigger"} class="text-sm font-medium">
+  <label
+    id={id + "-label"}
+    for={id + "-trigger"}
+    data-part="label"
+    data-disabled={disabled ? "" : undefined}
+    class="text-[15px] text-foreground data-disabled:text-(--eris-disabled)"
+  >
     {label}
   </label>
   <div data-part="control" class="flex items-center gap-1">
@@ -107,7 +137,7 @@ const iconButton =
     <button
       type="button"
       data-part="clear-trigger"
-      hidden={!dates.length || disabled}
+      hidden={!dates.length || disabled || readOnly}
       aria-label={`Clear ${label}`}
       disabled={disabled}
       class={iconButton}
@@ -118,21 +148,24 @@ const iconButton =
     </button>
   </div>
   {description && (
-    <p id={descriptionId} class="text-pretty text-sm text-muted">
+    <p id={descriptionId} data-part="description" class="text-pretty text-sm text-muted">
       {description}
     </p>
   )}
   {error && (
-    <p id={errorId} class="text-pretty text-sm text-danger">
+    <p id={errorId} data-part="error" class="text-pretty text-sm text-danger">
       {error}
     </p>
   )}
   <div data-part="positioner" class="z-(--z-index)">
     <div
       data-part="content"
+      data-state="closed"
       hidden
       class={cn(
-        "eris-curve z-50 max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-[calc(100vw-1rem-env(safe-area-inset-left)-env(safe-area-inset-right))] overflow-y-auto rounded-menu border border-border bg-surface p-3 text-sm text-foreground shadow-lg",
+        "eris-curve z-50 max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-[calc(100vw-1rem-env(safe-area-inset-left)-env(safe-area-inset-right))] origin-(--transform-origin) overflow-y-auto rounded-menu border border-border bg-surface p-3 text-sm text-foreground",
+        "shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)] outline-none",
+        "data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
         birthDate ? "w-80" : "w-76",
       )}
     >

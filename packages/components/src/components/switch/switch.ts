@@ -1,5 +1,5 @@
 import * as zagSwitch from "@zag-js/switch";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, type Cleanup } from "@/lib/eris/mount";
 
 /** Start a Zag switch machine for one [data-eris="switch"] root. Returns its cleanup. */
@@ -26,6 +26,11 @@ export function createSwitch(root: HTMLElement): Cleanup {
     value: input?.value ?? "on",
   });
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
   const render = () => {
     const api = zagSwitch.connect(machine.service, normalizeProps);
     spreadProps(root, api.getRootProps());
@@ -50,6 +55,7 @@ export function createSwitch(root: HTMLElement): Cleanup {
   return () => {
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

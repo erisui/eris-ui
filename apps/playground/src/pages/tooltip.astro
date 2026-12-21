@@ -11,6 +11,8 @@ import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
 import DialogContent from "@eris/components/dialog/DialogContent.astro";
 import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
 import DialogClose from "@eris/components/dialog/DialogClose.astro";
+import Checkbox from "@eris/components/checkbox/Checkbox.astro";
+import Switch from "@eris/components/switch/Switch.astro";
 ---
 
 <Base title="Tooltip">
@@ -99,6 +101,18 @@ import DialogClose from "@eris/components/dialog/DialogClose.astro";
           <DialogClose>Close</DialogClose>
         </DialogContent>
       </Dialog>
+    </div>
+  </section>
+
+  <section class="flex flex-col items-start gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Around form controls</h2>
+    <div class="flex flex-wrap items-center gap-6">
+      <Tooltip id="checkbox-tip" text="Receive updates" openDelay={0} closeDelay={0} placement="top">
+        <Checkbox>Email updates</Checkbox>
+      </Tooltip>
+      <Tooltip id="switch-tip" text="Enable alerts" openDelay={0} closeDelay={0} placement="top">
+        <Switch>Alerts</Switch>
+      </Tooltip>
     </div>
   </section>
 </Base>

@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { readConfig, type ErisConfig } from "./config.ts";
-import { rewrite, targetPath } from "./files.ts";
+import { destination, rewrite } from "./files.ts";
 import { log } from "./log.ts";
 import { addArgs, detectPackageManager, installedDeps, readPackageJson, run } from "./pm.ts";
 import { resolveItems } from "./registry.ts";
@@ -26,37 +26,39 @@ export async function installItems(cwd: string, config: ErisConfig, names: strin
   const items = await resolveItems(config.registry, names, cwd);
   const result: AddResult = { written: [], unchanged: [], skipped: [], installed: [] };
 
-  for (const item of items) {
-    for (const file of item.files) {
-      const rel = targetPath(file, config);
-      const dest = join(cwd, rel);
-      const content = rewrite(file.content, config);
-      if (existsSync(dest)) {
-        const current = await readFile(dest, "utf8");
-        if (current === content) {
-          result.unchanged.push(rel);
-          continue;
-        }
-        if (!opts.overwrite) {
-          result.skipped.push(rel);
-          continue;
-        }
+  // Check every destination before writing anything, so one unsafe file leaves the project untouched.
+  const plans = items.flatMap((item) =>
+    item.files.map((file) => ({ ...destination(cwd, file, config), content: rewrite(file.content, config) })),
+  );
+  for (const { rel, dest, content } of plans) {
+    if (existsSync(dest)) {
+      const current = await readFile(dest, "utf8");
+      if (current === content) {
+        result.unchanged.push(rel);
+        continue;
       }
-      await mkdir(dirname(dest), { recursive: true });
-      await writeFile(dest, content);
-      result.written.push(rel);
+      if (!opts.overwrite) {
+        result.skipped.push(rel);
+        continue;
+      }
     }
+    await mkdir(dirname(dest), { recursive: true });
+    await writeFile(dest, content);
+    result.written.push(rel);
   }
 
   const pkg = await readPackageJson(cwd);
   const have = pkg ? installedDeps(pkg) : new Set<string>();
-  const needed = [...new Set(items.flatMap((i) => i.dependencies))].filter((d) => !have.has(d));
+  // Compare bare names: "@zag-js/dialog@1.47.0" is installed when package.json has "@zag-js/dialog".
+  const needed = [...new Set(items.flatMap((i) => i.dependencies))].filter(
+    (d) => !have.has(d.replace(/(?!^)@.*/, "")),
+  );
   if (needed.length && !opts.skipInstall) {
     const [cmd, args] = addArgs(detectPackageManager(cwd), needed);
     log.step(`Installing ${needed.join(", ")}`);
     await run(cmd, args, cwd);
+    result.installed = needed;
   }
-  result.installed = needed;
   return { items, result };
 }
 

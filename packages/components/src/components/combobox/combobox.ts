@@ -1,6 +1,7 @@
 import * as combobox from "@zag-js/combobox";
-import { VanillaMachine, normalizeProps, spreadProps } from "@zag-js/vanilla";
+import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
+import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 interface Choice {
@@ -48,6 +49,8 @@ export function createCombobox(root: HTMLElement): Cleanup {
     });
   const itemTexts = inItem("item-text");
   const itemIndicators = inItem("item-indicator");
+  const itemElByValue = new Map(itemEls.map((el) => [optionOf.get(el)!.value, el]));
+  const itemTextByValue = new Map(itemTexts.map((entry) => [entry.option.value, entry]));
 
   // Map each group to its owned items and group label once so filtering can hide empty groups.
   const groupItemsOf = new Map<HTMLElement, HTMLElement[]>(
@@ -109,6 +112,7 @@ export function createCombobox(root: HTMLElement): Cleanup {
 
   let visibleValues = new Set(allOptions.map((option) => option.value));
   let activeCollection = allCollection;
+  let filterVersion = 0;
   let lastValue = start ?? "";
 
   const setFiltered = (items: Choice[]) => {
@@ -117,6 +121,7 @@ export function createCombobox(root: HTMLElement): Cleanup {
       nextValues.size === visibleValues.size && items.every((option) => visibleValues.has(option.value));
     if (unchanged) return false;
     visibleValues = nextValues;
+    filterVersion++;
     activeCollection = items.length === allOptions.length ? allCollection : makeCollection(items);
     machine.updateProps({ collection: activeCollection });
     return true;
@@ -203,8 +208,25 @@ export function createCombobox(root: HTMLElement): Cleanup {
     }
   };
 
+  // spreadProps returns a cleanup that removes the listeners it added. Keep the latest per element.
+  const spreads = new Map<HTMLElement, () => void>();
+  const spreadProps = (el: HTMLElement, attrs: Attrs) => {
+    spreads.set(el, zagSpreadProps(el, attrs));
+  };
+  let rendered = false;
+  let prevOpen = false;
+  let prevValue = "";
+  let prevHighlighted: string | null = null;
+  let prevFilterVersion = -1;
   const render = () => {
     const api = combobox.connect(machine.service, normalizeProps);
+    const open = api.open;
+    const valueKey = api.value.join("\0");
+    const highlighted = api.highlightedValue;
+    const openChanged = open !== prevOpen;
+    const valueChanged = valueKey !== prevValue;
+    const filterChanged = filterVersion !== prevFilterVersion;
+    const fullSync = !rendered || openChanged || valueChanged || filterChanged;
     const isEmpty = visibleValues.size === 0;
     spreadProps(root, api.getRootProps());
     if (label) {
@@ -251,22 +273,57 @@ export function createCombobox(root: HTMLElement): Cleanup {
       }
       spreadProps(content, contentProps);
     }
-    groups.forEach((group, index) => {
-      const id = String(index);
-      const groupItems = groupItemsOf.get(group) ?? [];
-      const hiddenGroup = groupItems.every((el) => !visibleValues.has(optionOf.get(el)!.value));
-      spreadProps(group, { ...api.getItemGroupProps({ id }), hidden: hiddenGroup });
-      const groupLabel = groupLabelOf.get(group);
-      if (groupLabel) spreadProps(groupLabel, api.getItemGroupLabelProps({ htmlFor: id }));
-    });
-    itemEls.forEach((el) => {
-      const option = optionOf.get(el)!;
-      spreadProps(el, { ...api.getItemProps({ item: option }), hidden: !visibleValues.has(option.value) });
-    });
-    itemTexts.forEach(({ el, option }) => spreadProps(el, api.getItemTextProps({ item: option })));
-    itemIndicators.forEach(({ el, option }) => spreadProps(el, api.getItemIndicatorProps({ item: option })));
-    if (empty) empty.hidden = !isEmpty;
-    root.dataset.state = api.open ? "open" : "closed";
+    if (!rendered || filterChanged) {
+      groups.forEach((group, index) => {
+        const id = String(index);
+        const groupItems = groupItemsOf.get(group) ?? [];
+        const hiddenGroup = groupItems.every((el) => !visibleValues.has(optionOf.get(el)!.value));
+        // Manage hidden outside spreadProps so Zag's cached attrs never disagree with skipped renders.
+        if (group.hidden !== hiddenGroup) group.hidden = hiddenGroup;
+        spreadProps(group, api.getItemGroupProps({ id }));
+        if (!rendered) {
+          const groupLabel = groupLabelOf.get(group);
+          if (groupLabel) spreadProps(groupLabel, api.getItemGroupLabelProps({ htmlFor: id }));
+        }
+      });
+    }
+    if (fullSync) {
+      itemEls.forEach((el) => {
+        const option = optionOf.get(el)!;
+        const isHidden = !visibleValues.has(option.value);
+        if (el.hidden !== isHidden) el.hidden = isHidden;
+        // Also sync the item that just lost highlight while filtered out so data-highlighted clears.
+        if (!rendered || !isHidden || option.value === prevHighlighted) {
+          spreadProps(el, api.getItemProps({ item: option }));
+        }
+      });
+      itemTexts.forEach(({ el, option }) => {
+        if (!rendered || visibleValues.has(option.value) || option.value === prevHighlighted) {
+          spreadProps(el, api.getItemTextProps({ item: option }));
+        }
+      });
+      if (!rendered || valueChanged) {
+        itemIndicators.forEach(({ el, option }) =>
+          spreadProps(el, api.getItemIndicatorProps({ item: option })),
+        );
+      }
+    } else if (open && highlighted !== prevHighlighted) {
+      // Include prevHighlighted even if filtered out so stale data-highlighted is cleared.
+      for (const value of [prevHighlighted, highlighted]) {
+        if (value === null) continue;
+        const el = itemElByValue.get(value);
+        if (el) spreadProps(el, api.getItemProps({ item: optionOf.get(el)! }));
+        const text = itemTextByValue.get(value);
+        if (text) spreadProps(text.el, api.getItemTextProps({ item: text.option }));
+      }
+    }
+    if (empty && empty.hidden !== !isEmpty) empty.hidden = !isEmpty;
+    rendered = true;
+    prevOpen = open;
+    prevValue = valueKey;
+    prevHighlighted = highlighted;
+    prevFilterVersion = filterVersion;
+    root.dataset.state = open ? "open" : "closed";
   };
 
   // Zag's combobox does not listen for form resets, so sync both wrapped and form-linked resets.
@@ -297,12 +354,15 @@ export function createCombobox(root: HTMLElement): Cleanup {
   machine.start();
   linkedForm?.addEventListener("reset", onReset);
   root.dataset.ready = "";
+  const unstay = stayOnTrigger(root, machine, () => combobox.connect(machine.service, normalizeProps));
 
   return () => {
+    unstay();
     window.clearTimeout(resetTimer);
     linkedForm?.removeEventListener("reset", onReset);
     unsubscribe();
     machine.stop();
+    spreads.forEach((off) => off());
     delete root.dataset.ready;
   };
 }

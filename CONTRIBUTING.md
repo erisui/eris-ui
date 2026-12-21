@@ -15,14 +15,16 @@ Thanks for helping with Eris UI. This guide covers how the repo is laid out, how
 
 ## Develop
 
-Requires Node 22.12+ and pnpm 10.
+Requires Node 22.23.4+ (Astro 7's minimum) and pnpm 10.
 
 ```sh
 pnpm install
 pnpm dev                       # playground at http://localhost:4321
 pnpm --filter www dev          # the website
-pnpm build
+pnpm check:components          # every component is fully registered
+pnpm check:theme               # theme tokens, colours, focus ring, reduced motion
 pnpm check                     # astro check + tsc
+pnpm build
 pnpm test                      # CLI unit tests
 pnpm --filter playground exec playwright install chromium
 pnpm test:e2e                  # Playwright + axe
@@ -57,6 +59,6 @@ Each component is `.astro` markup with `data-part` attributes, plus one `.ts` fi
 
 ## Pull requests
 
-CI runs `check:components`, `check`, `build`, `test` and `test:e2e`. Run them locally before you open a pull request.
+CI runs `check:components`, `check:theme`, `check`, `build`, `test` and `test:e2e`. Run them locally before you open a pull request.
 
 If your change affects the `eris-ui` CLI, run `pnpm changeset` and commit the file it creates. See [`.changeset/README.md`](./.changeset/README.md) for how releases work.
