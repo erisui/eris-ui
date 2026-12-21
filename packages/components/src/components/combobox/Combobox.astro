@@ -68,7 +68,7 @@ const { isInvalid, descriptionId, errorId } = fieldMessages(id, { description, e
   data-open-on-click={String(openOnClick)}
   data-input-behavior={inputBehavior}
   data-form={form}
-  class={cn("group/combobox flex flex-col gap-2 [anchor-scope:--combobox-control]", className)}
+  class={cn("group/combobox flex flex-col gap-2", className)}
 >
   {/* The form control. The script keeps its value in step with the chosen ComboboxItem. */}
   <input

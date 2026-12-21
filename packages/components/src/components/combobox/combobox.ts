@@ -1,7 +1,6 @@
 import * as combobox from "@zag-js/combobox";
 import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
-import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 interface Choice {
@@ -96,20 +95,6 @@ export function createCombobox(root: HTMLElement): Cleanup {
     ? (data.inputBehavior as "autohighlight" | "autocomplete" | "none")
     : "autohighlight";
 
-  // Zag moves the fixed list after the browser has painted a scroll, so it trails the input. Pinned to the
-  // control with CSS anchor positioning, the list scrolls in the same frame. Zag still picks its place.
-  const pinToControl = () => {
-    if (!control || !positioner) return;
-    // An offsetParent means a transformed ancestor holds the list, which then scrolls with the page already.
-    const pinned = CSS.supports("anchor-scope", "all") && !positioner.offsetParent;
-    positioner.toggleAttribute("data-pinned", pinned);
-    if (!pinned) return;
-    const { style } = positioner;
-    const at = control.getBoundingClientRect();
-    style.setProperty("--pin-x", `${parseFloat(style.getPropertyValue("--x")) - at.left}px`);
-    style.setProperty("--pin-y", `${parseFloat(style.getPropertyValue("--y")) - at.top}px`);
-  };
-
   let visibleValues = new Set(allOptions.map((option) => option.value));
   let activeCollection = allCollection;
   let filterVersion = 0;
@@ -143,13 +128,7 @@ export function createCombobox(root: HTMLElement): Cleanup {
     inputBehavior,
     selectionBehavior: "replace",
     allowCustomValue: false,
-    positioning: {
-      ...positioningFrom(data, "bottom-start"),
-      async updatePosition({ updatePosition }) {
-        await updatePosition();
-        pinToControl();
-      },
-    },
+    positioning: positioningFrom(data, "bottom-start"),
     onInputValueChange({ inputValue, reason }) {
       if (reason === "input-change") {
         const query = inputValue.trim().toLowerCase();
@@ -354,10 +333,8 @@ export function createCombobox(root: HTMLElement): Cleanup {
   machine.start();
   linkedForm?.addEventListener("reset", onReset);
   root.dataset.ready = "";
-  const unstay = stayOnTrigger(root, machine, () => combobox.connect(machine.service, normalizeProps));
 
   return () => {
-    unstay();
     window.clearTimeout(resetTimer);
     linkedForm?.removeEventListener("reset", onReset);
     unsubscribe();

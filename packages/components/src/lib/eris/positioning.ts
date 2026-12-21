@@ -15,13 +15,13 @@ export type Placement =
 
 /**
  * Zag positioning options from a root's data-placement and data-gutter attributes.
- * The panel is position: fixed, so a parent with overflow: hidden does not clip it.
+ * The panel is position: absolute, so it scrolls with the page in step with its trigger.
+ * A parent with overflow: hidden clips it only if that parent is positioned.
  */
 export function positioningFrom(data: DOMStringMap, fallback: Placement) {
   const gutter = Number(data.gutter);
   return {
     placement: (data.placement as Placement | undefined) || fallback,
     gutter: Number.isFinite(gutter) && data.gutter !== undefined ? gutter : 8,
-    strategy: "fixed" as const,
   };
 }

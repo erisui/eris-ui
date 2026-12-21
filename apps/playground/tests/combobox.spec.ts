@@ -256,6 +256,8 @@ test.describe("Combobox", () => {
 
     // Typing unmatched text in a required field still blocks submit.
     await input(page, "Region").fill("zzzz");
+    // The open list covers Save, so click away first, as a person would.
+    await page.getByRole("heading", { level: 1 }).click();
     await save.click();
     await expect(page.locator("#submitted")).toHaveText("");
     await expect(input(page, "Region")).toHaveValue("");

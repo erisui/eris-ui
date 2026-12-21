@@ -1,5 +1,5 @@
 import { preventBodyScroll } from "@zag-js/remove-scroll";
-import type { Cleanup } from "./mount";
+import type { Cleanup } from "@/lib/eris/mount";
 
 interface Openable {
   open: boolean;
@@ -7,9 +7,9 @@ interface Openable {
 }
 
 /**
- * Keep a fixed floating panel on its trigger while the page scrolls, as shadcn does.
+ * Keep the fixed Select list on its trigger while the page scrolls, as shadcn does.
  * Zag moves a fixed panel only after a scroll event, so on phones it drifts off the trigger.
- * With a mouse the page does not scroll while the panel is open. On touch a finger landing
+ * With a mouse the page does not scroll while the list is open. On touch a finger landing
  * outside the component closes it; touch screens skip the lock because some Android browsers
  * jump or stay frozen when the page's overflow is hidden. A scrolling box the lock does not
  * cover closes the panel when it moves the trigger.
@@ -28,7 +28,6 @@ export function stayOnTrigger(
     const open = connect().open;
     if (open && !unlock) {
       unlock = matchMedia("(pointer: coarse)").matches ? () => {} : preventBodyScroll(doc);
-      // Roots of Menu and Popover are display: contents, so measure the trigger that opened it.
       anchor = root.querySelector('[aria-expanded="true"]') ?? root;
       openedAt = anchor.getBoundingClientRect();
     } else if (!open && unlock) {
