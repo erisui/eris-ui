@@ -27,6 +27,13 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      # Turbo's local cache, so unchanged tasks replay instead of rebuilding on every run.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:components
       - run: pnpm check:theme

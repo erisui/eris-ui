@@ -4,9 +4,10 @@ import { expectNoSeriousViolations } from "./helpers";
 
 /**
  * Every playground page, at rest and with its overlays open, in both themes: no serious
- * accessibility violations (which covers text contrast), and a screenshot for review.
+ * accessibility violations (which covers text contrast). Screenshots for manual review are
+ * written only when SAVE_THEME_SCREENSHOTS=1:
  *
- *   pnpm --filter playground exec playwright test theme   → test-results/theme/<theme>/<page>-<state>.png
+ *   SAVE_THEME_SCREENSHOTS=1 pnpm --filter playground exec playwright test theme   → test-results/theme/<theme>/<page>-<state>.png
  *
  * A new page or overlay goes in STATES, and both themes are checked from then on.
  */
@@ -127,10 +128,15 @@ for (const theme of ["dark", "light"] as const) {
           if (theme === "light") {
             await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
           }
-          mkdirSync(`${OUT}/${theme}`, { recursive: true });
-          const name = path === "/" ? "index" : path.slice(1);
-          // A full-page capture scrolls, which closes tooltips, so open states keep the viewport.
-          await page.screenshot({ path: `${OUT}/${theme}/${name}-${state}.png`, fullPage: state === "rest" });
+          if (process.env.SAVE_THEME_SCREENSHOTS === "1") {
+            mkdirSync(`${OUT}/${theme}`, { recursive: true });
+            const name = path === "/" ? "index" : path.slice(1);
+            // A full-page capture scrolls, which closes tooltips, so open states keep the viewport.
+            await page.screenshot({
+              path: `${OUT}/${theme}/${name}-${state}.png`,
+              fullPage: state === "rest",
+            });
+          }
           await expectNoSeriousViolations(page);
         });
       }
