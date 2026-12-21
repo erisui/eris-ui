@@ -54,6 +54,7 @@ const steps = [0, 1, 2, 3, 4];
   <section class="flex flex-col gap-4">
     <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Steps</h2>
     <Heatmap id="steps" label="One cell at each step" rows={1} max={4} values={steps} />
+    <Heatmap id="zero-rows" label="Zero rows clamped" rows={0} values={[1, 2, 3]} />
     <Heatmap
       id="labelled"
       label="Deploys this week"
