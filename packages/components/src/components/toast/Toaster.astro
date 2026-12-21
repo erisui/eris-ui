@@ -1,6 +1,7 @@
 ---
 import { cn } from "@/lib/eris/utils";
 import { buttonVariants } from "../button/variants";
+import { formatHotkey } from "./hotkey";
 import type { ToastPosition } from "./toast";
 
 interface Props {
@@ -46,16 +47,6 @@ const {
   closeLabel = "Dismiss notification",
   class: className,
 } = Astro.props;
-
-function formatHotkey(keys: string[]) {
-  const names: Record<string, string> = {
-    altKey: "Alt",
-    ctrlKey: "Ctrl",
-    metaKey: "Meta",
-    shiftKey: "Shift",
-  };
-  return keys.map((key) => names[key] ?? key.replace(/^(?:Key|Digit)/, "")).join("+");
-}
 
 const hotkeyAttr = hotkey.join("+");
 const formattedHotkey = formatHotkey(hotkey);
