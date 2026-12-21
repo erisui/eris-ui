@@ -64,3 +64,44 @@ Copied code does not update itself. To see what changed upstream since you added
 <CodeBlock lang="sh" code="npx eris-ui@latest diff dialog" />
 
 Run `add` again with `--overwrite` to take the new version. Without it, `add` keeps any file you have changed.
+
+## CLI options
+
+| Flag                    | Commands      | Does                                                                                                                                                                         |
+| ----------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--css <file>`          | `init`        | Sets the global CSS file that imports Tailwind, and saves it in `eris.json`. Default `src/styles/global.css`.                                                                |
+| `--registry <url\|dir>` | all           | Uses another registry: a URL, or a local folder of registry JSON. Default `https://erisui.dev/r`. `init` saves it in `eris.json`; `add` and `diff` use it for that run only. |
+| `--skip-install`        | `init`, `add` | Does not run your package manager. `init` also skips `astro add tailwind`.                                                                                                   |
+| `--cwd <dir>`           | all           | Runs against another project folder. Default: the current folder.                                                                                                            |
+| `--overwrite`           | `add`         | Replaces files you have changed. Without it, `add` keeps them.                                                                                                               |
+
+## eris.json
+
+`init` writes `eris.json` to the project root, and `add` and `diff` read it. These are the defaults:
+
+```json
+{
+  "$schema": "https://erisui.dev/schema/eris.json",
+  "registry": "https://erisui.dev/r",
+  "css": "src/styles/global.css",
+  "aliases": {
+    "lib": "@/lib/eris",
+    "components": "@/components/ui"
+  },
+  "paths": {
+    "lib": "src/lib/eris",
+    "components": "src/components/ui"
+  }
+}
+```
+
+| Key                  | Sets                                                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `registry`           | Where components come from: a URL, or a local folder of registry JSON.                                                       |
+| `css`                | The global CSS file that imports Tailwind. `eris-theme.css` is written next to it.                                           |
+| `aliases.lib`        | The import path that replaces `@/lib/eris` in the files `add` copies.                                                        |
+| `aliases.components` | The import path for your components. Components import each other with relative paths, so the CLI does not rewrite this one. |
+| `paths.lib`          | The folder `eris-core` is copied into, relative to the project root.                                                         |
+| `paths.components`   | The folder components are copied into, relative to the project root.                                                         |
+
+All four keys are required. `$schema` gives your editor completion and checks the file against [the schema](/schema/eris.json).
