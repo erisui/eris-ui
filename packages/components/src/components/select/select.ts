@@ -40,6 +40,16 @@ export function createSelect(root: HTMLElement): Cleanup {
     });
   const itemTexts = inItem("item-text");
   const itemIndicators = inItem("item-indicator");
+  const itemElByValue = new Map(itemEls.map((el) => [optionOf.get(el)!.value, el]));
+  const itemTextByValue = new Map(itemTexts.map((entry) => [entry.option.value, entry]));
+  const groupLabelOf = new Map<HTMLElement, HTMLElement | null>(
+    groups.map((group) => [
+      group,
+      group.querySelector<HTMLElement>(
+        ':scope > [data-part="group-label"], :scope > [data-part="item-group-label"]',
+      ),
+    ]),
+  );
   const placeholder = valueText?.dataset.placeholder ?? "";
 
   const collection = select.collection<Choice>({
@@ -93,8 +103,22 @@ export function createSelect(root: HTMLElement): Cleanup {
   const spreadProps = (el: HTMLElement, attrs: Attrs) => {
     spreads.set(el, zagSpreadProps(el, attrs));
   };
+  let rendered = false;
+  let prevOpen = false;
+  let prevValue = "";
+  let prevHighlighted: string | null = null;
+  let prevDisabled = false;
   const render = () => {
     const api = select.connect(machine.service, normalizeProps);
+    const open = api.open;
+    const valueKey = api.value.join("\0");
+    const highlighted = api.highlightedValue;
+    const disabled = api.disabled;
+    const openChanged = open !== prevOpen;
+    const valueChanged = valueKey !== prevValue;
+    const disabledChanged = disabled !== prevDisabled;
+    const fullSync = !rendered || openChanged || valueChanged || disabledChanged;
+
     spreadProps(root, api.getRootProps());
     if (label) spreadProps(label, api.getLabelProps());
     if (hidden) {
@@ -116,18 +140,37 @@ export function createSelect(root: HTMLElement): Cleanup {
       spreadProps(content, api.getContentProps());
       if (!label && ariaLabel) content.setAttribute("aria-label", ariaLabel);
     }
-    groups.forEach((group, index) => {
-      const id = String(index);
-      spreadProps(group, api.getItemGroupProps({ id }));
-      const groupLabel = group.querySelector<HTMLElement>(
-        ':scope > [data-part="group-label"], :scope > [data-part="item-group-label"]',
-      );
-      if (groupLabel) spreadProps(groupLabel, api.getItemGroupLabelProps({ htmlFor: id }));
-    });
-    itemEls.forEach((el) => spreadProps(el, api.getItemProps({ item: optionOf.get(el)! })));
-    itemTexts.forEach(({ el, option }) => spreadProps(el, api.getItemTextProps({ item: option })));
-    itemIndicators.forEach(({ el, option }) => spreadProps(el, api.getItemIndicatorProps({ item: option })));
-    root.dataset.state = api.open ? "open" : "closed";
+    if (!rendered || disabledChanged) {
+      groups.forEach((group, index) => {
+        const id = String(index);
+        spreadProps(group, api.getItemGroupProps({ id }));
+        const groupLabel = groupLabelOf.get(group);
+        if (groupLabel) spreadProps(groupLabel, api.getItemGroupLabelProps({ htmlFor: id }));
+      });
+    }
+    if (fullSync) {
+      itemEls.forEach((el) => spreadProps(el, api.getItemProps({ item: optionOf.get(el)! })));
+      itemTexts.forEach(({ el, option }) => spreadProps(el, api.getItemTextProps({ item: option })));
+      if (!rendered || valueChanged) {
+        itemIndicators.forEach(({ el, option }) =>
+          spreadProps(el, api.getItemIndicatorProps({ item: option })),
+        );
+      }
+    } else if (open && highlighted !== prevHighlighted) {
+      for (const value of [prevHighlighted, highlighted]) {
+        if (value === null) continue;
+        const el = itemElByValue.get(value);
+        if (el) spreadProps(el, api.getItemProps({ item: optionOf.get(el)! }));
+        const text = itemTextByValue.get(value);
+        if (text) spreadProps(text.el, api.getItemTextProps({ item: text.option }));
+      }
+    }
+    rendered = true;
+    prevOpen = open;
+    prevValue = valueKey;
+    prevHighlighted = highlighted;
+    prevDisabled = disabled;
+    root.dataset.state = open ? "open" : "closed";
   };
 
   // Render once before start so every part has the id Zag looks it up by.
