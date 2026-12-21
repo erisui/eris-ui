@@ -103,16 +103,17 @@ test.describe("Menu", () => {
   });
 
   test("typing jumps to the item that starts with those letters and wraps from the end", async ({ page }) => {
+    await page.clock.install();
     await trigger(page, "Actions").click();
     await ready(page, "Actions");
     await expect(menu(page, "Actions")).toBeVisible();
     await page.keyboard.type("de");
     await expectActive(page, "actions", "Actions", "Delete");
-    await page.waitForTimeout(600);
+    await page.clock.runFor(600);
     // Wraps from the last item back to the start of the list.
     await page.keyboard.type("e");
     await expectActive(page, "actions", "Actions", "Edit");
-    await page.waitForTimeout(600);
+    await page.clock.runFor(600);
     await page.keyboard.type("du");
     await expectActive(page, "actions", "Actions", "Duplicate");
   });

@@ -107,6 +107,7 @@ test.describe("Select", () => {
   });
 
   test("typing jumps to an option, open or closed", async ({ page }) => {
+    await page.clock.install();
     await open(page, "Framework");
     await page.keyboard.type("sv");
     await expect(highlighted(page, "framework")).toHaveText("SvelteKit");
@@ -114,7 +115,7 @@ test.describe("Select", () => {
 
     // Closed: typing changes the value directly, as on a native select.
     await trigger(page, "Framework").focus();
-    await page.waitForTimeout(600);
+    await page.clock.runFor(600);
     await page.keyboard.type("re");
     await expect(trigger(page, "Framework")).toHaveText("Remix");
     await expect(list(page, "Framework")).toBeHidden();
