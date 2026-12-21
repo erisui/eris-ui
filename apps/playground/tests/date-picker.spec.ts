@@ -207,6 +207,7 @@ test("jumps to a birth year and month and submits a leap day", async ({ page }) 
   await expect(month.locator('option[value="6"]')).toBeDisabled();
   await expect(picker.getByRole("grid").getByRole("button").filter({ hasText: /^16$/ })).toBeDisabled();
   await year.selectOption("2000");
+  await expect(month.locator('option[value="6"]')).toBeEnabled();
   await month.selectOption("2");
   const grid = picker.getByRole("grid", { name: "February 2000" });
   await expect(grid).toBeVisible();
@@ -270,4 +271,38 @@ test("ignores malformed hidden input values on mount and reset", async ({ page }
   await expect(basic.getByRole("button", { name: /^Departure/ })).toHaveText("Choose a date");
   await expect(range.getByRole("button", { name: /^Stay/ })).toHaveText("Choose a date range");
   expect(errors).toEqual([]);
+});
+
+test("skips rewriting weekday headers and unchanged day labels while hovering days", async ({ page }) => {
+  const picker = erisRoot(page, "range");
+  await picker.getByRole("button", { name: /^Stay/ }).click();
+  const grid = picker.getByRole("grid");
+  await expect(grid).toBeVisible();
+
+  await grid.evaluate((el) => {
+    const win = window as typeof window & { __dpMutations?: number };
+    win.__dpMutations = 0;
+    const obs = new MutationObserver((records) => {
+      win.__dpMutations = (win.__dpMutations ?? 0) + records.length;
+    });
+    for (const th of el.querySelectorAll("th")) {
+      obs.observe(th, { childList: true, characterData: true, attributes: true, subtree: true });
+    }
+    for (const btn of el.querySelectorAll("td button")) {
+      obs.observe(btn, { childList: true, characterData: true, subtree: true });
+    }
+  });
+
+  const day = (n: number) => grid.getByRole("button").filter({ hasText: new RegExp(`^${n}$`) });
+  await day(20).click();
+  await day(15).hover();
+  await expect(day(17).locator("..")).toHaveAttribute("aria-selected", "true");
+  await day(17).hover();
+  await day(18).hover();
+  await expect(day(19).locator("..")).toHaveAttribute("aria-selected", "true");
+
+  const mutations = await page.evaluate(
+    () => (window as typeof window & { __dpMutations?: number }).__dpMutations ?? -1,
+  );
+  expect(mutations).toBe(0);
 });
