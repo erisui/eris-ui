@@ -1,6 +1,7 @@
 import * as combobox from "@zag-js/combobox";
 import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
+import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 interface Choice {
@@ -353,8 +354,10 @@ export function createCombobox(root: HTMLElement): Cleanup {
   machine.start();
   linkedForm?.addEventListener("reset", onReset);
   root.dataset.ready = "";
+  const unstay = stayOnTrigger(root, machine, () => combobox.connect(machine.service, normalizeProps));
 
   return () => {
+    unstay();
     window.clearTimeout(resetTimer);
     linkedForm?.removeEventListener("reset", onReset);
     unsubscribe();

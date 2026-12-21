@@ -198,6 +198,35 @@ test.describe("Select", () => {
     await expect(option(page, "Norway")).toBeInViewport();
   });
 
+  test("the page does not scroll while it is open, and a touch outside closes it", async ({ page }) => {
+    await open(page, "Country");
+    const scrollY = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, 300);
+    await list(page, "Country").evaluate((el) => el.scrollBy(0, 100));
+    await expect(list(page, "Country")).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(scrollY);
+    expect(await list(page, "Country").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+
+    // A finger landing outside the list, the start of a swipe, closes it and frees the page.
+    await page.evaluate(() =>
+      document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" })),
+    );
+    await expect(list(page, "Country")).toBeHidden();
+    await expect(page.locator("body")).not.toHaveAttribute("data-scroll-lock");
+  });
+
+  test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true });
+
+    test("does not lock the page, and a touch outside closes it", async ({ page }) => {
+      await trigger(page, "Country").tap();
+      await expect(list(page, "Country")).toBeVisible();
+      await expect(page.locator("body")).not.toHaveAttribute("data-scroll-lock");
+      await page.locator("h1").first().tap();
+      await expect(list(page, "Country")).toBeHidden();
+    });
+  });
+
   test("submits its value, blocks submit while a required one is empty, and resets", async ({ page }) => {
     const save = page.getByRole("button", { name: "Save" });
     await save.click();

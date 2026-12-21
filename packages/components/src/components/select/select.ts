@@ -1,6 +1,7 @@
 import * as select from "@zag-js/select";
 import { VanillaMachine, normalizeProps, spreadProps as zagSpreadProps, type Attrs } from "@zag-js/vanilla";
 import { part, parts, type Cleanup } from "@/lib/eris/mount";
+import { stayOnTrigger } from "@/lib/eris/overlay";
 import { positioningFrom } from "@/lib/eris/positioning";
 
 interface Choice {
@@ -179,7 +180,10 @@ export function createSelect(root: HTMLElement): Cleanup {
   machine.start();
   root.dataset.ready = "";
 
+  const unstay = stayOnTrigger(root, machine, () => select.connect(machine.service, normalizeProps));
+
   return () => {
+    unstay();
     unsubscribe();
     machine.stop();
     spreads.forEach((off) => off());
