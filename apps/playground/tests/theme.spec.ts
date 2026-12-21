@@ -19,6 +19,7 @@ const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> =
   "/tabs": {},
   "/snippet": {},
   "/kbd": {},
+  "/button-group": { menu: click("More share options") },
   "/heatmap": {
     readout: async (page) => {
       const cell = page.locator('#scrub [data-part="cell"]').nth(40);
