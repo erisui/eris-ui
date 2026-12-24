@@ -22,7 +22,7 @@ const { "aria-label": ariaLabel, class: className } = Astro.props;
     class={cn(
       "eris-curve z-50 flex w-72 max-w-[calc(100vw-2rem)] origin-(--transform-origin) flex-col gap-3 rounded-menu border border-border bg-surface p-4 text-[15px] text-foreground",
       "shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)] outline-none",
-      "data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
+      "eris-exit data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
       className,
     )}
   >

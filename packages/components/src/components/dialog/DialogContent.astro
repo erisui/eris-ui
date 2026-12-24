@@ -12,11 +12,13 @@ const { class: className } = Astro.props;
   data-part="backdrop"
   data-state="closed"
   hidden
-  class="fixed inset-0 z-50 bg-(--eris-scrim) backdrop-blur-[2px] data-[state=open]:animate-[eris-fade-in_var(--eris-duration-open)_var(--eris-ease)]"
+  class="eris-exit fixed inset-0 z-50 bg-(--eris-scrim) backdrop-blur-[2px] data-[state=open]:animate-[eris-fade-in_var(--eris-duration-open)_var(--eris-ease)]"
 ></div>
+<!-- The positioner scrolls when the dialog is taller than the screen, so a menu inside the
+     dialog is not clipped by it. It takes the pointer only while open, for the wheel and scrollbar. -->
 <div
   data-part="positioner"
-  class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4"
+  class="pointer-events-none fixed inset-0 z-50 flex overflow-x-hidden overflow-y-auto overscroll-contain p-4 has-[>[data-state=open]]:pointer-events-auto"
 >
   <div
     data-part="content"
@@ -24,9 +26,9 @@ const { class: className } = Astro.props;
     hidden
     role="dialog"
     class={cn(
-      "eris-curve pointer-events-auto flex w-full max-w-md flex-col gap-5 rounded-card border border-border bg-surface p-8 text-foreground",
+      "eris-curve pointer-events-auto m-auto flex w-full max-w-md flex-col gap-5 rounded-card border border-border bg-surface p-8 text-foreground",
       "shadow-[0_24px_64px_-16px_var(--eris-overlay-shadow)] outline-none",
-      "data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
+      "eris-exit data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
       className,
     )}
   >

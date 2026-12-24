@@ -40,6 +40,8 @@ const orientations = {
   data-orientation={orientation}
   class={cn(
     "inline-flex max-w-full",
+    // Pressing one button must not open a gap beside its neighbour.
+    "[&>*,&>[data-eris]>[data-part=trigger]]:[--press-scale:1]",
     "[&>*,&>[data-eris]>[data-part=trigger]]:relative",
     "[&>*,&>[data-eris]>[data-part=trigger]]:rounded-none",
     "[&>:focus-visible,&>[data-eris]>[data-part=trigger]:focus-visible]:z-10",

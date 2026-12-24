@@ -58,7 +58,7 @@ const {
         "shadow-[0_8px_24px_-8px_var(--eris-overlay-shadow)]",
         // Muted text in the slot follows the tooltip's surface, not the page's.
         "[--eris-muted:var(--eris-tooltip-muted)]",
-        "data-[state=open]:animate-[eris-fade-in_var(--eris-duration-state)_var(--eris-ease)]",
+        "eris-exit data-[state=open]:animate-[eris-fade-in_var(--eris-duration-state)_var(--eris-ease)]",
         !interactive && "pointer-events-none",
         className,
       )}

@@ -165,7 +165,7 @@ const iconButton =
       class={cn(
         "eris-curve z-50 max-h-[calc(100dvh-1rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-[calc(100vw-1rem-env(safe-area-inset-left)-env(safe-area-inset-right))] origin-(--transform-origin) overflow-y-auto rounded-menu border border-border bg-surface p-3 text-sm text-foreground",
         "shadow-[0_16px_48px_-12px_var(--eris-overlay-shadow)] outline-none",
-        "data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
+        "eris-exit data-[state=open]:animate-[eris-pop-in_var(--eris-duration-open)_var(--eris-ease)]",
         birthDate ? "w-80" : "w-76",
       )}
     >
