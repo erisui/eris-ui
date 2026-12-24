@@ -47,9 +47,10 @@ test.describe("Switch", () => {
 
   test("Tab reaches the switch and shows the focus ring on the track", async ({ page }) => {
     await page.keyboard.press("Tab");
+    // Enough tabs to pass every link in the playground nav, which grows with each component.
     for (
       let i = 0;
-      i < 20 && !(await toggle(page, "Email notifications").evaluate((el) => el === document.activeElement));
+      i < 50 && !(await toggle(page, "Email notifications").evaluate((el) => el === document.activeElement));
       i++
     ) {
       await page.keyboard.press("Tab");

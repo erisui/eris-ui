@@ -20,6 +20,7 @@
     "@zag-js/combobox": "^1.47.0",
     "@zag-js/date-picker": "^1.47.0",
     "@zag-js/dialog": "^1.47.0",
+    "@zag-js/drawer": "^1.47.0",
     "@zag-js/menu": "^1.47.0",
     "@zag-js/popover": "^1.47.0",
     "@zag-js/radio-group": "^1.47.0",

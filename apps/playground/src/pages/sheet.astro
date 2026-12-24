@@ -1,0 +1,188 @@
+---
+import Base from "../layouts/Base.astro";
+import Sheet from "@eris/components/sheet/Sheet.astro";
+import SheetTrigger from "@eris/components/sheet/SheetTrigger.astro";
+import SheetContent from "@eris/components/sheet/SheetContent.astro";
+import SheetTitle from "@eris/components/sheet/SheetTitle.astro";
+import SheetDescription from "@eris/components/sheet/SheetDescription.astro";
+import SheetClose from "@eris/components/sheet/SheetClose.astro";
+import Dialog from "@eris/components/dialog/Dialog.astro";
+import DialogTrigger from "@eris/components/dialog/DialogTrigger.astro";
+import DialogContent from "@eris/components/dialog/DialogContent.astro";
+import DialogTitle from "@eris/components/dialog/DialogTitle.astro";
+import DialogClose from "@eris/components/dialog/DialogClose.astro";
+import Menu from "@eris/components/menu/Menu.astro";
+import MenuTrigger from "@eris/components/menu/MenuTrigger.astro";
+import MenuContent from "@eris/components/menu/MenuContent.astro";
+import MenuItem from "@eris/components/menu/MenuItem.astro";
+import Tabs from "@eris/components/tabs/Tabs.astro";
+import TabsList from "@eris/components/tabs/TabsList.astro";
+import TabsTrigger from "@eris/components/tabs/TabsTrigger.astro";
+import TabsContent from "@eris/components/tabs/TabsContent.astro";
+
+const sides = ["top", "right", "bottom", "left"] as const;
+const link = "rounded-field px-3 py-2.5 hover:bg-(--eris-raised-hover)";
+---
+
+<Base title="Sheet">
+  <header
+    id="blurred-header"
+    class="sticky top-0 z-10 flex items-center justify-between rounded-pill border border-border px-4 py-2 backdrop-blur-md"
+  >
+    <span class="font-semibold">Acme</span>
+    <Sheet id="nav" class="lg:hidden">
+      <SheetTrigger
+        variant="ghost"
+        size="icon"
+        id="open-nav"
+        aria-label="Open menu"
+        data-analytics="open-nav"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </SheetTrigger>
+      <SheetContent>
+        <SheetTitle>Menu</SheetTitle>
+        <nav aria-label="Mobile" class="flex flex-col">
+          <a href="#pricing" class={link}>
+            Pricing
+          </a>
+          <a href="/second" class={link}>
+            Other page
+          </a>
+          <a href="/second" target="_blank" class={link}>
+            New tab
+          </a>
+        </nav>
+        <SheetClose variant="secondary" id="close-nav" data-analytics="close-nav">
+          Close menu
+        </SheetClose>
+      </SheetContent>
+    </Sheet>
+  </header>
+
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Sheet</h1>
+    <p class="text-muted">
+      Open each edge. The menu button above sits in a header with backdrop-blur, and is hidden from 1024px.
+    </p>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Sides</h2>
+    <div class="flex flex-wrap gap-3">
+      {sides.map((side) => (
+        <Sheet id={side}>
+          <SheetTrigger>Open {side}</SheetTrigger>
+          <SheetContent side={side}>
+            <SheetTitle>From the {side}</SheetTitle>
+            <SheetDescription>This sheet slides in from the {side} edge.</SheetDescription>
+            <SheetClose variant="primary">Done</SheetClose>
+          </SheetContent>
+        </Sheet>
+      ))}
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2
+      id="options-heading"
+      tabindex="-1"
+      class="text-xs font-semibold tracking-[0.08em] text-muted uppercase"
+    >
+      Options
+    </h2>
+    <div class="flex flex-wrap gap-3">
+      <Sheet
+        id="locked"
+        closeOnEscape={false}
+        closeOnInteractOutside={false}
+        initialFocus="#locked-name"
+        finalFocus="#options-heading"
+      >
+        <SheetTrigger>Open locked</SheetTrigger>
+        <SheetContent aria-label="Locked sheet">
+          <SheetClose>Close</SheetClose>
+          <input
+            id="locked-name"
+            aria-label="Name"
+            class="rounded-field border border-border bg-field px-3 py-2"
+          />
+        </SheetContent>
+      </Sheet>
+      <Sheet id="disabled">
+        <SheetTrigger disabled>Unavailable</SheetTrigger>
+        <SheetContent aria-label="Never shown">Never shown</SheetContent>
+      </Sheet>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Long, to scroll and swipe</h2>
+    <div class="flex flex-wrap gap-3">
+      {(["right", "bottom"] as const).map((side) => (
+        <Sheet id={`long-${side}`}>
+          <SheetTrigger>Long {side}</SheetTrigger>
+          <SheetContent side={side}>
+            <SheetTitle>Long from the {side}</SheetTitle>
+            <input aria-label="Filter" class="rounded-field border border-border bg-field px-3 py-2" />
+            <nav aria-label="Long" class="flex flex-col">
+              {Array.from({ length: 40 }, (_, i) => (
+                <a href="#pricing" class={link}>
+                  Link {i + 1}
+                </a>
+              ))}
+            </nav>
+          </SheetContent>
+        </Sheet>
+      ))}
+      <Sheet id="with-dialog">
+        <SheetTrigger>With a dialog</SheetTrigger>
+        <SheetContent>
+          <SheetTitle>With a dialog</SheetTitle>
+          <Dialog id="in-sheet">
+            <DialogTrigger>Open dialog</DialogTrigger>
+            <DialogContent>
+              <DialogTitle>In a sheet</DialogTitle>
+              <DialogClose>Close dialog</DialogClose>
+            </DialogContent>
+          </Dialog>
+        </SheetContent>
+      </Sheet>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">With other components</h2>
+    <Sheet id="nested">
+      <Menu id="nested-menu">
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem value="rename">Rename</MenuItem>
+          <SheetTrigger variant="ghost">Details</SheetTrigger>
+        </MenuContent>
+      </Menu>
+      <SheetContent side="left">
+        <SheetTitle>Details</SheetTitle>
+        <Tabs id="nested-tabs">
+          <TabsList aria-label="Details">
+            <TabsTrigger value="one">One</TabsTrigger>
+            <TabsTrigger value="two">Two</TabsTrigger>
+          </TabsList>
+          <TabsContent value="one">
+            <SheetClose variant="secondary">Close from tab</SheetClose>
+          </TabsContent>
+          <TabsContent value="two">Second panel.</TabsContent>
+        </Tabs>
+      </SheetContent>
+    </Sheet>
+  </section>
+
+  <section id="pricing" class="mt-[120vh] flex min-h-screen flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Pricing</h2>
+    <a href="/second" class="underline">
+      First link in pricing
+    </a>
+  </section>
+</Base>

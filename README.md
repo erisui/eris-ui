@@ -75,6 +75,7 @@ npx eris-ui@latest diff dialog
 | [Popover](https://erisui.dev/docs/components/popover/)           | A floating panel that opens next to its trigger.                                    |
 | [Radio Group](https://erisui.dev/docs/components/radio-group/)   | A set of options where one can be checked, and the form sends its value.            |
 | [Select](https://erisui.dev/docs/components/select/)             | A styled list of options that submits with forms like a native select.              |
+| [Sheet](https://erisui.dev/docs/components/sheet/)               | A modal panel that slides in from an edge of the screen, such as a mobile menu.     |
 | [Snippet](https://erisui.dev/docs/components/snippet/)           | A shell command with an icon copy button that confirms the copy.                    |
 | [Switch](https://erisui.dev/docs/components/switch/)             | An on and off toggle that submits with forms like a checkbox.                       |
 | [Tabs](https://erisui.dev/docs/components/tabs/)                 | Panels of content shown one at a time, with arrow-key navigation.                   |

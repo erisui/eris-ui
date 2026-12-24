@@ -1,0 +1,29 @@
+---
+import Sheet from "@/components/ui/sheet/Sheet.astro";
+import SheetTrigger from "@/components/ui/sheet/SheetTrigger.astro";
+import SheetContent from "@/components/ui/sheet/SheetContent.astro";
+import SheetTitle from "@/components/ui/sheet/SheetTitle.astro";
+import SheetDescription from "@/components/ui/sheet/SheetDescription.astro";
+import SheetClose from "@/components/ui/sheet/SheetClose.astro";
+---
+
+<Sheet>
+  <SheetTrigger>View order</SheetTrigger>
+  <SheetContent>
+    <div class="flex flex-col gap-1.5">
+      <SheetTitle>Order 1042</SheetTitle>
+      <SheetDescription>Placed on 12 March. Arrives on Friday.</SheetDescription>
+    </div>
+    <dl class="grid grid-cols-2 gap-y-3 text-[15px]">
+      <dt class="text-muted">Items</dt>
+      <dd class="text-right">3</dd>
+      <dt class="text-muted">Shipping</dt>
+      <dd class="text-right">$4.00</dd>
+      <dt class="text-muted">Total</dt>
+      <dd class="text-right font-medium">$86.00</dd>
+    </dl>
+    <SheetClose variant="primary" class="mt-auto">
+      Done
+    </SheetClose>
+  </SheetContent>
+</Sheet>

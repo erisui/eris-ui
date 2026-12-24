@@ -1,0 +1,22 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { buttonVariants, type ButtonSize, type ButtonVariant } from "../button/variants";
+
+interface Props extends Omit<HTMLAttributes<"button">, "type"> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  class?: string;
+}
+
+const { variant = "ghost", size, class: className, ...rest } = Astro.props;
+---
+
+<button
+  {...rest}
+  type="button"
+  data-part="close"
+  data-eris-for="sheet"
+  class={buttonVariants({ variant, size, class: className })}
+>
+  <slot />
+</button>

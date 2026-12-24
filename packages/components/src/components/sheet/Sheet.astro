@@ -1,0 +1,47 @@
+---
+import { cn, uid } from "@/lib/eris/utils";
+
+interface Props {
+  id?: string;
+  defaultOpen?: boolean;
+  /** Close when clicking outside. Defaults to true. */
+  closeOnInteractOutside?: boolean;
+  /** Close when pressing Escape. Defaults to true. */
+  closeOnEscape?: boolean;
+  /** CSS selector for the element inside the sheet that gets focus on open. */
+  initialFocus?: string;
+  /** CSS selector for the element that gets focus on close. Defaults to the trigger. */
+  finalFocus?: string;
+  class?: string;
+}
+
+const {
+  id = uid("sheet"),
+  defaultOpen = false,
+  closeOnInteractOutside = true,
+  closeOnEscape = true,
+  initialFocus,
+  finalFocus,
+  class: className,
+} = Astro.props;
+---
+
+<div
+  data-eris="sheet"
+  data-eris-id={id}
+  data-default-open={String(defaultOpen)}
+  data-close-on-interact-outside={String(closeOnInteractOutside)}
+  data-close-on-escape={String(closeOnEscape)}
+  data-initial-focus={initialFocus}
+  data-final-focus={finalFocus}
+  data-state={defaultOpen ? "open" : "closed"}
+  class={cn("contents", className)}
+>
+  <slot />
+</div>
+
+<script>
+  import { mountAll } from "@/lib/eris/mount";
+  import { createSheet } from "./sheet";
+  mountAll("sheet", createSheet);
+</script>

@@ -19,6 +19,7 @@ import toast from "./components/toast/meta";
 import combobox from "./components/combobox/meta";
 import datePicker from "./components/date-picker/meta";
 import buttonGroup from "./components/button-group/meta";
+import sheet from "./components/sheet/meta";
 
 /** Every free registry item. Input to packages/registry-build. */
 export const core: RegistryMeta = {
@@ -59,4 +60,5 @@ export const registry: RegistryMeta[] = [
   combobox,
   datePicker,
   buttonGroup,
+  sheet,
 ];

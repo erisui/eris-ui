@@ -38,9 +38,10 @@ test.describe("Tooltip", () => {
 
   test("opens on keyboard focus and closes on blur", async ({ page }) => {
     await page.keyboard.press("Tab");
+    // Enough tabs to pass every link in the playground nav, which grows with each component.
     for (
       let i = 0;
-      i < 20 && !(await button(page, "Save").evaluate((el) => el === document.activeElement));
+      i < 50 && !(await button(page, "Save").evaluate((el) => el === document.activeElement));
       i++
     ) {
       await page.keyboard.press("Tab");

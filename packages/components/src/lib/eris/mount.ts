@@ -82,8 +82,13 @@ const OWNER = "[data-eris]:not([data-eris-wrapper])";
 /**
  * A part belongs to its nearest Eris root of any kind. A Dialog inside a Tabs panel
  * has its own "trigger" and "content" parts, and Tabs must not claim them.
+ * A part marked data-eris-for="sheet" belongs to its nearest root of that name instead, so a
+ * SheetClose works inside Tabs and a Menu does not claim a SheetTrigger.
  */
-const ownedBy = (el: HTMLElement, root: HTMLElement) => el.parentElement?.closest(OWNER) === root;
+const ownedBy = (el: HTMLElement, root: HTMLElement) => {
+  const name = el.dataset.erisFor;
+  return el.parentElement?.closest(name ? `[data-eris="${name}"]` : OWNER) === root;
+};
 
 /** Find a part that belongs to this root, not to a component nested inside it. */
 export function part<T extends HTMLElement = HTMLElement>(root: HTMLElement, name: string): T | null {

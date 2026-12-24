@@ -1,0 +1,79 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@/lib/eris/utils";
+
+interface Props extends Omit<HTMLAttributes<"div">, "id" | "role" | "hidden"> {
+  /** The edge of the screen the sheet slides in from. Defaults to "right". */
+  side?: "top" | "right" | "bottom" | "left";
+  class?: string;
+}
+
+const { side = "right", class: className, ...rest } = Astro.props;
+
+// --away is how far the sheet is past its edge: 1 when closed, and --swipe while a finger drags it.
+// At rest the open sheet has no translate, so a Dialog inside it can still cover the screen.
+const slideX =
+  "data-[state=closed]:translate-x-[calc(var(--edge)*var(--away))] starting:data-[state=open]:translate-x-[calc(var(--edge)*var(--away))] data-[state=open]:data-dragging:translate-x-[calc(var(--edge)*var(--swipe))]";
+const slideY =
+  "data-[state=closed]:translate-y-[calc(var(--edge)*var(--away))] starting:data-[state=open]:translate-y-[calc(var(--edge)*var(--away))] data-[state=open]:data-dragging:translate-y-[calc(var(--edge)*var(--swipe))]";
+// touch-pan-y leaves sideways swipes to the script. The browser still scrolls and zooms.
+const slides = {
+  right: ["inset-y-0 right-0 touch-pan-y touch-pinch-zoom [--edge:100%]", slideX],
+  left: ["inset-y-0 left-0 touch-pan-y touch-pinch-zoom [--edge:-100%]", slideX],
+  top: ["inset-x-0 top-0 [--edge:-100%]", slideY],
+  bottom: ["inset-x-0 bottom-0 [--edge:100%]", slideY],
+};
+const panels = {
+  right: "h-full w-80 max-w-[calc(100vw-3rem)] rounded-l-card border-l",
+  left: "h-full w-80 max-w-[calc(100vw-3rem)] rounded-r-card border-r",
+  top: "max-h-[85dvh] rounded-b-card border-b",
+  bottom: "max-h-[85dvh] rounded-t-card border-t",
+};
+---
+
+<!-- A popover opens in the browser's top layer, so a header with backdrop-blur, a transform or
+     its own z-index cannot trap the sheet. sheet.ts opens it. It covers the screen, so it lets
+     clicks through to the page. -->
+<div
+  data-part="positioner"
+  popover="manual"
+  class="pointer-events-none fixed inset-0 z-50 m-0 size-auto max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit"
+>
+  <div
+    data-part="backdrop"
+    data-state="closed"
+    hidden
+    class={cn(
+      "absolute inset-0 bg-(--eris-scrim) backdrop-blur-[2px] data-[state=open]:pointer-events-auto",
+      "transition-[opacity,display] transition-discrete duration-(--eris-duration-open) ease-eris data-[state=closed]:opacity-0 starting:data-[state=open]:opacity-0",
+      "data-[state=open]:data-swiping:opacity-[calc(1-var(--swipe))] data-[state=open]:data-swiping:duration-0",
+    )}
+  ></div>
+  <!-- The outer element moves and the inner one scrolls. Zag only stops a touch from scrolling
+       when the scroller is inside the element it drags. -->
+  <div
+    {...rest}
+    data-part="content"
+    data-state="closed"
+    data-side={side}
+    hidden
+    role="dialog"
+    class={cn(
+      "absolute outline-none data-[state=closed]:pointer-events-none!",
+      slides[side],
+      // Reduced motion: the sheet follows a finger, but opens and closes with a fade, where it is.
+      "[--away:1] transition-[translate,opacity,display] transition-discrete duration-(--eris-duration-open) ease-eris data-[state=open]:data-dragging:duration-0 motion-reduce:transition-[opacity,display] motion-reduce:[--away:var(--swipe,0)] motion-reduce:data-[state=closed]:opacity-0 motion-reduce:starting:data-[state=open]:opacity-0",
+    )}
+  >
+    <div
+      class={cn(
+        "eris-curve flex flex-col gap-5 overflow-y-auto overscroll-contain border-border bg-surface p-6 text-foreground",
+        "shadow-[0_24px_64px_-16px_var(--eris-overlay-shadow)]",
+        panels[side],
+        className,
+      )}
+    >
+      <slot />
+    </div>
+  </div>
+</div>
