@@ -55,7 +55,7 @@ npx eris-ui@latest diff dialog
 - **No framework islands.** Each component is plain `.astro` markup plus one small script that starts a Zag state machine. Astro bundles that script once per page, with no React, Vue or Svelte runtime.
 - **You own the code.** The CLI copies `.astro` and `.ts` files into `src/components/ui`, like shadcn/ui, so you can edit markup and Tailwind v4 styles freely.
 - **Works with Astro view transitions.** Components clean up on `astro:before-swap` and remount on `astro:page-load`, so listeners and state never leak across navigations.
-- **Tested in a real browser.** Every component follows WAI-ARIA patterns, runs Playwright and axe checks on every pull request, and is tested with VoiceOver.
+- **Tested in a real browser.** Every component follows WAI-ARIA patterns and runs Playwright and axe checks on every pull request. Button, Dialog, Heatmap, Menu, Select, Tabs and Tooltip have also been checked by hand with VoiceOver.
 
 ## Components
 
