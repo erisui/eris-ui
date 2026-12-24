@@ -292,14 +292,13 @@ test("search arrow keys move the selection and clicking a result navigates", asy
   await expect(page.locator("h1")).toHaveText("Dialog");
 });
 
-test("SEO metadata, structured data, breadcrumbs and homepage showcase links", async ({ page }) => {
+test("SEO metadata, structured data, breadcrumbs and homepage links", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Eris UI - Accessible Astro Components (Zag + Tailwind v4)");
   await expect(page.getByRole("link", { name: "Browse components", exact: true })).toHaveAttribute(
     "href",
     "/docs/components/",
   );
-  await expect(page.locator('a[href="/docs/components/button/"]').first()).toBeVisible();
   const brokenAnchors = await page.locator('a[href^="#"]').evaluateAll((anchors) =>
     anchors
       .map((anchor) => anchor.getAttribute("href"))

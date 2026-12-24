@@ -9,7 +9,7 @@ const { items } = Astro.props;
 ---
 
 {items.length > 0 && (
-  <nav aria-label="Breadcrumb" class="mb-4 max-w-3xl text-xs text-muted">
+  <nav aria-label="Breadcrumb" class="mb-4 text-xs text-muted">
     <ol class="flex flex-wrap items-center gap-1.5">
       {items.map((item, index) => {
         const isLast = index === items.length - 1;

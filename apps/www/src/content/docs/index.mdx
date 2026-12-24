@@ -9,7 +9,7 @@ seoDescription: Documentation for Eris UI, an Astro component library built with
 
 Eris UI is a set of components written as plain `.astro` files. You copy them into your project with a CLI and they become your code: change the markup, the classes or the behaviour however you like.
 
-Behaviour comes from [Zag](https://zagjs.com), a library of state machines that handle keyboard navigation, focus and ARIA attributes. Eris connects those machines to server-rendered HTML with a small script per component, so you never need a React, Vue or Svelte island to get an accessible dialog.
+Behaviour comes from [Zag](https://zagjs.com), a library of state machines that handle keyboard navigation, focus and ARIA attributes. Eris connects those machines to server-rendered HTML with a small script in each interactive component, so you never need a React, Vue or Svelte island to get an accessible dialog.
 
 ## What you get
 
@@ -20,7 +20,7 @@ Behaviour comes from [Zag](https://zagjs.com), a library of state machines that 
 
 ## How it works
 
-Each component is a few `.astro` files that render the markup, plus one `.ts` file that runs in the browser. The script starts a Zag machine and keeps the right attributes and event listeners on each part of the component as its state changes. Astro bundles that script once per page, however many copies of the component you use.
+Each component is one or more `.astro` files that render the markup. Interactive components add a script that runs in the browser. It starts a Zag machine and keeps the right attributes and event listeners on each part of the component as its state changes. Astro bundles that script once per page, however many copies of the component you use. Button, Input, Kbd and other static components have no script.
 
 ## Next
 

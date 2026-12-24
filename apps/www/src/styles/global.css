@@ -13,10 +13,8 @@
   --site-page: #111;
   --site-tile: var(--eris-background);
   --site-code: #0f0f0f; /* code blocks */
-  --site-pro-accent: var(--eris-accent-bottom); /* the one highlight per Pro preview */
-  --site-pro-track: rgb(255 255 255 / 0.14); /* neutral bars and toggle tracks in the Pro previews */
   --site-gutter: clamp(1rem, 4vw, 1.5rem);
-  --site-width: 72rem;
+  --site-width: 125rem;
   --site-sticky-top: 5.5rem;
 }
 
@@ -24,7 +22,6 @@
 [data-theme="light"] {
   --site-page: #f6f6f6;
   --site-code: #ffffff;
-  --site-pro-track: rgb(20 20 20 / 0.12);
 }
 
 @utility site-container {

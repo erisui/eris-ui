@@ -12,72 +12,75 @@ const links = [
 ---
 
 <header class="site-header sticky top-0 z-40">
-  <div class="header-bar relative mx-auto flex items-center rounded-pill border border-border">
-    <div aria-hidden="true" class="header-backdrop absolute inset-0 -z-10 rounded-pill bg-page/90 backdrop-blur-md"></div>
-    <a href="/" class="header-brand flex items-center text-foreground" aria-label={`${SITE.name} home`}>
+  <div class="header-bar site-container flex items-center">
+    <a href="/" class="header-brand flex flex-none items-center text-foreground" aria-label={`${SITE.name} home`}>
       <Mark width={26} height={26} aria-hidden="true" />
-      <span class="header-wordmark text-[17px] font-semibold tracking-[-0.03em] whitespace-nowrap">eris <span class="font-normal text-muted">ui</span></span>
+      <span class="text-[17px] font-semibold tracking-[-0.03em] whitespace-nowrap">eris <span class="font-normal text-muted">ui</span></span>
     </a>
     <nav aria-label="Main" class="header-links">
-      {links.map((l) => {
-        const active = l.active;
-        return <a href={l.href} aria-current={active ? "page" : undefined} class:list={["header-link", active && "is-active"]}>{l.label}</a>;
-      })}
+      {links.map((l) => <a href={l.href} aria-current={l.active ? "page" : undefined}>{l.label}</a>)}
     </nav>
-    <div class="header-search"><Search /></div>
-    <a href={LINKS.github} class="header-github text-ghost hover:text-foreground">
-      <GitHubMark width={18} height={18} aria-hidden="true" /><span class="header-github-label">GitHub</span>
-    </a>
-    <div class="header-theme"><ThemeToggle /></div>
-    <details class="header-menu">
-      <summary aria-label="Navigation"><svg class="menu-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><svg class="menu-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg></summary>
-      <nav aria-label="Main menu">
-        {links.map((l) => <a href={l.href} aria-current={l.active ? "page" : undefined}>{l.label}</a>)}
-      </nav>
-    </details>
+    <div class="header-tools">
+      <Search />
+      <a href={LINKS.github} class="header-github text-ghost hover:text-foreground" aria-label="GitHub">
+        <GitHubMark width={18} height={18} aria-hidden="true" />
+      </a>
+      <ThemeToggle />
+      <details class="header-menu">
+        <summary aria-label="Navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16" /><path d="M4 16h16" /></svg></summary>
+        <nav aria-label="Main menu">
+          {links.map((l) => <a href={l.href} aria-current={l.active ? "page" : undefined}>{l.label}</a>)}
+          <a href={LINKS.github}>GitHub</a>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
 <style>
-  .site-header { padding: 12px var(--site-gutter) 0; }
-  .header-bar { max-width: calc(var(--site-width) - 2 * var(--site-gutter)); height: 56px; gap: 24px; padding: 6px 20px; }
-  .header-brand { gap: 10px; }
-  .header-links { display: flex; align-items: center; gap: 4px; font-size: 14px; }
-  .header-link { border-radius: 999px; padding: 6px 14px; color: var(--eris-muted); }
-  .header-link:hover { background: var(--eris-highlight); color: var(--eris-foreground); }
-  .header-link.is-active { background: var(--eris-raised); color: var(--eris-foreground); }
-  .header-search { margin-inline-start: auto; }
-  .header-github { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: -12px; border-radius: 999px; padding: 6px 12px; font-size: 14px; }
-  .header-theme { display: flex; margin-inline-start: -12px; }
+  /* The backdrop is a pseudo-element: a blur on the header itself would trap the search dialog inside it. */
+  .site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; border-bottom: 1px solid var(--eris-border); background: color-mix(in oklab, var(--site-page) 90%, transparent); backdrop-filter: blur(12px); }
+  /* No bar at the top of the page; it arrives with the first scroll. Browsers without scroll timelines always show it. */
+  @supports (animation-timeline: scroll()) {
+    /* Longhands on purpose: the minifier folds a timeline into the animation shorthand, which browsers reject. */
+    .site-header::before { animation-name: header-arrive; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(); animation-range: 0 48px; }
+  }
+  @keyframes header-arrive { from { opacity: 0; } }
+  .header-bar { height: 64px; gap: 28px; }
+  .header-brand { gap: 10px; min-height: 44px; }
+  .header-links { display: flex; gap: 4px; font-size: 14px; font-weight: 500; }
+  .header-links a { display: flex; align-items: center; min-height: 44px; padding-inline: 10px; color: var(--eris-muted); }
+  .header-links a:hover, .header-links a[aria-current] { color: var(--eris-foreground); }
+  .header-tools { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+  .header-tools :global([data-search-open] > button) { margin-inline-end: 8px; }
+  .header-github { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 999px; }
+  .header-github:hover { background: var(--eris-raised); }
   .header-menu { display: none; }
   .header-bar a:focus-visible, .header-menu summary:focus-visible { outline: 2px solid var(--eris-ring); outline-offset: 2px; }
   @media (pointer: coarse) {
-    .header-bar { height: auto; min-height: 60px; }
-    .header-brand, .header-link, .header-github { min-height: 44px; }
-    .header-search :global([data-search-open] > button) { min-height: 44px; }
-  }
-  @media (hover: hover) {
-    .header-menu nav a:hover { background: var(--eris-raised); }
+    .header-github { width: 44px; height: 44px; }
+    .header-tools :global([data-search-open] > button) { min-height: 44px; }
   }
   @media (max-width: 767px) {
-    .header-bar { height: 60px; gap: 4px; padding: 4px 8px; }
-    .header-brand { height: 44px; flex: none; padding-inline-start: 8px; }
-    .header-links { display: none; }
-    .header-github { width: 44px; height: 44px; justify-content: center; flex: none; margin: 0; padding: 0; background: transparent; }
-    .header-theme { margin: 0; }
-    .header-github-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    /* The icons are centred in 44px targets, so pull the last one out to line up with the page edge. */
+    .header-bar { padding-inline-end: calc(var(--site-gutter) - 12px); }
+    .header-links, .header-github { display: none; }
+    .header-tools { gap: 0; }
+    .header-tools :global([data-search-open] > button) { margin: 0; border-color: transparent; background: transparent; }
     .header-menu { display: block; }
     .header-menu summary { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; list-style: none; }
     .header-menu summary::-webkit-details-marker { display: none; }
     .header-menu summary svg { width: 20px; height: 20px; }
-    .header-menu .menu-close-icon, .header-menu[open] .menu-open-icon { display: none; }
-    .header-menu[open] .menu-close-icon { display: block; }
-    .header-menu[open] summary { background: var(--eris-raised); }
-    .header-menu nav { position: absolute; inset-inline: 0; top: calc(100% + 8px); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 1px solid var(--eris-border); border-radius: 20px; background: var(--site-page); box-shadow: 0 12px 32px var(--eris-overlay-shadow); }
-    .header-menu nav a { display: flex; align-items: center; min-height: 48px; padding: 12px 16px; border-radius: 12px; font-size: 15px; }
-    .header-menu nav a[aria-current] { background: var(--eris-raised); font-weight: 600; }
+    .header-menu path { transform-origin: center; }
+    .header-menu[open] path:first-child { transform: translateY(4px) rotate(45deg); }
+    .header-menu[open] path:last-child { transform: translateY(-4px) rotate(-45deg); }
+    .header-menu nav { position: absolute; inset-inline: 0; top: 100%; display: flex; flex-direction: column; height: calc(100dvh - 64px); overflow-y: auto; padding: 24px var(--site-gutter); background: var(--site-page); }
+    .header-menu nav a { padding-block: 10px; font-size: 30px; font-weight: 500; letter-spacing: -0.03em; }
+    .site-header:has(.header-menu[open])::before { animation: none; background: var(--site-page); }
+    /* The open menu covers the page, so the page behind it stays put. */
+    :global(html:has(.header-menu[open])) { overflow: hidden; }
   }
-  @media (max-width: 374px) {
-    .site-header { padding-inline: 8px; }
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .header-menu path { transition: transform 180ms var(--eris-ease); }
   }
 </style>
 <script>
