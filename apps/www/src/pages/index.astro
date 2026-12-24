@@ -3,65 +3,19 @@ import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import CodeBlock from "../components/CodeBlock.astro";
-import ShowcaseTile from "../components/ShowcaseTile.astro";
+import Showcase from "../components/Showcase.astro";
 import ProShowcase from "../components/ProShowcase.astro";
 import { cliCommand } from "../const";
 import { buildHomeJsonLd, type FaqItem } from "../seo";
 import Button from "@/components/ui/button/Button.astro";
-import Dialog from "@/components/ui/dialog/Dialog.astro";
-import DialogTrigger from "@/components/ui/dialog/DialogTrigger.astro";
-import DialogContent from "@/components/ui/dialog/DialogContent.astro";
-import DialogTitle from "@/components/ui/dialog/DialogTitle.astro";
-import DialogDescription from "@/components/ui/dialog/DialogDescription.astro";
-import DialogClose from "@/components/ui/dialog/DialogClose.astro";
-import Tabs from "@/components/ui/tabs/Tabs.astro";
-import TabsList from "@/components/ui/tabs/TabsList.astro";
-import TabsTrigger from "@/components/ui/tabs/TabsTrigger.astro";
-import TabsContent from "@/components/ui/tabs/TabsContent.astro";
-import Kbd from "@/components/ui/kbd/Kbd.astro";
-import KbdGroup from "@/components/ui/kbd/KbdGroup.astro";
-import Accordion from "@/components/ui/accordion/Accordion.astro";
-import AccordionItem from "@/components/ui/accordion/AccordionItem.astro";
-import AccordionTrigger from "@/components/ui/accordion/AccordionTrigger.astro";
-import AccordionContent from "@/components/ui/accordion/AccordionContent.astro";
-import Popover from "@/components/ui/popover/Popover.astro";
-import PopoverTrigger from "@/components/ui/popover/PopoverTrigger.astro";
-import PopoverContent from "@/components/ui/popover/PopoverContent.astro";
-import PopoverTitle from "@/components/ui/popover/PopoverTitle.astro";
-import PopoverDescription from "@/components/ui/popover/PopoverDescription.astro";
-import PopoverClose from "@/components/ui/popover/PopoverClose.astro";
-import Tooltip from "@/components/ui/tooltip/Tooltip.astro";
-import Snippet from "@/components/ui/snippet/Snippet.astro";
-import FactIcon, { type FactIconName } from "../components/FactIcon.astro";
+import Toaster from "@/components/ui/toast/Toaster.astro";
 
-const facts: { title: string; body: string; icon: FactIconName }[] = [
-  {
-    title: "Keyboard and focus from Zag",
-    body: "Zag state machines handle arrow keys, Escape, focus traps and ARIA attributes. Each component follows its WAI-ARIA pattern.",
-    icon: "keyboard",
-  },
-  {
-    title: "Plain .astro files you own",
-    body: "The CLI copies each component into src/components/ui, so you can edit it freely. The diff command shows what changed upstream since you copied it.",
-    icon: "file-code",
-  },
-  {
-    title: "No framework islands",
-    body: "Each component ships one small script that adds behaviour to the server-rendered HTML. The page loads no React, Vue or Svelte runtime.",
-    icon: "feather",
-  },
-  {
-    title: "Works with view transitions",
-    body: "Components start on each page load and clean up before Astro swaps the page, so nothing leaks between pages.",
-    icon: "arrow-left-right",
-  },
-];
 const faqs: (FaqItem & { value: string; open?: boolean })[] = [
   {
     value: "framework",
     open: true,
     question: "Does it work without a framework?",
-    answer: "Yes. Every component is a plain .astro file with a small script.",
+    answer: "Yes. Components are plain .astro files, and the interactive ones add a small script.",
   },
   {
     value: "styles",
@@ -81,7 +35,7 @@ const jsonLd = buildHomeJsonLd(faqs);
 <Base jsonLd={jsonLd}>
   <Header />
   <main id="main">
-    <section class="site-container flex flex-col items-center pt-16 pb-16 text-center sm:pt-32 sm:pb-20">
+    <section class="site-container flex flex-col items-center pt-14 pb-14 text-center sm:pt-24 sm:pb-16">
       <h1 class="max-w-5xl text-[clamp(2.25rem,5.2vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
         Accessible UI components for Astro
       </h1>
@@ -102,136 +56,12 @@ const jsonLd = buildHomeJsonLd(faqs);
       </div>
     </section>
 
-    <section aria-label="Component examples" class="site-container pb-20 lg:pb-32">
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <ShowcaseTile name="Button" href="/docs/components/button/">
-          <Button>Button</Button>
-        </ShowcaseTile>
-
-        <ShowcaseTile
-          name="Tabs"
-          href="/docs/components/tabs/"
-          state={{ selector: '[data-part="trigger"][aria-selected="true"]', attr: "data-value", label: "value" }}
-          class="lg:col-span-2"
-        >
-          <Tabs id="home-tabs" class="items-center text-center">
-            <TabsList aria-label="Example">
-              <TabsTrigger value="preview">Preview</TabsTrigger>
-              <TabsTrigger value="code">Code</TabsTrigger>
-              <TabsTrigger value="usage">Usage</TabsTrigger>
-            </TabsList>
-            <TabsContent value="preview" class="text-sm text-muted">
-              The indicator slides to the selected tab.
-            </TabsContent>
-            <TabsContent value="code" class="text-sm text-muted">
-              Each tab is a plain button with role="tab".
-            </TabsContent>
-            <TabsContent value="usage" class="text-sm text-muted">
-              Home and End jump to the first and last tab.
-            </TabsContent>
-          </Tabs>
-        </ShowcaseTile>
-
-        <ShowcaseTile name="Kbd" href="/docs/components/kbd/" class="lg:col-span-2">
-          <dl class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 gap-y-3 text-sm">
-            <dt>
-              <Kbd>Tab</Kbd>
-            </dt>
-            <dd class="text-muted">Moves focus</dd>
-            <dt>
-              <KbdGroup>
-                <Kbd>Shift</Kbd>
-                <Kbd>Tab</Kbd>
-              </KbdGroup>
-            </dt>
-            <dd class="text-muted">Moves focus back</dd>
-            <dt class="text-muted">
-              <Kbd label="Right arrow">→</Kbd> / <Kbd label="Left arrow">←</Kbd>
-            </dt>
-            <dd class="text-muted">Next or previous tab</dd>
-            <dt>
-              <Kbd>Esc</Kbd>
-            </dt>
-            <dd class="text-muted">Closes the dialog</dd>
-          </dl>
-        </ShowcaseTile>
-
-        <ShowcaseTile name="Dialog" href="/docs/components/dialog/" state={{ selector: '[data-part="trigger"]', attr: "data-state" }}>
-          <Dialog id="home-dialog">
-            <DialogTrigger>Open dialog</DialogTrigger>
-            <DialogContent>
-              <div class="flex flex-col gap-1.5">
-                <DialogTitle>Create project</DialogTitle>
-                <DialogDescription>Focus stays inside until you close this.</DialogDescription>
-              </div>
-              <div class="flex justify-end gap-2">
-                <DialogClose>Cancel</DialogClose>
-                <DialogClose variant="primary">Create</DialogClose>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </ShowcaseTile>
-
-        <ShowcaseTile
-          name="Accordion"
-          href="/docs/components/accordion/"
-          state={{ selector: '[data-part="item"][data-state="open"]', attr: "data-value", label: "value", many: true }}
-          class="sm:col-span-2 lg:col-span-1 lg:row-span-2"
-        >
-          <Accordion id="home-accordion" class="w-full max-w-md">
-            {faqs.map((faq) => (
-              <AccordionItem value={faq.value} open={faq.open}>
-                <AccordionTrigger>{faq.question}</AccordionTrigger>
-                <AccordionContent>{faq.answer}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </ShowcaseTile>
-
-        <ShowcaseTile
-          name="Snippet"
-          href="/docs/components/snippet/"
-          state={{ selector: '[data-part="trigger"]', attr: "data-copied", label: "copied" }}
-          class="sm:col-span-2"
-        >
-          <Snippet id="home-snippet" code={cliCommand("add dialog")} />
-        </ShowcaseTile>
-
-        <ShowcaseTile name="Popover" href="/docs/components/popover/" state={{ selector: '[data-part="trigger"]', attr: "data-state" }}>
-          <Popover id="home-popover">
-            <PopoverTrigger>Share</PopoverTrigger>
-            <PopoverContent>
-              <PopoverTitle>Share this page</PopoverTitle>
-              <PopoverDescription>Anyone with the link can view it.</PopoverDescription>
-              <div class="flex gap-2">
-                <Button size="sm">Copy link</Button>
-                <PopoverClose>Done</PopoverClose>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </ShowcaseTile>
-
-        <ShowcaseTile name="Tooltip" href="/docs/components/tooltip/" state={{ selector: "[data-state]", attr: "data-state" }}>
-          <Tooltip id="home-tooltip" text="Copy the link to this page">
-            <Button variant="secondary">Copy link</Button>
-          </Tooltip>
-        </ShowcaseTile>
-      </div>
-    </section>
-
-    <section class="site-container pb-20 lg:pb-32">
-      <div class="grid gap-x-12 gap-y-8 pt-8 md:grid-cols-2 md:gap-y-10 md:pt-10">
-        {facts.map((f) => (
-          <div class="flex flex-col items-start">
-            <FactIcon name={f.icon} class="mb-3 size-[18px] text-muted" />
-            <h2 class="text-base font-medium">{f.title}</h2>
-            <p class="mt-2 text-[15px] leading-relaxed text-muted">{f.body}</p>
-          </div>
-        ))}
-      </div>
+    <section aria-label="Component examples" class="site-container">
+      <Showcase faqs={faqs} />
     </section>
 
     <ProShowcase />
   </main>
   <Footer />
+  <Toaster />
 </Base>

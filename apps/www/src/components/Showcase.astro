@@ -1,0 +1,548 @@
+---
+import type { FaqItem } from "../seo";
+import { cliCommand } from "../const";
+import { sampleActivity } from "../demos/heatmap/data";
+import Accordion from "@/components/ui/accordion/Accordion.astro";
+import AccordionContent from "@/components/ui/accordion/AccordionContent.astro";
+import AccordionItem from "@/components/ui/accordion/AccordionItem.astro";
+import AccordionTrigger from "@/components/ui/accordion/AccordionTrigger.astro";
+import Button from "@/components/ui/button/Button.astro";
+import ButtonGroup from "@/components/ui/button-group/ButtonGroup.astro";
+import Checkbox from "@/components/ui/checkbox/Checkbox.astro";
+import Combobox from "@/components/ui/combobox/Combobox.astro";
+import ComboboxContent from "@/components/ui/combobox/ComboboxContent.astro";
+import ComboboxGroup from "@/components/ui/combobox/ComboboxGroup.astro";
+import ComboboxInput from "@/components/ui/combobox/ComboboxInput.astro";
+import ComboboxItem from "@/components/ui/combobox/ComboboxItem.astro";
+import ComboboxLabel from "@/components/ui/combobox/ComboboxLabel.astro";
+import DatePicker from "@/components/ui/date-picker/DatePicker.astro";
+import Dialog from "@/components/ui/dialog/Dialog.astro";
+import DialogClose from "@/components/ui/dialog/DialogClose.astro";
+import DialogContent from "@/components/ui/dialog/DialogContent.astro";
+import DialogDescription from "@/components/ui/dialog/DialogDescription.astro";
+import DialogTitle from "@/components/ui/dialog/DialogTitle.astro";
+import DialogTrigger from "@/components/ui/dialog/DialogTrigger.astro";
+import Heatmap from "@/components/ui/heatmap/Heatmap.astro";
+import Input from "@/components/ui/input/Input.astro";
+import Kbd from "@/components/ui/kbd/Kbd.astro";
+import KbdGroup from "@/components/ui/kbd/KbdGroup.astro";
+import Menu from "@/components/ui/menu/Menu.astro";
+import MenuCheckboxItem from "@/components/ui/menu/MenuCheckboxItem.astro";
+import MenuContent from "@/components/ui/menu/MenuContent.astro";
+import MenuItem from "@/components/ui/menu/MenuItem.astro";
+import MenuSeparator from "@/components/ui/menu/MenuSeparator.astro";
+import MenuTrigger from "@/components/ui/menu/MenuTrigger.astro";
+import Popover from "@/components/ui/popover/Popover.astro";
+import PopoverClose from "@/components/ui/popover/PopoverClose.astro";
+import PopoverContent from "@/components/ui/popover/PopoverContent.astro";
+import PopoverDescription from "@/components/ui/popover/PopoverDescription.astro";
+import PopoverTitle from "@/components/ui/popover/PopoverTitle.astro";
+import PopoverTrigger from "@/components/ui/popover/PopoverTrigger.astro";
+import RadioGroup from "@/components/ui/radio-group/RadioGroup.astro";
+import RadioGroupItem from "@/components/ui/radio-group/RadioGroupItem.astro";
+import Select from "@/components/ui/select/Select.astro";
+import SelectContent from "@/components/ui/select/SelectContent.astro";
+import SelectItem from "@/components/ui/select/SelectItem.astro";
+import SelectLabel from "@/components/ui/select/SelectLabel.astro";
+import SelectTrigger from "@/components/ui/select/SelectTrigger.astro";
+import Snippet from "@/components/ui/snippet/Snippet.astro";
+import Switch from "@/components/ui/switch/Switch.astro";
+import Tabs from "@/components/ui/tabs/Tabs.astro";
+import TabsContent from "@/components/ui/tabs/TabsContent.astro";
+import TabsList from "@/components/ui/tabs/TabsList.astro";
+import TabsTrigger from "@/components/ui/tabs/TabsTrigger.astro";
+import Textarea from "@/components/ui/textarea/Textarea.astro";
+import Tooltip from "@/components/ui/tooltip/Tooltip.astro";
+
+interface Props {
+  /** Shown in the Accordion. The page's FAQ structured data must match it. */
+  faqs: (FaqItem & { value: string; open?: boolean })[];
+}
+
+const { faqs } = Astro.props;
+
+const floors = [
+  { label: "First floor", rooms: ["Atlas", "Birch"] },
+  { label: "Second floor", rooms: ["Cedar", "Dune", "Ember"] },
+];
+const times = ["09:00", "10:00", "11:30", "14:00", "15:30"];
+const roles = ["Owner", "Editor", "Viewer"];
+const members = [
+  { name: "Mira", role: "Owner" },
+  { name: "Tomas", role: "Editor" },
+  { name: "Yuki", role: "Viewer" },
+];
+const activity = sampleActivity(18 * 7);
+const shortcuts = [
+  { name: "Search", keys: ["⌘", "K"] },
+  { name: "Save", keys: ["⌘", "S"] },
+  { name: "Redo", keys: ["Shift", "⌘", "Z"] },
+  { name: "Close", keys: ["Esc"] },
+];
+const files = ["Menu.astro", "MenuTrigger.astro", "MenuContent.astro", "MenuItem.astro", "menu.ts"];
+
+const column = "flex min-w-0 flex-col gap-4 xl:gap-6";
+const card = "eris-curve flex min-w-0 flex-col gap-5 rounded-card border border-border bg-tile p-5";
+const heading = "text-base font-medium tracking-[-0.01em]";
+// The label sits on the left and the switch on the right edge.
+const switchRow = "w-full flex-row-reverse justify-between";
+---
+
+{/* A full-width wall of small product cards. Together they use all 20 components, and the page needs a <Toaster />.
+    Two halves of two columns each: side by side on wide screens, and stacked into one column per half on tablets.
+    Very wide screens add a fifth column. Phones skip the cards whose components also appear in another card. */}
+<div class="showcase relative grid gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-6 min-[112rem]:grid-cols-5">
+  <div class="grid min-w-0 content-start gap-4 xl:col-span-2 xl:grid-cols-2 xl:gap-6">
+    <div class={column}>
+      <div class={card}>
+        <div class="flex flex-wrap gap-2">
+          <Button size="sm" data-toast="Published">
+            Publish
+          </Button>
+          <Button size="sm" variant="accent">
+            Upgrade
+          </Button>
+          <Button size="sm" variant="ghost">
+            Skip
+          </Button>
+        </div>
+        <Input label="Project" name="project" placeholder="Solar map" />
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <Checkbox id="home-checkbox" checked>
+            Public
+          </Checkbox>
+          <Switch id="home-switch-live" checked>
+            Live
+          </Switch>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <ButtonGroup aria-label="Export">
+            <Button size="sm" variant="secondary" data-toast="Exported">
+              Export
+            </Button>
+            <Menu id="home-menu" placement="bottom-end">
+              <MenuTrigger size="sm" class="px-2.5" aria-label="Export options">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m4 6 4 4 4-4"></path>
+                </svg>
+              </MenuTrigger>
+              <MenuContent>
+                <MenuItem value="pdf">PDF</MenuItem>
+                <MenuItem value="csv">CSV</MenuItem>
+                <MenuSeparator />
+                <MenuCheckboxItem value="drafts" checked>
+                  Include drafts
+                </MenuCheckboxItem>
+              </MenuContent>
+            </Menu>
+          </ButtonGroup>
+          <div class="flex gap-2">
+            <Popover id="home-popover">
+              <PopoverTrigger size="sm">Share</PopoverTrigger>
+              <PopoverContent>
+                <PopoverTitle>Share this page</PopoverTitle>
+                <PopoverDescription>Anyone with the link can view it.</PopoverDescription>
+                <div class="flex gap-2">
+                  <Button size="sm">Copy link</Button>
+                  <PopoverClose>Done</PopoverClose>
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Tooltip id="home-tooltip" text="Refresh">
+              <Button size="icon" variant="secondary" class="size-8" aria-label="Refresh">
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M13 8a5 5 0 1 1-1.5-3.6"></path>
+                  <path d="M13 2.5v3h-3"></path>
+                </svg>
+              </Button>
+            </Tooltip>
+          </div>
+        </div>
+      </div>
+
+      {/* The date hint stays hidden until the script reports a problem. Screen readers still get it with the field. */}
+      <form
+        id="home-booking"
+        aria-labelledby="home-booking-title"
+        class={`${card} not-data-date-error:[&_[data-part=description]]:hidden`}
+      >
+        <h2 id="home-booking-title" class={heading}>
+          Book a meeting room
+        </h2>
+        <Combobox id="home-booking-room" name="room" required>
+          <ComboboxLabel>Room</ComboboxLabel>
+          <ComboboxInput placeholder="Search rooms" />
+          <ComboboxContent>
+            {floors.map((floor) => (
+              <ComboboxGroup label={floor.label}>
+                {floor.rooms.map((room) => (
+                  <ComboboxItem value={room.toLowerCase()}>{room}</ComboboxItem>
+                ))}
+              </ComboboxGroup>
+            ))}
+          </ComboboxContent>
+        </Combobox>
+        <DatePicker id="home-booking-date" label="Date" name="date" description="Today or later" required />
+        <Select id="home-booking-time" name="time" value="10:00" required>
+          <SelectLabel>Time</SelectLabel>
+          <SelectTrigger />
+          <SelectContent>
+            {times.map((time) => (
+              <SelectItem value={time}>{time}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button type="submit">Book room</Button>
+      </form>
+
+      <div class={card} data-tail>
+        <Accordion id="home-accordion" class="-my-3">
+          {faqs.map((faq) => (
+            <AccordionItem value={faq.value} open={faq.open}>
+              <AccordionTrigger>{faq.question}</AccordionTrigger>
+              <AccordionContent>{faq.answer}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
+    </div>
+
+    <div class={column}>
+      <div class={card}>
+        <h2 class={heading}>Activity</h2>
+        <Heatmap
+          size="lg"
+          label="Commits per day over the last 18 weeks, busiest midweek"
+          values={activity}
+        />
+        <dl class="grid grid-cols-2 gap-3">
+          {[
+            ["Commits", activity.reduce((sum, day) => sum + day, 0)],
+            ["Reviews", 68],
+          ].map(([name, value]) => (
+            <div class="eris-curve rounded-menu border border-border bg-field p-3.5">
+              <dt class="text-sm text-muted">{name}</dt>
+              <dd class="mt-1 text-2xl font-medium tracking-[-0.02em] tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class={`${card} max-sm:hidden`}>
+        <h2 class={heading}>Notifications</h2>
+        <div class="flex flex-col gap-4">
+          <Switch id="home-switch-comments" class={switchRow} checked>
+            Comments
+          </Switch>
+          <Switch id="home-switch-mentions" class={switchRow} checked>
+            Mentions
+          </Switch>
+          <Switch id="home-switch-releases" class={switchRow}>
+            Releases
+          </Switch>
+        </div>
+        <RadioGroup id="home-radio" label="Email digest" value="weekly" orientation="horizontal">
+          <RadioGroupItem value="daily">Daily</RadioGroupItem>
+          <RadioGroupItem value="weekly">Weekly</RadioGroupItem>
+          <RadioGroupItem value="never">Never</RadioGroupItem>
+        </RadioGroup>
+        <Button variant="secondary" data-toast="Preferences saved">
+          Save
+        </Button>
+      </div>
+
+      <div class={`${card} max-sm:hidden`} data-tail>
+        <h2 class={heading}>Team</h2>
+        <ul role="list" class="flex flex-col gap-3">
+          {members.map((member) => (
+            <li class="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                class="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-sm text-ghost"
+              >
+                {member.name[0]}
+              </span>
+              <span class="min-w-0 grow truncate text-[15px]">{member.name}</span>
+              <Select value={member.role.toLowerCase()} class="w-28 shrink-0">
+                <SelectTrigger aria-label={`Role for ${member.name}`} />
+                <SelectContent>
+                  {roles.map((role) => (
+                    <SelectItem value={role.toLowerCase()}>{role}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </li>
+          ))}
+        </ul>
+        <Input label="Invite by email" name="invite" type="email" placeholder="sam@example.com" />
+        <Button variant="secondary" data-toast="Invite sent">
+          Send invite
+        </Button>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid min-w-0 content-start gap-4 xl:col-span-2 xl:grid-cols-2 xl:gap-6">
+    <div class={column}>
+      <div class={card}>
+        <Tabs id="home-tabs">
+          <TabsList aria-label="Details">
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+            <TabsTrigger value="company">Company</TabsTrigger>
+          </TabsList>
+          <TabsContent value="profile" class="flex flex-col gap-5">
+            <Input label="Name" name="name" autocomplete="name" placeholder="Ada Lovelace" />
+            <Input
+              label="Email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="ada@example.com"
+            />
+          </TabsContent>
+          <TabsContent value="company" class="flex flex-col gap-5">
+            <Input
+              label="Company"
+              name="company"
+              autocomplete="organization"
+              placeholder="Analytical Engines"
+            />
+            <Input
+              label="Website"
+              name="website"
+              type="url"
+              autocomplete="url"
+              placeholder="https://example.com"
+            />
+          </TabsContent>
+        </Tabs>
+        <Button data-toast="Details saved">Save changes</Button>
+      </div>
+
+      <div class={card}>
+        <h2 class={heading}>Shortcuts</h2>
+        <dl class="flex flex-col gap-3.5">
+          {shortcuts.map(({ name, keys }) => (
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-[15px] text-ghost">{name}</dt>
+              <dd>
+                <KbdGroup>
+                  {keys.map((key) => (
+                    <Kbd label={key === "⌘" ? "Command" : undefined}>{key}</Kbd>
+                  ))}
+                </KbdGroup>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class={card} data-tail>
+        <h2 class={heading}>Send feedback</h2>
+        <RadioGroup id="home-feedback-kind" aria-label="Kind" value="idea" orientation="horizontal">
+          <RadioGroupItem value="idea">Idea</RadioGroupItem>
+          <RadioGroupItem value="bug">Bug</RadioGroupItem>
+          <RadioGroupItem value="other">Other</RadioGroupItem>
+        </RadioGroup>
+        <Textarea label="Message" name="message" placeholder="What can we do better?" />
+        <Checkbox id="home-feedback-reply" checked>
+          Email me a reply
+        </Checkbox>
+        <Button data-toast="Thanks for the feedback">Send</Button>
+      </div>
+    </div>
+
+    <div class={column}>
+      <div class={card}>
+        <h2 class={heading}>Add a menu</h2>
+        <Snippet id="home-snippet" code={cliCommand("add menu")} class="[&_code]:text-[12.5px]" />
+        <div class="font-mono text-[13px] text-muted">
+          <p class="text-foreground">src/components/ui/menu</p>
+          <ul role="list" class="mt-3 flex flex-col gap-2.5 border-l border-border pl-4">
+            {files.map((file) => (
+              <li>{file}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class={`${card} max-sm:hidden`}>
+        <h2 class={heading}>Create a report</h2>
+        <DatePicker id="home-report-dates" label="Dates" selectionMode="range" name="report" />
+        <RadioGroup id="home-report-format" label="Format" value="pdf">
+          <RadioGroupItem value="pdf" description="Ready to print">
+            PDF
+          </RadioGroupItem>
+          <RadioGroupItem value="csv" description="Opens in a spreadsheet">
+            CSV
+          </RadioGroupItem>
+        </RadioGroup>
+        <Button data-toast="Report created">Create report</Button>
+      </div>
+
+      <div class={card} data-tail>
+        <h2 class={heading}>Danger zone</h2>
+        <Switch id="home-switch-archive" class={switchRow}>
+          Archive project
+        </Switch>
+        <Switch id="home-switch-lock" class={switchRow} checked>
+          Lock settings
+        </Switch>
+        <Dialog id="home-dialog">
+          <DialogTrigger variant="danger">Delete project</DialogTrigger>
+          <DialogContent>
+            <div class="flex flex-col gap-1.5">
+              <DialogTitle>Delete Solar map?</DialogTitle>
+              <DialogDescription>
+                You can’t undo this. Focus stays in here until you close it.
+              </DialogDescription>
+            </div>
+            <div class="flex justify-end gap-2">
+              <DialogClose>Cancel</DialogClose>
+              <DialogClose variant="danger">Delete</DialogClose>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  </div>
+
+  <div class={`${column} max-[112rem]:hidden`}>
+    <div class={card}>
+      <h2 class={heading}>Filter issues</h2>
+      <Combobox id="home-filter-label">
+        <ComboboxLabel>Label</ComboboxLabel>
+        <ComboboxInput clearable placeholder="Search labels" />
+        <ComboboxContent>
+          {["Accessibility", "Bug", "Docs", "Performance"].map((label) => (
+            <ComboboxItem value={label.toLowerCase()}>{label}</ComboboxItem>
+          ))}
+        </ComboboxContent>
+      </Combobox>
+      <div class="flex flex-col items-start gap-3">
+        <Checkbox id="home-filter-open" checked>
+          Open
+        </Checkbox>
+        <Checkbox id="home-filter-review">In review</Checkbox>
+        <Checkbox id="home-filter-closed">Closed</Checkbox>
+      </div>
+    </div>
+
+    <div class={card}>
+      <h2 class={heading}>Appearance</h2>
+      <RadioGroup id="home-theme" label="Theme" value="system">
+        <RadioGroupItem value="system">System</RadioGroupItem>
+        <RadioGroupItem value="light">Light</RadioGroupItem>
+        <RadioGroupItem value="dark">Dark</RadioGroupItem>
+      </RadioGroup>
+      <Switch id="home-switch-motion" class={switchRow}>
+        Reduce motion
+      </Switch>
+      <Switch id="home-switch-contrast" class={switchRow} checked>
+        High contrast
+      </Switch>
+    </div>
+
+    <div class={card} data-tail>
+      <h2 class={heading}>New release</h2>
+      <Input label="Version" name="version" placeholder="1.0.0" />
+      <Textarea label="Notes" name="notes" placeholder="What changed?" />
+      <DatePicker id="home-release-date" label="Release date" name="release" />
+      <div class="flex gap-2">
+        <Button class="grow" data-toast="Release scheduled">
+          Schedule
+        </Button>
+        <Button class="grow" variant="secondary" data-toast="Draft saved">
+          Save draft
+        </Button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The columns end at different heights, so the wall fades into the page. The fade lifts while
+     someone uses a card under it, by pointer or keyboard, so every control stays readable. */
+  @media (min-width: 40rem) {
+    .showcase::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      block-size: 16rem;
+      pointer-events: none;
+      background: linear-gradient(to top, var(--site-page) 15%, transparent);
+      transition: opacity var(--eris-duration-open) var(--eris-ease);
+    }
+
+    .showcase:has([data-tail]:is(:hover, :focus-within))::after {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  import { toast } from "@/components/ui/toast";
+
+  function mountBooking() {
+    const form = document.querySelector<HTMLFormElement>("#home-booking");
+    if (!form) return;
+    const value = (name: string) => String(new FormData(form).get(name) ?? "");
+    const date = form.querySelector<HTMLElement>('[data-eris="date-picker"]')!;
+    const hint = date.querySelector<HTMLElement>('[data-part="description"]')!;
+    const hintText = hint.textContent;
+
+    // The hint is linked to the date button, so focusing the button reads out the message.
+    const setDateError = (message?: string) => {
+      hint.textContent = message ?? hintText;
+      hint.classList.toggle("text-danger", Boolean(message));
+      hint.classList.toggle("text-muted", !message);
+      form.toggleAttribute("data-date-error", Boolean(message));
+    };
+
+    form.addEventListener("change", () => setDateError());
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      // The browser can't validate the Date Picker's hidden input, so check the date here.
+      const day = value("date");
+      if (!day || new Date(`${day}T23:59:59`) < new Date()) {
+        setDateError(day ? "That date has passed. Choose today or later." : "Choose a date.");
+        date.querySelector<HTMLElement>('[data-part="trigger"]')!.focus();
+        return;
+      }
+      const room = form.querySelector<HTMLInputElement>('[data-eris="combobox"] [data-part="input"]')!.value;
+      const when = new Date(`${day}T00:00`).toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
+      toast.success(`${room} is booked`, {
+        description: `${when} at ${value("time")}. This is a demo, so nothing was sent.`,
+      });
+    });
+  }
+
+  document.addEventListener("astro:page-load", mountBooking);
+
+  // The other cards only confirm the press.
+  document.addEventListener("click", (event) => {
+    const button = event.target instanceof Element && event.target.closest<HTMLElement>("[data-toast]");
+    if (button) toast.success(button.dataset.toast!);
+  });
+</script>

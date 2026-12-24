@@ -14,10 +14,12 @@ interface Props {
   title: string;
   seoTitle?: string;
   description?: string;
+  /** Lets the content fill the page instead of a reading column. */
+  wide?: boolean;
   headings: Awaited<ReturnType<typeof render>>["headings"];
 }
 
-const { title, seoTitle, description, headings } = Astro.props;
+const { title, seoTitle, description, wide = false, headings } = Astro.props;
 const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const path = normalizePath(Astro.url.pathname);
 const markdownHref = markdownPathForPathname(path);
@@ -69,10 +71,10 @@ const jsonLd = buildDocsJsonLd({
         ))}
       </nav>
     </aside>
-    <main id="main" class="min-w-0">
+    <main id="main" class:list={["w-full min-w-0", wide ? "xl:col-span-2" : "mx-auto max-w-4xl"]}>
       <DocsNavigation />
       <Breadcrumbs items={breadcrumbs} />
-      <article class="prose max-w-3xl">
+      <article class="prose">
         <slot name="intro" />
         {sections.length > 0 && (
           <details class="not-prose group rounded-field border border-border bg-tile xl:hidden">
@@ -90,7 +92,7 @@ const jsonLd = buildDocsJsonLd({
       {(prev || next) && (
         <nav
           aria-label="Pagination"
-          class="mt-12 grid max-w-3xl grid-cols-2 gap-3 pt-5 text-sm"
+          class="mt-12 grid grid-cols-2 gap-3 pt-5 text-sm"
         >
           {prev && (
             <a href={prev.href} rel="prev" class="pagination-link col-start-1">
