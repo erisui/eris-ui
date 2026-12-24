@@ -36,6 +36,7 @@ export const docsNav: NavSection[] = [
       { href: "/docs/components/popover/", label: "Popover" },
       { href: "/docs/components/radio-group/", label: "Radio Group" },
       { href: "/docs/components/select/", label: "Select" },
+      { href: "/docs/components/sheet/", label: "Sheet" },
       { href: "/docs/components/snippet/", label: "Snippet" },
       { href: "/docs/components/switch/", label: "Switch" },
       { href: "/docs/components/tabs/", label: "Tabs" },

@@ -16,6 +16,7 @@ const click = (name: string) => (page: Page) =>
 
 const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> = {
   "/": { dialog: click("Create project"), "alert-dialog": click("Delete project") },
+  "/sheet": { right: click("Open right"), bottom: click("Open bottom") },
   "/tabs": {},
   "/snippet": {},
   "/kbd": {},

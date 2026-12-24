@@ -1,0 +1,19 @@
+---
+import Sheet from "@/components/ui/sheet/Sheet.astro";
+import SheetTrigger from "@/components/ui/sheet/SheetTrigger.astro";
+import SheetContent from "@/components/ui/sheet/SheetContent.astro";
+import SheetTitle from "@/components/ui/sheet/SheetTitle.astro";
+import SheetClose from "@/components/ui/sheet/SheetClose.astro";
+
+const sides = ["top", "right", "bottom", "left"] as const;
+---
+
+{sides.map((side) => (
+  <Sheet>
+    <SheetTrigger class="capitalize">{side}</SheetTrigger>
+    <SheetContent side={side}>
+      <SheetTitle>From the {side}</SheetTitle>
+      <SheetClose variant="secondary">Close</SheetClose>
+    </SheetContent>
+  </Sheet>
+))}

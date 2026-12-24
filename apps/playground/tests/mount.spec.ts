@@ -107,6 +107,7 @@ test.describe("mountAll", () => {
     popover: "/popover",
     "radio-group": "/radio-group",
     select: "/select",
+    sheet: "/sheet",
     snippet: "/snippet",
     switch: "/switch",
     tabs: "/tabs",

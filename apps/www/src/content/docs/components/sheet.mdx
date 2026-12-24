@@ -1,0 +1,84 @@
+---
+title: Sheet
+description: Use Sheet in Astro for a mobile menu, filters or details in a panel that slides in from an edge of the screen. It traps focus while open, without a framework island.
+seoTitle: Astro Sheet (Mobile Menu and Side Panel)
+seoDescription: Accessible slide-in panel for Astro. Build a mobile navigation menu with focus trap, scroll lock and working anchor links, no framework islands.
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/sheet/Basic.astro";
+import basicSrc from "../../../demos/sheet/Basic.astro?raw";
+import MobileMenu from "../../../demos/sheet/MobileMenu.astro";
+import mobileMenuSrc from "../../../demos/sheet/MobileMenu.astro?raw";
+import Sides from "../../../demos/sheet/Sides.astro";
+import sidesSrc from "../../../demos/sheet/Sides.astro?raw";
+
+<Demo id="sheet-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="sheet" />
+
+## Mobile menu
+
+Put the links in a `<nav>` inside `SheetContent`. An icon-only trigger needs an `aria-label`.
+
+<Demo id="sheet-mobile-menu" source={mobileMenuSrc}>
+  <MobileMenu />
+</Demo>
+
+- The sheet covers the whole screen even when its trigger is in a sticky header with `backdrop-blur`.
+- Tapping a link closes the sheet. A link to a section of the same page, such as `#pricing`, then scrolls there, and <kbd>Tab</kbd> continues from that section. Links work with and without `<ClientRouter />`.
+- A link that opens a new tab, downloads a file, or starts with `tel:` or `mailto:` leaves the sheet open.
+- To show the menu only on small screens, add `class="md:hidden"` to `Sheet`. If the screen grows past that width while the sheet is open, the sheet closes.
+
+## Sides
+
+`side` on `SheetContent` picks the edge. The default is `right`. A left or right sheet is 20rem wide and leaves at least 3rem of the page visible. A top or bottom sheet is as tall as its content, up to 85% of the screen. Longer content scrolls. Change the size with a class, such as `class="w-96"`.
+
+<Demo id="sheet-sides" source={sidesSrc}>
+  <Sides />
+</Demo>
+
+## Swipe to close
+
+On a touch screen, drag the sheet towards the edge it came from. A long drag or a quick flick closes it, and a short drag springs back. Scrolling inside the sheet does not close it. A mouse does not drag the sheet, so text in it can still be selected.
+
+Not everyone can swipe, so put a `SheetClose` in every sheet. Add `data-no-drag` to anything inside that has its own drag, such as a map or a custom slider.
+
+## Focus
+
+A sheet focuses its first focusable element on open. To focus something else, pass a CSS selector as `initialFocus` on `Sheet`. The element must be inside the sheet.
+
+Closing the sheet returns focus to the trigger. To send it somewhere else, pass a CSS selector as `finalFocus`. If the trigger is gone, hidden or disabled by then, focus moves to the page's `<main>`.
+
+## Sheet or Dialog
+
+Use Sheet for navigation, filters or details that belong to the page behind it. Use [Dialog](/docs/components/dialog/) for a short task or a decision, such as confirming a delete.
+
+An open sheet sits above everything else on the page, including [Toast](/docs/components/toast/) notifications. Close the sheet before you show a toast.
+
+## Keyboard
+
+| Key                                                 | Does                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------- |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> on the trigger | Opens the sheet and moves focus inside                     |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Tab</kbd>    | Moves between focusable elements, staying inside the sheet |
+| <kbd>Esc</kbd>                                      | Closes the sheet and returns focus to the trigger          |
+
+While the sheet is open, the page behind it does not scroll and screen readers only see the sheet.
+
+## Parts
+
+| Component          | Renders                                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Sheet`            | The root. Props: `id`, `defaultOpen`, `closeOnInteractOutside`, `closeOnEscape`, `initialFocus`, `finalFocus`                                   |
+| `SheetTrigger`     | The button that opens it. Takes Button's `variant` and `size`, and any button attribute                                                         |
+| `SheetContent`     | The backdrop and the panel. Takes `side`: `top`, `right`, `bottom` or `left`                                                                    |
+| `SheetTitle`       | The heading, which becomes the sheet's accessible name. Hide it with `class="sr-only"`, or leave it out and give `SheetContent` an `aria-label` |
+| `SheetDescription` | Supporting text, which becomes its accessible description                                                                                       |
+| `SheetClose`       | A button that closes it. Takes Button's `variant` and `size`, and any button attribute                                                          |
