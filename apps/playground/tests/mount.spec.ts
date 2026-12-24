@@ -57,6 +57,46 @@ test.describe("mountAll", () => {
     expect(await kept!.evaluate((el) => [el.isConnected, "ready" in el.dataset])).toEqual([false, false]);
   });
 
+  test("mounts HTML added after load, such as a server island, and cleans up what is removed", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const original = erisRoot(page, "create-project");
+    await original.evaluate((el) => {
+      const island = document.createElement("div");
+      island.id = "island";
+      island.innerHTML = el.outerHTML.replaceAll("create-project", "late-project");
+      // An island holds server HTML, which no machine has touched yet.
+      island.querySelectorAll('[data-part="close-trigger"]').forEach((close) => {
+        (close as HTMLElement).dataset.part = "close";
+      });
+      document.querySelector("main")!.append(island);
+    });
+    const late = erisRoot(page, "late-project");
+    await late.getByRole("button", { name: "Create project" }).click();
+    await expect(late.getByRole("dialog")).toBeVisible();
+    await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+
+    // Removing it while open must not leave the page locked or hidden from assistive tech.
+    await page.locator("#island").evaluate((el) => el.remove());
+    await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+    await expect(page.locator("body")).not.toHaveCSS("pointer-events", "none");
+    await expect(page.locator("nav")).not.toHaveAttribute("aria-hidden");
+
+    await original.getByRole("button", { name: "Create project" }).click();
+    await expect(original.getByRole("dialog")).toBeVisible();
+  });
+
+  test("moving a root in the page keeps its machine", async ({ page }) => {
+    await page.goto("/mount/one");
+    const tabs = erisRoot(page, "fresh-one");
+    await tabs.getByRole("tab", { name: "Two" }).click();
+    await tabs.evaluate((el) => document.querySelector("main")!.prepend(el));
+    await expect(tabs.getByRole("tab", { name: "Two" })).toHaveAttribute("aria-selected", "true");
+    await tabs.getByRole("tab", { name: "One" }).click();
+    await expect(tabs.getByRole("tab", { name: "One" })).toHaveAttribute("aria-selected", "true");
+  });
+
   const pages: Record<string, string> = {
     accordion: "/accordion",
     checkbox: "/checkbox",

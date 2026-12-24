@@ -37,7 +37,7 @@ function unmount(root: HTMLElement, cleanup: Cleanup) {
 }
 
 function mountEverything() {
-  // A persisted root that the new page did not keep has left the document.
+  // A root that was removed, or persisted but not kept by the new page, has left the document.
   mounted.forEach((cleanup, root) => {
     if (!root.isConnected) unmount(root, cleanup);
   });
@@ -51,6 +51,11 @@ function cleanupEverything() {
   });
 }
 
+const hasRoot = (nodes: NodeList) =>
+  [...nodes].some(
+    (n) => n instanceof Element && (n.matches("[data-eris]") || n.querySelector("[data-eris]")),
+  );
+
 export function mountAll(name: string, factory: Factory) {
   factories.set(name, factory);
   if (!listening) {
@@ -58,6 +63,11 @@ export function mountAll(name: string, factory: Factory) {
     // Fires on first load and after each view transition when <ClientRouter /> is used.
     document.addEventListener("astro:page-load", mountEverything);
     document.addEventListener("astro:before-swap", cleanupEverything);
+    // A bundled script runs once per page, so HTML that arrives later, such as a server
+    // island, is picked up here. A root that is removed gets its cleanup.
+    new MutationObserver((records) => {
+      if (records.some((r) => hasRoot(r.addedNodes) || hasRoot(r.removedNodes))) mountEverything();
+    }).observe(document, { childList: true, subtree: true });
   }
   // Pages without view transitions never fire astro:page-load, so mount now too.
   mountName(name, factory);
