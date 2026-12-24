@@ -20,11 +20,10 @@ import ComboboxItem from "@/components/ui/combobox/ComboboxItem.astro";
 </div>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
-    const input = document.querySelector('[data-eris-id="demo-combobox-sort"] input[type="hidden"]');
-    const output = document.querySelector("#demo-combobox-sort-output");
-    input?.addEventListener("change", (event) => {
-      if (output) output.textContent = (event.target as HTMLInputElement).value;
-    });
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    if (!input.matches('[data-eris-id="demo-combobox-sort"] input[type="hidden"]')) return;
+    document.querySelector("#demo-combobox-sort-output")!.textContent = input.value;
   });
 </script>

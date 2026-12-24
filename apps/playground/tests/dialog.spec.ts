@@ -218,6 +218,31 @@ test.describe("Dialog", () => {
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
   });
 
+  test("a dialog taller than the screen scrolls to both ends", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 500 });
+    await page.locator('[data-eris-id="create-project"] [data-part="content"]').evaluate((el) => {
+      const filler = document.createElement("div");
+      filler.style.cssText = "height: 1200px; flex: none";
+      el.insertBefore(filler, el.lastElementChild);
+    });
+    await trigger(page, "Create project").click();
+    const dialog = page.getByRole("dialog", { name: "Create project" });
+    expect((await settled(dialog)).y).toBeGreaterThanOrEqual(0);
+
+    // The wheel works over the panel and over the space beside it.
+    const deploy = dialog.getByRole("button", { name: "Deploy", exact: true });
+    await expect(deploy).not.toBeInViewport();
+    await page.mouse.move(195, 250);
+    await page.mouse.wheel(0, 3000);
+    await expect(deploy).toBeInViewport({ ratio: 1 });
+    await page.mouse.move(5, 250);
+    await page.mouse.wheel(0, -3000);
+    await expect(dialog.getByRole("heading", { name: "Create project" })).toBeInViewport({ ratio: 1 });
+
+    await page.mouse.click(5, 250);
+    await expect(dialog).toBeHidden();
+  });
+
   test("remounts cleanly across view transitions", async ({ page }) => {
     await page.getByRole("link", { name: "Second page" }).click();
     await expect(page).toHaveURL(/\/second/);

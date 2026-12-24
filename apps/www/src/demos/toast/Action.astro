@@ -9,15 +9,15 @@ import Button from "@/components/ui/button/Button.astro";
 <script>
   import { toast } from "@/components/ui/toast";
 
-  document.addEventListener("astro:page-load", () => {
-    document.getElementById("toast-action")?.addEventListener("click", () => {
-      toast("Project archived", {
-        description: "You can restore it for the next 30 days.",
-        action: {
-          label: "Undo",
-          onClick: () => toast.success("Project restored"),
-        },
-      });
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element).closest("#toast-action")) return;
+    toast("Project archived", {
+      description: "You can restore it for the next 30 days.",
+      action: {
+        label: "Undo",
+        onClick: () => toast.success("Project restored"),
+      },
     });
   });
 </script>

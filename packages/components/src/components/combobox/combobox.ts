@@ -204,7 +204,10 @@ export function createCombobox(root: HTMLElement): Cleanup {
     const highlighted = api.highlightedValue;
     const openChanged = open !== prevOpen;
     const valueChanged = valueKey !== prevValue;
-    const filterChanged = filterVersion !== prevFilterVersion;
+    // Closing clears the filter, but the list keeps its filtered look while it fades out.
+    // The next open draws the rest.
+    const drawFilter = open || !rendered;
+    const filterChanged = drawFilter && filterVersion !== prevFilterVersion;
     const fullSync = !rendered || openChanged || valueChanged || filterChanged;
     const isEmpty = visibleValues.size === 0;
     spreadProps(root, api.getRootProps());
@@ -270,7 +273,7 @@ export function createCombobox(root: HTMLElement): Cleanup {
       itemEls.forEach((el) => {
         const option = optionOf.get(el)!;
         const isHidden = !visibleValues.has(option.value);
-        if (el.hidden !== isHidden) el.hidden = isHidden;
+        if (drawFilter && el.hidden !== isHidden) el.hidden = isHidden;
         // Also sync the item that just lost highlight while filtered out so data-highlighted clears.
         if (!rendered || !isHidden || option.value === prevHighlighted) {
           spreadProps(el, api.getItemProps({ item: option }));
@@ -296,12 +299,12 @@ export function createCombobox(root: HTMLElement): Cleanup {
         if (text) spreadProps(text.el, api.getItemTextProps({ item: text.option }));
       }
     }
-    if (empty && empty.hidden !== !isEmpty) empty.hidden = !isEmpty;
+    if (drawFilter && empty && empty.hidden !== !isEmpty) empty.hidden = !isEmpty;
     rendered = true;
     prevOpen = open;
     prevValue = valueKey;
     prevHighlighted = highlighted;
-    prevFilterVersion = filterVersion;
+    if (drawFilter) prevFilterVersion = filterVersion;
     root.dataset.state = open ? "open" : "closed";
   };
 

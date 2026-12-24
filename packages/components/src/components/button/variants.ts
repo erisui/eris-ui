@@ -5,7 +5,8 @@ export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const base =
   "eris-curve inline-flex cursor-pointer select-none items-center justify-center gap-2 max-w-full rounded-pill border border-transparent font-medium tracking-[-0.01em] no-underline " +
-  "transition-[background-color,color,filter,opacity] duration-(--eris-duration-state) ease-eris " +
+  "transition-[background-color,color,filter,opacity,scale] motion-reduce:[--press-scale:1] duration-(--eris-duration-state) ease-eris " +
+  "[--press-scale:0.97] active:scale-(--press-scale) " +
   "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
   "disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 [&_svg]:shrink-0";
 

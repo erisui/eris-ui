@@ -22,16 +22,14 @@ const positions = [
 <script>
   import { toast, type ToastPosition } from "@/components/ui/toast";
 
-  // Each navigation swaps in new buttons, so every button gets exactly one listener.
-  document.addEventListener("astro:page-load", () => {
-    document.querySelectorAll<HTMLButtonElement>("[data-toast-position]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const position = button.dataset.toastPosition as ToastPosition;
-        toast.setPosition(position);
-        toast("Event created", {
-          description: `Shown at ${position}.`,
-        });
-      });
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLElement>("[data-toast-position]");
+    if (!button) return;
+    const position = button.dataset.toastPosition as ToastPosition;
+    toast.setPosition(position);
+    toast("Event created", {
+      description: `Shown at ${position}.`,
     });
   });
 </script>

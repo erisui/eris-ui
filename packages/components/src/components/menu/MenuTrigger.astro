@@ -1,5 +1,6 @@
 ---
 import { buttonVariants, type ButtonSize, type ButtonVariant } from "../button/variants";
+import { cn } from "@/lib/eris/utils";
 
 interface Props {
   variant?: ButtonVariant;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { variant = "secondary", size, "aria-label": ariaLabel, class: className } = Astro.props;
+// No press shrink: the panel is placed from this button's box as it is pressed.
 ---
 
 <button
@@ -19,7 +21,7 @@ const { variant = "secondary", size, "aria-label": ariaLabel, class: className }
   aria-expanded="false"
   aria-label={ariaLabel}
   data-state="closed"
-  class={buttonVariants({ variant, size, class: className })}
+  class={buttonVariants({ variant, size, class: cn("[--press-scale:1]", className) })}
 >
   <slot />
 </button>

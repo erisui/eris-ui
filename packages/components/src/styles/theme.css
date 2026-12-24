@@ -172,12 +172,31 @@
   }
 }
 
+/* A closed panel fades out before it goes. Zag sets `hidden` the moment it closes, so `display`
+   waits for the fade. Browsers without allow-discrete drop the line and close at once. */
+.eris-exit {
+  transition:
+    opacity var(--eris-duration-state) var(--eris-ease),
+    transform var(--eris-duration-state) var(--eris-ease),
+    display var(--eris-duration-state) allow-discrete;
+}
+.eris-exit[data-state="closed"] {
+  opacity: 0;
+  pointer-events: none !important; /* Zag sets it inline on some panels */
+}
+.eris-exit[data-state="closed"][data-part="content"] {
+  transform: scale(0.98);
+}
+
 /* Reduced motion: things still fade, but nothing slides, grows or turns. */
 @media (prefers-reduced-motion: reduce) {
   @keyframes eris-pop-in {
     from {
       opacity: 0;
     }
+  }
+  .eris-exit[data-state="closed"][data-part="content"] {
+    transform: none;
   }
 }
 

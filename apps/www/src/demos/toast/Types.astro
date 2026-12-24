@@ -20,21 +20,18 @@ import Button from "@/components/ui/button/Button.astro";
 <script>
   import { toast } from "@/components/ui/toast";
 
-  document.addEventListener("astro:page-load", () => {
-    document.getElementById("toast-info")?.addEventListener("click", () => {
-      toast.info("Update ready", { description: "Reload when you finish editing." });
-    });
+  const show: Record<string, () => void> = {
+    "toast-info": () => toast.info("Update ready", { description: "Reload when you finish editing." }),
+    "toast-success": () => toast.success("Copied to clipboard"),
+    "toast-warning": () =>
+      toast.warning("Storage almost full", { description: "92% of your quota is in use." }),
+    "toast-error": () =>
+      toast.error("Could not save", { description: "Check your connection and try again." }),
+  };
 
-    document.getElementById("toast-success")?.addEventListener("click", () => {
-      toast.success("Copied to clipboard");
-    });
-
-    document.getElementById("toast-warning")?.addEventListener("click", () => {
-      toast.warning("Storage almost full", { description: "92% of your quota is in use." });
-    });
-
-    document.getElementById("toast-error")?.addEventListener("click", () => {
-      toast.error("Could not save", { description: "Check your connection and try again." });
-    });
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest("button");
+    if (button) show[button.id]?.();
   });
 </script>

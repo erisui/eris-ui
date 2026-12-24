@@ -21,11 +21,10 @@ import SelectItem from "@/components/ui/select/SelectItem.astro";
 </div>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
-    const select = document.querySelector('[data-eris-id="demo-sort"] select');
-    const output = document.querySelector("#demo-sort-output");
-    select?.addEventListener("change", (event) => {
-      if (output) output.textContent = (event.target as HTMLSelectElement).value;
-    });
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("change", (event) => {
+    const select = event.target as HTMLSelectElement;
+    if (!select.matches('[data-eris-id="demo-sort"] select')) return;
+    document.querySelector("#demo-sort-output")!.textContent = select.value;
   });
 </script>

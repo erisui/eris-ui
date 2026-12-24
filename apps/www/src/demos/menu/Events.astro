@@ -22,12 +22,10 @@ import MenuItem from "@/components/ui/menu/MenuItem.astro";
 <script>
   import type { MenuSelectDetail } from "@/components/ui/menu/menu";
 
-  document.addEventListener("astro:page-load", () => {
-    const menu = document.querySelector('[data-eris-id="demo-events"]');
-    const output = document.querySelector("#demo-events-output");
-    menu?.addEventListener("eris:select", (event) => {
-      const { value } = (event as CustomEvent<MenuSelectDetail>).detail;
-      if (output) output.textContent = value;
-    });
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("eris:select", (event) => {
+    if (!(event.target as HTMLElement).closest('[data-eris-id="demo-events"]')) return;
+    const { value } = (event as CustomEvent<MenuSelectDetail>).detail;
+    document.querySelector("#demo-events-output")!.textContent = value;
   });
 </script>

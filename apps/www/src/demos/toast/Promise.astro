@@ -9,15 +9,15 @@ import Button from "@/components/ui/button/Button.astro";
 <script>
   import { toast } from "@/components/ui/toast";
 
-  document.addEventListener("astro:page-load", () => {
-    document.getElementById("toast-promise")?.addEventListener("click", () => {
-      const deploy = new Promise<string>((resolve) => setTimeout(() => resolve("erisui.dev"), 1200));
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element).closest("#toast-promise")) return;
+    const deploy = new Promise<string>((resolve) => setTimeout(() => resolve("erisui.dev"), 1200));
 
-      toast.promise(deploy, {
-        loading: { title: "Deploying...", description: "Building static assets." },
-        success: (host) => ({ title: "Deployed", description: `Live at ${host}.` }),
-        error: { title: "Deploy failed", description: "Check the build log." },
-      });
+    toast.promise(deploy, {
+      loading: { title: "Deploying...", description: "Building static assets." },
+      success: (host) => ({ title: "Deployed", description: `Live at ${host}.` }),
+      error: { title: "Deploy failed", description: "Check the build log." },
     });
   });
 </script>
