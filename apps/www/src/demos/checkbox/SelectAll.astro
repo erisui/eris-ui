@@ -14,23 +14,28 @@ import Checkbox from "@/components/ui/checkbox/Checkbox.astro";
 <script>
   import { setChecked } from "@/components/ui/checkbox/checkbox";
 
-  document.addEventListener("astro:page-load", () => {
-    const all = document.querySelector<HTMLElement>('[data-eris-id="demo-all"]');
-    const boxes = [...document.querySelectorAll<HTMLInputElement>("#demo-kinds input")];
-    if (!all || !boxes.length) return;
+  const findAll = () => document.querySelector<HTMLElement>('[data-eris-id="demo-all"]');
+  const findBoxes = () => [...document.querySelectorAll<HTMLInputElement>("#demo-kinds input")];
 
-    // Children changed: the parent becomes checked, unchecked or mixed.
-    const sync = () => {
-      const count = boxes.filter((box) => box.checked).length;
-      setChecked(all, count === 0 ? false : count === boxes.length ? true : "indeterminate");
-    };
-    boxes.forEach((box) => box.addEventListener("change", sync));
+  // The parent becomes checked, unchecked or mixed.
+  function sync() {
+    const all = findAll();
+    if (!all) return;
+    const boxes = findBoxes();
+    const count = boxes.filter((box) => box.checked).length;
+    setChecked(all, count === 0 ? false : count === boxes.length ? true : "indeterminate");
+  }
 
+  document.addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.closest("#demo-kinds")) sync();
     // Parent changed: every child follows it.
-    all.querySelector("input")!.addEventListener("change", (event) => {
-      const { checked } = event.target as HTMLInputElement;
-      boxes.forEach((box) => setChecked(box.closest<HTMLElement>("[data-eris]")!, checked));
-    });
-    sync();
+    if (findAll()?.contains(input)) {
+      findBoxes().forEach((box) => setChecked(box.closest<HTMLElement>("[data-eris]")!, input.checked));
+    }
   });
+
+  sync();
+  // With <ClientRouter />, the checkboxes are new after each navigation.
+  document.addEventListener("astro:page-load", sync);
 </script>

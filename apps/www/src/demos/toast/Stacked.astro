@@ -11,12 +11,12 @@ import Button from "@/components/ui/button/Button.astro";
 
   let count = 0;
 
-  document.addEventListener("astro:page-load", () => {
-    document.getElementById("toast-stacked")?.addEventListener("click", () => {
-      count += 1;
-      toast.for("stacked-demo")(`Build #${count} finished`, {
-        description: "Stays expanded without hovering.",
-      });
+  // Listening on document works with and without <ClientRouter />.
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element).closest("#toast-stacked")) return;
+    count += 1;
+    toast.for("stacked-demo")(`Build #${count} finished`, {
+      description: "Stays expanded without hovering.",
     });
   });
 </script>

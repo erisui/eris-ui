@@ -13,13 +13,18 @@ import Button from "@/components/ui/button/Button.astro";
 </form>
 
 <script>
-  // Shows what the form would send, instead of reloading the page.
-  document.addEventListener("astro:page-load", () => {
-    const form = document.querySelector<HTMLFormElement>("#demo-input-form");
-    form?.addEventListener("submit", (event) => {
+  // Shows what the form would send, instead of reloading the page. A form reset empties the
+  // <output> by itself. This works with and without <ClientRouter />. The last argument, true,
+  // runs it before the router, which would otherwise navigate.
+  document.addEventListener(
+    "submit",
+    (event) => {
+      const form = event.target as HTMLFormElement;
+      if (!form.matches("#demo-input-form")) return;
       event.preventDefault();
       const data = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
-      form.querySelector("output")!.textContent = `Sent: ${data.toString()}`;
-    });
-  });
+      form.querySelector("output")!.value = `Sent: ${data.toString()}`;
+    },
+    true,
+  );
 </script>
