@@ -149,6 +149,9 @@ importers:
       '@internationalized/date':
         specifier: ^3.12.4
         version: 3.12.4
+      '@winkfold/avatars':
+        specifier: 2.7.0
+        version: 2.7.0
       '@zag-js/accordion':
         specifier: ^1.47.0
         version: 1.47.0
@@ -1391,6 +1394,15 @@ packages:
 
   '@vscode/l10n@0.0.18':
     resolution: {integrity: sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ==}
+
+  '@winkfold/avatars@2.7.0':
+    resolution: {integrity: sha512-6jk+aGX8xLQhDb3/603lXZQSJ7PZC+gUl6YeKKlmPpyOAxR4LdLNZ6UwSs/S80YlUamCggL7gEW3d9oi2WFvYA==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      react: '>=18.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@zag-js/accordion@1.47.0':
     resolution: {integrity: sha512-rXij62gBLdmhMYsTiygavOL83xP2MfmD8HpArtZxW30icQeXn1mgWq9xKL/DWqNEnYj/J9W2RpZk/7Q16ckN+Q==}
@@ -3944,6 +3956,8 @@ snapshots:
       vscode-uri: 3.2.0
 
   '@vscode/l10n@0.0.18': {}
+
+  '@winkfold/avatars@2.7.0': {}
 
   '@zag-js/accordion@1.47.0':
     dependencies:

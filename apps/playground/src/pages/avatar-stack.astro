@@ -1,0 +1,28 @@
+---
+import Base from "../layouts/Base.astro";
+import AvatarStack from "@eris/components/avatar-stack/AvatarStack.astro";
+
+const people = ["Alex Kim", "Nina Lee", "Mina Park", "Toby Wu", "Sofia Reyes", "Theo Ellis", "Evan Cole"].map(
+  (name) => ({ name }),
+);
+---
+
+<Base title="Avatar Stack">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Avatar Stack</h1>
+    <p class="text-muted">Reveal the remaining reviewers with +3. Press Escape to collapse the group.</p>
+    <AvatarStack aria-label="Reviewers" people={people} />
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 id="design" class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+      Design team
+    </h2>
+    <AvatarStack aria-labelledby="design" people={people} fallback="blots" max={3} size="lg" />
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">All visible</h2>
+    <AvatarStack aria-label="Editors" people={people.slice(0, 3)} size="sm" max={3} />
+  </section>
+</Base>

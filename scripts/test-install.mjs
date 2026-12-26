@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cli = join(root, "packages/cli/dist/index.js");
 const registry = join(root, "apps/www/public/r");
-const COMPONENTS = ["dialog", "combobox", "date-picker", "toast"];
+const COMPONENTS = ["dialog", "combobox", "date-picker", "toast", "avatar-stack"];
 
 // The versions the workspace builds and checks with, so a pass here means the same Astro.
 const version = (name) =>
@@ -81,6 +81,7 @@ import Dialog from "../demos/dialog.astro";
 import Combobox from "../demos/combobox.astro";
 import DatePicker from "../demos/date-picker.astro";
 import Toast from "../demos/toast.astro";
+import AvatarStack from "../demos/avatar-stack.astro";
 ---
 
 <html lang="en">
@@ -94,6 +95,7 @@ import Toast from "../demos/toast.astro";
     <Combobox />
     <DatePicker />
     <Toast />
+    <AvatarStack />
     <Toaster />
   </body>
 </html>

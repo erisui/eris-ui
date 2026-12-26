@@ -62,6 +62,8 @@ npx eris-ui@latest diff dialog
 | Component                                                        | Description                                                                         |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | [Accordion](https://erisui.dev/docs/components/accordion/)       | Stacked sections that expand and collapse, one or several at a time.                |
+| [Avatar](https://erisui.dev/docs/components/avatar/)             | Shows a photo, initials or a Winkfold face.                                         |
+| [Avatar Stack](https://erisui.dev/docs/components/avatar-stack/) | Overlaps avatars and lets you reveal the rest of the group.                         |
 | [Button](https://erisui.dev/docs/components/button/)             | A pill button with five variants and four sizes.                                    |
 | [Button Group](https://erisui.dev/docs/components/button-group/) | Joins related buttons into one pill and names them as a group for screen readers.   |
 | [Checkbox](https://erisui.dev/docs/components/checkbox/)         | A box that is checked, unchecked or mixed, and submits with forms.                  |

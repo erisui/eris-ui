@@ -128,24 +128,18 @@ test("/docs/components/ direct load supports multi-item arrow navigation at 390p
 
   const directory = page.getByRole("region", { name: "Component directory" });
   const filter = directory.getByRole("searchbox", { name: "Filter components" });
-  const accordion = directory.getByRole("link", { name: "Accordion", exact: true });
-  const button = directory.getByRole("link", { name: "Button", exact: true });
-  const buttonGroup = directory.getByRole("link", { name: "Button Group", exact: true });
+  const links = componentItems.map(({ label }) => directory.getByRole("link", { name: label, exact: true }));
 
   await filter.focus();
   await expect(filter).toBeFocused();
 
-  await page.keyboard.press("ArrowDown");
-  await expect(accordion).toBeFocused();
-
-  await page.keyboard.press("ArrowDown");
-  await expect(button).toBeFocused();
-
-  await page.keyboard.press("ArrowDown");
-  await expect(buttonGroup).toBeFocused();
+  for (const link of links.slice(0, 3)) {
+    await page.keyboard.press("ArrowDown");
+    await expect(link).toBeFocused();
+  }
 
   await page.keyboard.press("ArrowUp");
-  await expect(button).toBeFocused();
+  await expect(links[1]).toBeFocused();
 });
 
 test("nav, docs links and breadcrumb JSON-LD use /docs/components/ as the directory", async ({ page }) => {

@@ -20,6 +20,8 @@ import combobox from "./components/combobox/meta";
 import datePicker from "./components/date-picker/meta";
 import buttonGroup from "./components/button-group/meta";
 import sheet from "./components/sheet/meta";
+import avatar from "./components/avatar/meta";
+import avatarStack from "./components/avatar-stack/meta";
 
 /** Every free registry item. Input to packages/registry-build. */
 export const core: RegistryMeta = {
@@ -61,4 +63,6 @@ export const registry: RegistryMeta[] = [
   datePicker,
   buttonGroup,
   sheet,
+  avatar,
+  avatarStack,
 ];

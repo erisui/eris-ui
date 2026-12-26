@@ -1,0 +1,60 @@
+---
+title: Avatar
+description: Show a profile photo in Astro. If the photo is missing or fails to load, Avatar shows initials or a Winkfold face.
+seoTitle: Astro Avatar Component
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/avatar/Basic.astro";
+import basicSrc from "../../../demos/avatar/Basic.astro?raw";
+import Blots from "../../../demos/avatar/Blots.astro";
+import blotsSrc from "../../../demos/avatar/Blots.astro?raw";
+
+<Demo id="avatar-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="avatar" />
+
+## Photos and initials
+
+Pass the person's full name in `name`. Avatar uses the first letter of the first and last words for the initials. A single word gives one initial.
+
+Set `src` to a photo URL. The photo fills the circle once it loads. If the request fails, the initials stay visible.
+
+```astro
+---
+import Avatar from "@/components/ui/avatar/Avatar.astro";
+---
+
+<Avatar name="Alex Kim" src="/photos/alex.webp" />
+```
+
+Screen readers announce the full name. If the same name appears next to the avatar, add `decorative` to avoid reading it twice.
+
+## Blots
+
+Set `fallback="blots"` to use a face from [Winkfold](https://winkfold.dev/docs). The CLI installs `@winkfold/avatars` with Avatar. Astro renders the SVG locally, so Winkfold never receives the person's name.
+
+The name determines the face by default. Pass a stable account ID as `seed` to keep the face when the name changes. Hover over a face to see it move. The faces stay still when you prefer reduced motion.
+
+<Demo id="avatar-blots" source={blotsSrc}>
+  <Blots />
+</Demo>
+
+## Props
+
+| Prop         | Type                                   | Default      |
+| ------------ | -------------------------------------- | ------------ |
+| `name`       | `string`                               | required     |
+| `src`        | `string`                               | none         |
+| `fallback`   | `"initials" \| "blots"`                | `"initials"` |
+| `seed`       | `string`                               | `name`       |
+| `size`       | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | `"md"`       |
+| `decorative` | `boolean`                              | `false`      |
+
+The sizes are 24, 32, 40, 48 and 64 pixels. Use [Avatar Stack](/docs/components/avatar-stack/) to show a group.

@@ -99,6 +99,8 @@ test.describe("mountAll", () => {
 
   const pages: Record<string, string> = {
     accordion: "/accordion",
+    avatar: "/avatar",
+    "avatar-stack": "/avatar-stack",
     checkbox: "/checkbox",
     combobox: "/combobox",
     "date-picker": "/date-picker",

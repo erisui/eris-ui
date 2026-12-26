@@ -1,0 +1,7 @@
+---
+import AvatarStack from "@/components/ui/avatar-stack/AvatarStack.astro";
+
+const team = ["Alex Kim", "Nina Lee", "Mina Park", "Toby Wu", "Sofia Reyes"].map((name) => ({ name }));
+---
+
+<AvatarStack people={team} aria-label="Design team" fallback="blots" size="lg" max={3} />
