@@ -802,7 +802,12 @@ test.describe("Toast", () => {
   test("toast.promise transitions loading to success in place and keeps valid ARIA links", async ({
     page,
   }) => {
+    // Hold the clock, so the promise stays pending until the loading checks are done.
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     await page.locator("#btn-promise").click();
+    await page.clock.runFor(100);
 
     const item = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
     await expect(item).toHaveCount(1);
@@ -817,7 +822,8 @@ test.describe("Toast", () => {
     await page.keyboard.press("Alt+KeyT");
     await expect(item).toBeFocused();
 
-    // Wait for the 150ms promise to resolve in place.
+    // The 150ms promise resolves in place.
+    await page.clock.runFor(100);
     await expect(item).toHaveAttribute("data-type", "success");
     await expect(item).toHaveCount(1);
     await expect(item).toHaveAttribute("id", initialId!);
@@ -847,7 +853,12 @@ test.describe("Toast", () => {
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
+    // Hold the clock, so the promise stays pending until the loading checks are done.
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now);
     await page.locator("#btn-promise-error").click();
+    await page.clock.runFor(100);
 
     const item = defaultRegion(page).locator('[data-part="root"][data-state="open"]');
     await expect(item).toHaveCount(1);
@@ -858,6 +869,7 @@ test.describe("Toast", () => {
     await page.keyboard.press("Alt+KeyT");
     await expect(item).toBeFocused();
 
+    await page.clock.runFor(100);
     await expect(item).toHaveAttribute("data-type", "error");
     await expect(item).toHaveCount(1);
     await expect(item).toHaveAttribute("id", initialId!);

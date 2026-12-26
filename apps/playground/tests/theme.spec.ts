@@ -38,6 +38,8 @@ const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> =
   "/avatar-stack": {
     expanded: async (page) => {
       await page.getByRole("group", { name: "Reviewers" }).getByRole("button").click();
+      // The mouse is now over an avatar, so its tooltip opens after a delay.
+      await expect(page.getByRole("tooltip")).toBeVisible();
     },
   },
   "/switch": {},
