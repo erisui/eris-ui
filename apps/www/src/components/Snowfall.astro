@@ -1,4 +1,15 @@
-<div aria-hidden="true" class="snow">
+---
+import snowSvg from "../assets/snow.svg?raw";
+
+const snowUrl = (color: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(snowSvg.replace("currentColor", color))}")`;
+---
+
+<div
+  aria-hidden="true"
+  class="snow"
+  style={{ "--snow-dark": snowUrl("#e1eaff"), "--snow-light": snowUrl("#8497c2") }}
+>
   <div class="far"></div>
   <div class="mid"></div>
   <div class="near"></div>
@@ -6,52 +17,70 @@
 
 <style>
   .snow {
-    --snow: #e1eaff;
+    --snow: var(--snow-dark);
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    mask-image: linear-gradient(transparent, #000 7rem, #000 90%, transparent);
+  }
+  .snow::before,
+  .snow::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+  }
+  .snow::before {
+    top: 0;
+    height: 7rem;
+    background: linear-gradient(var(--site-page), transparent);
+  }
+  .snow::after {
+    bottom: 0;
+    height: 10%;
+    background: linear-gradient(transparent, var(--site-page));
   }
   :global([data-theme="light"]) .snow {
-    --snow: #8497c2;
+    --snow: var(--snow-light);
   }
   .snow > div {
     position: absolute;
     inset: calc(-1 * var(--tile)) -2rem 0;
-    background: var(--snow);
-    mask: url("../assets/snow.svg") var(--offset) 0 / auto var(--tile);
+    background-image: var(--snow);
+    background-position: var(--offset) 0;
+    background-size: auto var(--tile);
   }
   .far {
     --tile: 348px;
     --offset: 0;
-    --fall: 44s;
-    --sway: 11s;
+    --fall: 44;
+    --sway: 11;
     --drift: 7px;
     opacity: 0.26;
   }
   .mid {
     --tile: 512px;
     --offset: -21rem;
-    --fall: 36s;
-    --sway: 8s;
+    --fall: 36;
+    --sway: 8;
     --drift: -12px;
     opacity: 0.38;
   }
   .near {
     --tile: 732px;
     --offset: -46rem;
-    --fall: 30s;
-    --sway: 6s;
+    --fall: 30;
+    --sway: 6;
     --drift: 22px;
     opacity: 0.5;
   }
+  /* Each layer advances every 50ms. Sway has ten equal segments per pass. */
   @media (prefers-reduced-motion: no-preference) {
     .snow > div {
       animation:
-        fall var(--fall) linear infinite,
-        sway var(--sway) ease-in-out infinite alternate;
+        fall calc(var(--fall) * 1s) steps(calc(var(--fall) * 20)) infinite,
+        sway calc(var(--sway) * 1s) steps(calc(var(--sway) * 2)) infinite alternate;
     }
   }
   @keyframes fall {
@@ -60,10 +89,37 @@
     }
   }
   @keyframes sway {
-    from {
+    0% {
       transform: translateX(calc(-1 * var(--drift)));
     }
-    to {
+    10% {
+      transform: translateX(calc(-0.9511 * var(--drift)));
+    }
+    20% {
+      transform: translateX(calc(-0.809 * var(--drift)));
+    }
+    30% {
+      transform: translateX(calc(-0.5878 * var(--drift)));
+    }
+    40% {
+      transform: translateX(calc(-0.309 * var(--drift)));
+    }
+    50% {
+      transform: translateX(0);
+    }
+    60% {
+      transform: translateX(calc(0.309 * var(--drift)));
+    }
+    70% {
+      transform: translateX(calc(0.5878 * var(--drift)));
+    }
+    80% {
+      transform: translateX(calc(0.809 * var(--drift)));
+    }
+    90% {
+      transform: translateX(calc(0.9511 * var(--drift)));
+    }
+    100% {
       transform: translateX(var(--drift));
     }
   }

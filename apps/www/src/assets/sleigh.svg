@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 158" fill="currentColor">
   <style>
     @media (prefers-reduced-motion: no-preference) {
-      #reindeer .hind { transform-origin: 29px 50px; animation: sleigh-stride 1.35s ease-in-out var(--step) infinite; }
-      #reindeer .fore { transform-origin: 59px 50px; animation: sleigh-stride 1.35s ease-in-out var(--step) infinite reverse; }
+      #reindeer .hind { transform-origin: 29px 50px; animation: sleigh-stride 1.35s linear var(--step) infinite; }
+      #reindeer .fore { transform-origin: 59px 50px; animation: sleigh-stride 1.35s linear var(--step) infinite reverse; }
     }
     @keyframes sleigh-stride {
-      0%, 100% { transform: rotate(5deg); }
-      40% { transform: rotate(-17deg); }
-      70% { transform: rotate(10deg); }
+      0% { transform: rotate(5deg); animation-timing-function: steps(11); }
+      40.7407% { transform: rotate(-17deg); animation-timing-function: steps(8); }
+      70.3704% { transform: rotate(10deg); animation-timing-function: steps(8); }
+      100% { transform: rotate(5deg); }
     }
   </style>
   <defs>
