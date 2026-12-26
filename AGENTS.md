@@ -15,7 +15,7 @@ Node 22.23.4+ (Astro 7's minimum) and pnpm 10.
 
 ## Commands
 
-CI runs these in this order. Run all of them before opening a PR:
+CI runs these in parallel jobs. Run all of them before opening a PR:
 
 ```sh
 pnpm check:components   # every component is fully registered (scripts/check-components.mjs)

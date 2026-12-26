@@ -8,54 +8,116 @@ on:
 permissions: {}
 
 jobs:
-  ci:
+  # Everything except the browser tests. The only job that builds what gets deployed.
+  checks:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     # Chromium and its system libraries come preinstalled, so CI never hits the apt mirrors.
     # Keep the tag in step with the @playwright/test version in pnpm-lock.yaml.
-    container:
+    container: &playwright
       image: mcr.microsoft.com/playwright:v1.65.0-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # Full history, so sitemap lastmod dates come from each page's own last commit.
           fetch-depth: 0
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - &pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - &node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
       # Turbo's local cache, so unchanged tasks replay instead of rebuilding on every run.
+      # Only this job saves it. The others restore it.
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .turbo
           key: ${{ runner.os }}-turbo-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-turbo-
-      - run: pnpm install --frozen-lockfile
+      - &install
+        run: pnpm install --frozen-lockfile
       - run: pnpm check:components
       - run: pnpm check:theme
       - run: pnpm test:scripts
       - run: pnpm check
       - run: pnpm build
       - run: pnpm test
-      - run: pnpm test:install
-      - run: pnpm test:e2e
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: site
           path: apps/www/dist
           retention-days: 7
+
+  # Installs components into a fresh Astro project with the built CLI.
+  install:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - &turbo-restore
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-
+      - *install
+      - run: pnpm build
+      - run: pnpm test:install
+
+  # Each job runs one share of one app's specs. A single suite with a worker per core keeps the
+  # runner busy to the end. More workers than cores makes the timing tests fail.
+  e2e:
+    name: e2e ${{ matrix.app }} ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    container: *playwright
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: playground, shard: 1/5 }
+          - { app: playground, shard: 2/5 }
+          - { app: playground, shard: 3/5 }
+          - { app: playground, shard: 4/5 }
+          - { app: playground, shard: 5/5 }
+          - { app: www, shard: 1/4 }
+          - { app: www, shard: 2/4 }
+          - { app: www, shard: 3/4 }
+          - { app: www, shard: 4/4 }
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *turbo-restore
+      - *install
+      # Builds the app first (turbo.json).
+      - run: pnpm test:e2e --filter=${{ matrix.app }} -- --shard=${{ matrix.shard }} --workers=4
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: playwright-report
-          path: |
-            apps/playground/test-results
-            apps/www/test-results
+          name: playwright-report-${{ matrix.app }}-${{ strategy.job-index }}
+          path: apps/${{ matrix.app }}/test-results
+
+  # The check main's ruleset requires. Add every new job to `needs`.
+  # always(): GitHub counts a skipped required check as passed.
+  ci:
+    needs: [checks, install, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
 
   # Deploys erisui.dev, only after every check above has passed on main.
   deploy:
