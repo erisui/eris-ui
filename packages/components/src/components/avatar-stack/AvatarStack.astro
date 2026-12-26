@@ -1,0 +1,110 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { assignAvatars } from "@winkfold/avatars/assign";
+import { cn } from "@/lib/eris/utils";
+import Tooltip from "../tooltip/Tooltip.astro";
+import Avatar from "../avatar/Avatar.astro";
+import { avatarSizes, type AvatarOptions, type AvatarPerson } from "../avatar/variants";
+
+type Props = HTMLAttributes<"div"> &
+  AvatarOptions &
+  ({ "aria-label": string } | { "aria-labelledby": string }) & {
+    people: readonly AvatarPerson[];
+    max?: number;
+  };
+
+const { people, max = 4, size = "md", fallback, class: className, ...rest } = Astro.props;
+const limit = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : people.length;
+const more = people.length - limit;
+const seeds =
+  fallback === "blots"
+    ? people.map(({ name, seed }, index) => seed?.trim() || name.trim() || String(index))
+    : [];
+const assignments = seeds.length ? assignAvatars(seeds, { variant: "blots" }).assignments : null;
+const item = "relative shrink-0 rounded-full ring-2 ring-background hover:z-10 focus-within:z-10";
+const focus =
+  "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+---
+
+<div
+  {...rest}
+  role="group"
+  data-eris="avatar-stack"
+  class={cn(
+    "inline-flex max-w-full flex-wrap items-center gap-y-2 align-middle",
+    avatarSizes[size].overlap,
+    className,
+  )}
+>
+  {people.map(({ name, src, seed }, index) => (
+    <span
+      data-part={index >= limit ? "extra" : "member"}
+      hidden={index >= limit}
+      class={cn(item, "leading-none", index > 0 && "-ms-(--overlap)")}
+    >
+      <Tooltip text={name} openDelay={200} class="wrap-anywhere">
+        <Avatar
+          name={name}
+          src={src}
+          seed={seed}
+          size={size}
+          fallback={fallback}
+          blot={assignments?.[seeds[index]!] ?? undefined}
+          tabindex="0"
+          class={focus}
+        />
+      </Tooltip>
+    </span>
+  ))}
+  {more > 0 && (
+    <button
+      type="button"
+      data-part="toggle"
+      aria-expanded="false"
+      class={cn(
+        item,
+        focus,
+        "group/toggle -ms-(--overlap) inline-flex cursor-pointer items-center justify-center bg-raised font-medium text-foreground hover:bg-(--eris-raised-hover) aria-expanded:ms-3 aria-expanded:h-8 aria-expanded:w-auto aria-expanded:px-3 aria-expanded:text-sm",
+        avatarSizes[size].face,
+      )}
+    >
+      <span class="group-aria-expanded/toggle:hidden">
+        <span aria-hidden="true">+{more}</span>
+        <span class="sr-only">
+          Show {more} more {more === 1 ? "person" : "people"}
+        </span>
+      </span>
+      <span class="hidden group-aria-expanded/toggle:inline">Show fewer</span>
+    </button>
+  )}
+</div>
+
+<script>
+  import { mountAll, part, parts } from "@/lib/eris/mount";
+
+  mountAll("avatar-stack", (root) => {
+    const toggle = part<HTMLButtonElement>(root, "toggle");
+    if (!toggle) return () => {};
+
+    const extra = parts(root, "extra");
+    const setExpanded = (expanded: boolean) => {
+      toggle.setAttribute("aria-expanded", String(expanded));
+      for (const member of extra) member.hidden = !expanded;
+    };
+    const onClick = () => setExpanded(toggle.getAttribute("aria-expanded") !== "true");
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || toggle.getAttribute("aria-expanded") !== "true")
+        return;
+      event.stopPropagation();
+      setExpanded(false);
+      toggle.focus();
+    };
+
+    toggle.addEventListener("click", onClick);
+    root.addEventListener("keydown", onKey);
+    return () => {
+      toggle.removeEventListener("click", onClick);
+      root.removeEventListener("keydown", onKey);
+    };
+  });
+</script>

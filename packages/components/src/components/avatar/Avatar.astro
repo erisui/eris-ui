@@ -1,0 +1,81 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { AvatarId } from "@winkfold/avatars/core";
+import { cn } from "@/lib/eris/utils";
+import { avatarSizes, initials, type AvatarOptions, type AvatarPerson } from "./variants";
+
+type Props = HTMLAttributes<"span"> &
+  AvatarPerson &
+  AvatarOptions & {
+    decorative?: boolean;
+    blot?: AvatarId;
+  };
+
+const {
+  name,
+  src,
+  seed,
+  size = "md",
+  fallback = "initials",
+  decorative,
+  blot,
+  class: className,
+  ...rest
+} = Astro.props;
+const face =
+  fallback === "blots"
+    ? (await import("@winkfold/avatars/core")).renderAvatarSvg({
+        name: seed || name,
+        avatar: blot,
+        variant: "blots",
+        shape: "circle",
+        motion: "hover",
+      })
+    : null;
+---
+
+<span
+  {...rest}
+  data-eris="avatar"
+  role={decorative ? undefined : "img"}
+  aria-label={decorative ? undefined : name}
+  aria-hidden={decorative || undefined}
+  class={cn(
+    "relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-raised align-middle font-medium tracking-tight text-foreground",
+    "after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:inset-ring after:inset-ring-foreground/10",
+    avatarSizes[size].face,
+    className,
+  )}
+>
+  {face ? <span class="size-full [&>svg]:size-full" set:html={face} /> : initials(name)}
+  {src && (
+    <img
+      data-part="photo"
+      alt=""
+      src={src}
+      hidden
+      class="absolute inset-0 size-full bg-raised object-cover"
+    />
+  )}
+</span>
+
+<script>
+  import { mountAll, part } from "@/lib/eris/mount";
+
+  mountAll("avatar", (root) => {
+    const photo = part<HTMLImageElement>(root, "photo");
+    if (!photo) return () => {};
+
+    const sync = () => {
+      photo.hidden = !photo.naturalWidth;
+    };
+    photo.addEventListener("load", sync);
+    photo.addEventListener("error", sync);
+    if (photo.complete) sync();
+
+    return () => {
+      photo.removeEventListener("load", sync);
+      photo.removeEventListener("error", sync);
+    };
+  });
+</script>

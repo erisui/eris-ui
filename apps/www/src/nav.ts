@@ -23,6 +23,8 @@ export const docsNav: NavSection[] = [
     href: "/docs/components/",
     items: [
       { href: "/docs/components/accordion/", label: "Accordion" },
+      { href: "/docs/components/avatar/", label: "Avatar" },
+      { href: "/docs/components/avatar-stack/", label: "Avatar Stack" },
       { href: "/docs/components/button/", label: "Button" },
       { href: "/docs/components/button-group/", label: "Button Group" },
       { href: "/docs/components/checkbox/", label: "Checkbox" },

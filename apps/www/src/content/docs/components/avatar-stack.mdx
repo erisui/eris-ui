@@ -1,0 +1,47 @@
+---
+title: Avatar Stack
+description: Show a group of overlapping avatars in Astro. Choose how many people appear at first and let readers expand the group.
+seoTitle: Astro Avatar Stack Component
+status: beta
+---
+
+import Demo from "../../../components/Demo.astro";
+import Install from "../../../components/Install.astro";
+import Basic from "../../../demos/avatar-stack/Basic.astro";
+import basicSrc from "../../../demos/avatar-stack/Basic.astro?raw";
+import Blots from "../../../demos/avatar-stack/Blots.astro";
+import blotsSrc from "../../../demos/avatar-stack/Blots.astro?raw";
+
+<Demo id="avatar-stack-basic" source={basicSrc}>
+  <Basic />
+</Demo>
+
+## Installation
+
+<Install name="avatar-stack" />
+
+## Choose who appears first
+
+Pass `people` in display order. Each person needs a `name` and can have a photo URL in `src`. Give the group an `aria-label` or point `aria-labelledby` at a visible heading.
+
+Hover over an [Avatar](/docs/components/avatar/) or focus it with the keyboard to see the person's name in a [Tooltip](/docs/components/tooltip/).
+
+The first four people appear by default. The button shows how many more people belong to the group. Select **+3** in the example above to see all seven reviewers. Select **Show fewer** or press <kbd>Escape</kbd> to collapse the group.
+
+## Blots
+
+Set `fallback="blots"` to show a Winkfold face when a photo is missing or fails to load. Pass a unique `seed` for each person if two people share a name.
+
+<Demo id="avatar-stack-blots" source={blotsSrc}>
+  <Blots />
+</Demo>
+
+## Props
+
+| Prop                              | Type                                                       | Default      |
+| --------------------------------- | ---------------------------------------------------------- | ------------ |
+| `people`                          | `readonly { name: string; src?: string; seed?: string }[]` | required     |
+| `aria-label` or `aria-labelledby` | `string`                                                   | one required |
+| `max`                             | `number`                                                   | `4`          |
+| `size`                            | `"xs" \| "sm" \| "md" \| "lg" \| "xl"`                     | `"md"`       |
+| `fallback`                        | `"initials" \| "blots"`                                    | `"initials"` |

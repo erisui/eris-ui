@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import Avatar from "@eris/components/avatar/Avatar.astro";
+
+const examples = [
+  { name: "Sofia Reyes", size: "xs" },
+  { name: "Toby Wu", size: "sm" },
+  { name: "Mina Park", size: "md" },
+  { name: "Nina Lee", size: "lg" },
+  { name: "Alex Kim", size: "xl" },
+] as const;
+const landscape =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 64"><rect width="80" height="64" fill="peachpuff"/><circle cx="49" cy="23" r="13" fill="coral"/><path fill="teal" d="M0 50 24 21 66 64H0Z"/><path fill="darkslategray" d="M5 64 65 30 80 48V64Z"/></svg>',
+  );
+---
+
+<Base title="Avatar">
+  <section class="flex flex-col gap-4">
+    <h1 class="text-[28px] font-semibold tracking-[-0.025em]">Avatar</h1>
+    <p class="text-muted">Compare initials and Blots at each size. Hover over a face to see it move.</p>
+    <div class="flex flex-wrap items-center gap-4" id="sizes">
+      {examples.map((person) => (
+        <Avatar {...person} />
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-4" id="blots">
+      {examples.map((person) => (
+        <Avatar {...person} fallback="blots" />
+      ))}
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Photo and failed loads</h2>
+    <div class="flex items-center gap-4">
+      <Avatar name="June Patel" src={landscape} />
+      <Avatar name="Renée de León" src="data:image/png,broken" />
+      <Avatar name="Jay Khan" src="data:image/png,broken" fallback="blots" />
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-4">
+    <h2 class="text-xs font-semibold tracking-[0.08em] text-muted uppercase">Names</h2>
+    <div class="flex items-center gap-4">
+      <Avatar name="Élodie" />
+      <Avatar name="松本 玲" />
+      <Avatar name="Indira Roy" decorative />
+      <span>Indira Roy</span>
+    </div>
+  </section>
+</Base>

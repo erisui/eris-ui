@@ -34,6 +34,12 @@ const STATES: Record<string, Record<string, (page: Page) => Promise<unknown>>> =
     },
   },
   "/accordion": {},
+  "/avatar": {},
+  "/avatar-stack": {
+    expanded: async (page) => {
+      await page.getByRole("group", { name: "Reviewers" }).getByRole("button").click();
+    },
+  },
   "/switch": {},
   "/checkbox": {},
   "/radio-group": {},
