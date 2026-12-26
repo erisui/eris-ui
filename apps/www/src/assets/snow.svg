@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" stroke="currentColor" stroke-linecap="round">
+  <filter id="soft"><feGaussianBlur stdDeviation=".52"/></filter>
+  <path stroke-width="1.2" d="M283 218h0M351 16h0M665 135h0M283 382h0M81 318h0M950 21h0M798 376h0M548 343h0"/>
+  <path stroke-width="1.75" d="M504 136h0M79 252h0M984 164h0M925 324h0M162 113h0M422 78h0M329 203h0M754 322h0"/>
+  <path stroke-width="2.3" filter="url(#soft)" d="M88 160h0M16 63h0M880 385h0M739 224h0M722 34h0M262 187h0M96 15h0M612 279h0"/>
+</svg>
