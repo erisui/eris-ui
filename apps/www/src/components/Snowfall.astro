@@ -6,7 +6,7 @@
 
 <style>
   .snow {
-    --snow: #fff;
+    --snow: #e1eaff;
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -15,7 +15,7 @@
     mask-image: linear-gradient(transparent, #000 7rem, #000 90%, transparent);
   }
   :global([data-theme="light"]) .snow {
-    --snow: #7896ed;
+    --snow: #8497c2;
   }
   .snow > div {
     position: absolute;
@@ -26,27 +26,32 @@
   .far {
     --tile: 348px;
     --offset: 0;
-    --fall: 32s;
+    --fall: 44s;
+    --sway: 11s;
     --drift: 7px;
-    opacity: 0.32;
+    opacity: 0.26;
   }
   .mid {
     --tile: 512px;
     --offset: -21rem;
-    --fall: 27s;
+    --fall: 36s;
+    --sway: 8s;
     --drift: -12px;
-    opacity: 0.48;
+    opacity: 0.38;
   }
   .near {
     --tile: 732px;
     --offset: -46rem;
-    --fall: 22s;
+    --fall: 30s;
+    --sway: 6s;
     --drift: 22px;
-    opacity: 0.66;
+    opacity: 0.5;
   }
   @media (prefers-reduced-motion: no-preference) {
     .snow > div {
-      animation: fall var(--fall) linear infinite, sway 7s ease-in-out infinite alternate;
+      animation:
+        fall var(--fall) linear infinite,
+        sway var(--sway) ease-in-out infinite alternate;
     }
   }
   @keyframes fall {
