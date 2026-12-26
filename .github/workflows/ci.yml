@@ -13,11 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    # Chromium and its system libraries come preinstalled, so CI never hits the apt mirrors.
-    # Keep the tag in step with the @playwright/test version in pnpm-lock.yaml.
-    container: &playwright
-      image: mcr.microsoft.com/playwright:v1.65.0-noble
-      options: --user 1001
     steps:
       - &checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -81,7 +76,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    container: *playwright
     strategy:
       fail-fast: false
       matrix:
@@ -101,6 +95,8 @@ jobs:
       - *node
       - *turbo-restore
       - *install
+      # The runner image already has Chrome's system libraries, so this needs no apt install.
+      - run: pnpm --filter ${{ matrix.app }} exec playwright install --only-shell chromium
       # Builds the app first (turbo.json).
       - run: pnpm test:e2e --filter=${{ matrix.app }} -- --shard=${{ matrix.shard }} --workers=4
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
