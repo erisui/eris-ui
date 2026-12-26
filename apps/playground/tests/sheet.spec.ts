@@ -348,6 +348,12 @@ test.describe("Sheet swipe", () => {
 
   test("a short fast flick closes it", async ({ page }) => {
     const { sheet } = await open(page, "Open right", "From the right");
+    // Zag closes on speed, read from performance.now(). Tick it 16ms a move, so a slow machine still flicks.
+    await page.evaluate(() => {
+      let now = performance.now();
+      performance.now = () => now;
+      window.addEventListener("touchmove", () => (now += 16), { capture: true });
+    });
     await swipe(
       page,
       [
