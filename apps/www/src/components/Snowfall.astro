@@ -1,0 +1,65 @@
+<div aria-hidden="true" class="snow">
+  <div class="far"></div>
+  <div class="mid"></div>
+  <div class="near"></div>
+</div>
+
+<style>
+  .snow {
+    --snow: #fff;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, #000 7rem, #000 90%, transparent);
+  }
+  :global([data-theme="light"]) .snow {
+    --snow: #7896ed;
+  }
+  .snow > div {
+    position: absolute;
+    inset: calc(-1 * var(--tile)) -2rem 0;
+    background: var(--snow);
+    mask: url("../assets/snow.svg") var(--offset) 0 / auto var(--tile);
+  }
+  .far {
+    --tile: 348px;
+    --offset: 0;
+    --fall: 32s;
+    --drift: 7px;
+    opacity: 0.32;
+  }
+  .mid {
+    --tile: 512px;
+    --offset: -21rem;
+    --fall: 27s;
+    --drift: -12px;
+    opacity: 0.48;
+  }
+  .near {
+    --tile: 732px;
+    --offset: -46rem;
+    --fall: 22s;
+    --drift: 22px;
+    opacity: 0.66;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .snow > div {
+      animation: fall var(--fall) linear infinite, sway 7s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes fall {
+    to {
+      translate: 0 var(--tile);
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: translateX(calc(-1 * var(--drift)));
+    }
+    to {
+      transform: translateX(var(--drift));
+    }
+  }
+</style>

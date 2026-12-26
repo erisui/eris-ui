@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import Showcase from "../components/Showcase.astro";
 import ProShowcase from "../components/ProShowcase.astro";
+import Snowfall from "../components/Snowfall.astro";
 import { cliCommand } from "../const";
 import { buildHomeJsonLd, type FaqItem } from "../seo";
 import Button from "@/components/ui/button/Button.astro";
@@ -33,9 +34,10 @@ const jsonLd = buildHomeJsonLd(faqs);
 ---
 
 <Base jsonLd={jsonLd}>
+  <Snowfall />
   <Header />
   <main id="main">
-    <section class="site-container flex flex-col items-center pt-14 pb-14 text-center sm:pt-24 sm:pb-16">
+    <section class="hero site-container flex flex-col items-center pt-14 pb-14 text-center sm:pt-24 sm:pb-16">
       <h1 class="max-w-5xl text-[clamp(2.25rem,5.2vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.03em] text-balance">
         Accessible UI components for Astro
       </h1>
@@ -65,3 +67,9 @@ const jsonLd = buildHomeJsonLd(faqs);
   <Footer />
   <Toaster />
 </Base>
+
+<style>
+  .hero {
+    background: radial-gradient(ellipse closest-side, var(--site-page) 25%, transparent);
+  }
+</style>
