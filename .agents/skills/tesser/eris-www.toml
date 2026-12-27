@@ -1,0 +1,9 @@
+# erisui.dev (apps/www). Static Astro site: no env, no deps.
+ports = [4341]
+
+[run]
+dev = "pnpm --filter www exec astro dev --host 0.0.0.0 --port 4341"
+
+[health]
+path = "/"
+timeout = "300s"
