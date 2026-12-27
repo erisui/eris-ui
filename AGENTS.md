@@ -28,6 +28,8 @@ pnpm test:e2e           # Playwright and axe on the playground and the site
 
 Run `pnpm --filter playground exec playwright install chromium` once first. `pnpm registry` rebuilds only the registry JSON.
 
+To run any of this on a cloud box, see [the tesser skill](./.agents/skills/tesser/SKILL.md).
+
 ## Adding a component
 
 Branch `component/<name>` from `main`, then:

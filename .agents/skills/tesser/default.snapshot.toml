@@ -1,0 +1,6 @@
+# Every box starts from this: the workspace installed, plus the Chromium that Playwright pins.
+# The box's own Chrome is newer and fails two sheet swipe tests.
+setup = """
+pnpm install --frozen-lockfile
+pnpm --filter playground exec playwright install chromium-headless-shell
+"""
